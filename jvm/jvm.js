@@ -13,6 +13,9 @@ const CHAPTERS = [
   ["timeouts.html", "Timeouts & retries"],
   ["native-memory.html", "Native memory & NMT"],
   ["profiling.html", "Profiling with async-profiler"],
+  ["use-method.html", "The USE method"],
+  ["perf.html", "perf & flame graphs"],
+  ["ebpf.html", "eBPF & BCC tools"],
 ];
 const KEY = "jvm-kitchen-visited";
 const visited = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));

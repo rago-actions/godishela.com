@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/jvm/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eBPF &amp; BCC tools · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="Trace what the JVM asks the kernel to do: processes, files, sockets, disk I/O, scheduler waits, native allocations. The BCC tools and bpftrace one-liners worth knowing, and how to run them in Kubernetes.">
+  <meta property="og:title" content="eBPF &amp; BCC tools · JVM Kitchen">
+  <meta property="og:description" content="Trace what the JVM asks the kernel to do. The BCC tools and bpftrace one-liners worth knowing for Java incidents.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/ebpf.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 15 · Below the JVM</p>
+        <h1>Logbooks at every door</h1>
+        <p class="lede">The JVM can't do anything on its own. To read a file, open a socket, start a process, or get memory, it asks the kernel. eBPF lets you watch those requests as they happen, filter them, and summarize them inside the kernel, cheaply enough to run in production. This chapter covers the tools worth knowing and which symptom each one answers.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · p99 spikes to 3s about once a minute · no GC pause, no CPU spike in the pod
+          <p>Thread dumps between spikes look normal. You can't take a dump at exactly the right moment. You need something that records every event and tells you what happened during the spike.</p>
+        </div>
+
+        <h2>What eBPF is</h2>
+        <p>eBPF runs small programs inside the Linux kernel when an event fires: a syscall, a kernel function, a tracepoint, a disk I/O completing, a scheduler switch. The kernel verifies each program before loading it, so it can't crash the machine or loop forever. The key trick is that the program can <strong>count and build histograms in the kernel</strong> and send only the summary to user space. That's what makes tracing millions of events a second affordable.</p>
+        <ul>
+          <li><strong>BCC</strong>: a collection of ready-made tools (<code>execsnoop</code>, <code>biolatency</code>, …). On Ubuntu they're in <code>bpfcc-tools</code> and named <code>execsnoop-bpfcc</code>. Older BCC compiles each tool at start-up and needs kernel headers.</li>
+          <li><strong>libbpf-tools</strong>: the same tools, precompiled. They need a kernel with BTF (<code>/sys/kernel/btf/vmlinux</code> exists), which most 5.x distro kernels have.</li>
+          <li><strong>bpftrace</strong>: a one-liner language for questions no tool answers yet.</li>
+        </ul>
+        <div class="kitchen">
+          <p>Every door in the building has a logbook: deliveries in, trash out, phone calls, who walked in. Instead of reading the logbooks by hand, you leave an instruction at the door, like "count deliveries by supplier and tell me every 10 seconds." The doorman does the counting, so you get one line instead of a thousand pages.</p>
+        </div>
+
+        <h2>The tools for Java incidents</h2>
+        <dl class="jargon">
+          <dt>execsnoop</dt><dd>Every new process, with arguments. Catches short-lived processes that <code>top</code> never shows: a probe script, a <code>Runtime.exec</code>, a cron job on the node.</dd>
+          <dt>opensnoop</dt><dd>Every file opened, by whom, and whether it failed. <code>-x</code> shows only failures, which finds the missing config or cert file fast.</dd>
+          <dt>tcpconnect, tcplife</dt><dd>Every outbound TCP connection, and every connection's lifetime and bytes. A pool that isn't reusing connections shows up as thousands of sub-second connections.</dd>
+          <dt>tcpretrans</dt><dd>Each retransmitted packet, with addresses. Tells you <em>which</em> peer is losing packets, which <code>sar</code> can't.</dd>
+          <dt>biolatency, biosnoop</dt><dd>Disk I/O latency as a histogram, or one line per I/O with the process. Shows the slow tail that <code>iostat</code> averages away.</dd>
+          <dt>ext4slower, xfsslower</dt><dd>File reads, writes, and fsyncs slower than a threshold, with the file name. Older BCC calls the generic one <code>fileslower</code>.</dd>
+          <dt>runqlat</dt><dd>How long threads waited in the run queue before getting a CPU. CPU saturation measured directly.</dd>
+          <dt>offcputime</dt><dd>Stacks of threads while they were <em>off</em> the CPU (blocked on I/O, locks, sleep). The complement to a CPU flame graph. Java stacks need the same frame-pointer and perf-map setup as <a href="perf.html">perf</a>.</dd>
+          <dt>memleak</dt><dd>Native allocations that weren't freed, grouped by stack. The tool for the leak NMT can't see in the <a href="native-memory.html">native memory chapter</a>. It traces every <code>malloc</code>, so expect noticeable overhead.</dd>
+          <dt>trace, argdist</dt><dd>Ad-hoc probes on any kernel or user-space function. <code>trace</code> prints each call. <code>argdist</code> builds a histogram of an argument or return value.</dd>
+        </dl>
+
+        <h2>bpftrace one-liners</h2>
+        <pre class="term"><span class="note"># files biryani-express opens, counted (host PID 30211)</span>
+$ bpftrace -e 'tracepoint:syscalls:sys_enter_openat /pid == 30211/ { @[str(args->filename)] = count(); }'
+
+<span class="note"># which processes issue disk I/O</span>
+$ bpftrace -e 'tracepoint:block:block_rq_issue { @[comm] = count(); }'
+
+<span class="note"># every process started on the node</span>
+$ bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%d %s\n", pid, str(args->filename)); }'
+
+<span class="note"># histogram of read() sizes for one process</span>
+$ bpftrace -e 'tracepoint:syscalls:sys_exit_read /pid == 30211 && args->ret > 0/ { @bytes = hist(args->ret); }'</pre>
+        <ol class="notes">
+          <li>Filter Java by <code>pid</code>, not by <code>comm</code>. The JVM names its native threads after the Java threads, so <code>comm</code> is <code>qtp1394336709-1</code> or <code>C2 CompilerThre</code> (truncated to 15 characters), not <code>java</code>.</li>
+          <li>Use the <strong>host</strong> PID, the same as in the <a href="perf.html">perf chapter</a>.</li>
+          <li>Some JDK builds include USDT probes for GC and class loading. <code>tplist -l /path/to/libjvm.so</code> lists them if they're there. The method-level probes need <code>-XX:+ExtendedDTraceProbes</code> and are expensive, so prefer <a href="jfr.html">JFR</a> for that.</li>
+        </ol>
+
+        <h2>Mind the overhead</h2>
+        <p>Every probe costs a little CPU each time its event fires. A tool on a rare event, like a process starting or a TCP connect, costs almost nothing. A tool on a very frequent event, like every <code>malloc</code>, every scheduler switch, or every page-cache access, can slow the service noticeably. The man page for each BCC tool has an OVERHEAD section. Read it, try the tool on a canary first, and keep the run short.</p>
+
+        <h2>Running them in Kubernetes</h2>
+        <p>eBPF programs load into the node's kernel, so they need privileges a normal pod doesn't have: <code>CAP_BPF</code> and <code>CAP_PERFMON</code> on kernel 5.8+, or <code>CAP_SYS_ADMIN</code> before that, plus the host PID namespace to see other pods' processes. A node debug pod is the usual way in:</p>
+        <pre class="term">$ kubectl debug node/ip-10-4-7-21 -it --profile=sysadmin --image=ubuntu
+# chroot /host                      <span class="note"># if the node image has the tools installed</span>
+# execsnoop-bpfcc -T</pre>
+        <p>Managed platforms like Fargate and GKE Autopilot don't allow privileged pods, so these tools won't run there. <a href="https://inspektor-gadget.io/">Inspektor Gadget</a> packages many of the same tools as a <code>kubectl</code> plugin and filters by pod and namespace, which saves you translating PIDs by hand.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: pick the right logbook</h3>
+          <p>Six symptoms from biryani-express. For each one, pick the tool that answers it fastest.</p>
+
+          <p><strong>1. p99 spikes once a minute. Nothing in GC logs. Node <code>%sys</code> jumps briefly, but <code>pidstat</code> never shows a culprit.</strong></p>
+          <div class="choices" data-answer="0">
+            <button type="button"><code>execsnoop</code></button>
+            <button type="button"><code>biolatency</code></button>
+            <button type="button"><code>memleak</code></button>
+            <button type="button"><code>runqlat</code></button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> A culprit that never shows in <code>pidstat</code> usually lives for less than a second. execsnoop shows an exec liveness probe running <code>jcmd 1 VM.info</code> every 60 s. Each run starts a whole new JVM for the jcmd tool, which burns CPU next to the service on a pod with a small CPU limit. Switch the probe to an HTTP endpoint.</p>
+
+          <p><strong>2. Request threads are RUNNABLE in <code>FileOutputStream.writeBytes</code> under the logback appender. <code>iostat</code> averages look fine.</strong></p>
+          <div class="choices" data-answer="2">
+            <button type="button"><code>opensnoop</code></button>
+            <button type="button"><code>tcpretrans</code></button>
+            <button type="button"><code>ext4slower 10</code></button>
+            <button type="button"><code>execsnoop</code></button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> ext4slower prints every file operation over 10&nbsp;ms with the file name. You see occasional 400&nbsp;ms writes to <code>app.log</code>, the tail that the per-second averages hide. Fix: an async appender, so a slow write doesn't hold a request thread.</p>
+
+          <p><strong>3. Hikari shows idle connections, but the database team says you open thousands of new connections a minute.</strong></p>
+          <div class="choices" data-answer="0">
+            <button type="button"><code>tcplife</code></button>
+            <button type="button"><code>biosnoop</code></button>
+            <button type="button"><code>offcputime</code></button>
+            <button type="button"><code>profile</code></button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> tcplife shows each connection to port 5432 lasting about 80&nbsp;ms, opened by the java process. Something is bypassing the pool, like a report job using <code>DriverManager.getConnection</code>. <code>tcpconnect</code> would show the opens too, and tcplife adds how long each one lived.</p>
+
+          <p><strong>4. RSS grows 40&nbsp;MB an hour. NMT is flat and <code>MALLOC_ARENA_MAX=2</code> didn't help.</strong></p>
+          <div class="choices" data-answer="2">
+            <button type="button"><code>biolatency</code></button>
+            <button type="button"><code>runqlat</code></button>
+            <button type="button"><code>memleak -p 30211</code></button>
+            <button type="button"><code>opensnoop</code></button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> Memory NMT can't see, and that isn't arena fragmentation, comes from native code calling <code>malloc</code>. memleak groups the allocations that were never freed by stack, and here they come from a JNI image-resizing library. It traces every allocation, so run it for a minute on one pod, not for an hour on all of them.</p>
+
+          <p><strong>5. CPU is 60%, no throttling, and <code>vmstat r</code> is slightly above the CPU count. You want to know how long threads wait to get a CPU.</strong></p>
+          <div class="choices" data-answer="1">
+            <button type="button"><code>offcputime</code></button>
+            <button type="button"><code>runqlat</code></button>
+            <button type="button"><code>tcpretrans</code></button>
+            <button type="button"><code>execsnoop</code></button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> runqlat is a histogram of run-queue wait. If the tail reaches tens of milliseconds, threads are waiting for a CPU even though average utilization isn't 100%. offcputime would mix that wait in with I/O and lock waits.</p>
+
+          <p><strong>6. A new release fails health checks only in production. A <code>FileNotFoundException</code> is being swallowed somewhere.</strong></p>
+          <div class="choices" data-answer="0">
+            <button type="button"><code>opensnoop -x -p 30211</code></button>
+            <button type="button"><code>ext4slower</code></button>
+            <button type="button"><code>tcplife</code></button>
+            <button type="button"><code>memleak</code></button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> opensnoop with <code>-x</code> shows only failed opens. You see <code>/etc/biryani/truststore.jks</code> returning ENOENT, because the production secret is mounted at a different path.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>eBPF traces kernel events and summarizes them in the kernel, so you can watch every event without logging every event.</li>
+            <li>Pick the tool from the symptom: short-lived processes, files, connections, disk tail latency, run-queue wait, off-CPU stacks, native leaks.</li>
+            <li>Filter Java by host PID, not by thread name.</li>
+            <li>Cost grows with event rate. Read the OVERHEAD section and keep runs short.</li>
+            <li>In Kubernetes you need a privileged node debug pod, or a tool like Inspektor Gadget.</li>
+          </ul>
+        </div>
+        <p class="meta">This section was prompted by Sasha Goldshtein's Linux performance and tracing workshop. The text, examples, and sims here are original. His labs, including hands-on BCC exercises, are at <a href="https://github.com/goldshtn/linux-tracing-workshop">github.com/goldshtn/linux-tracing-workshop</a>.</p>
+        <p>That's the last chapter. Now test yourself on the incidents.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+</body>
+</html>

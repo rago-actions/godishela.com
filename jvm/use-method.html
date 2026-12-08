@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/jvm/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The USE method &amp; 60-second triage · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="Every JVM metric looks normal and the service is still slow. Check the machine: utilization, saturation, and errors for CPU, memory, disk, and network, with the 60-second Linux checklist.">
+  <meta property="og:title" content="The USE method &amp; 60-second triage · JVM Kitchen">
+  <meta property="og:description" content="Every JVM metric looks normal and the service is still slow. Utilization, saturation, and errors for every resource on the box.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/use-method.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 13 · Below the JVM</p>
+        <h1>Inspect the building, not just the kitchen</h1>
+        <p class="lede">Every chapter so far looked inside the JVM. Sometimes the JVM is fine and the machine under it isn't: a full disk queue, a dropped packet, a node out of memory. This chapter covers the USE method, a checklist that makes sure you look at every resource before you start guessing.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · p99 on every endpoint 200ms → 1.8s · only pods on node ip-10-4-7-21
+          <p>GC pauses normal. Thread dumps show nothing stuck. Hikari pool has idle connections. Pods on other nodes are fine.</p>
+        </div>
+
+        <h2>Two habits that waste the first hour</h2>
+        <ul>
+          <li><strong>Using the tools you know.</strong> You open the JVM dashboard because it's the one you have bookmarked, see nothing, and open it again. Your tools decide what you look at, not the problem.</li>
+          <li><strong>Looking where it's easy.</strong> CPU graphs are everywhere, so CPU gets blamed. Disk queue depth and TCP retransmits are rarely on a dashboard, so they rarely get checked.</li>
+        </ul>
+        <p>The fix is a checklist that's driven by the <em>resources</em> on the box, not by your tools.</p>
+
+        <h2>The USE method</h2>
+        <p>Brendan Gregg's <a href="https://www.brendangregg.com/usemethod.html">USE method</a>: list every resource, and for each one check three things.</p>
+        <ul>
+          <li><strong>Utilization</strong>: how busy it is, as a percentage of time or capacity. A disk that's busy 95% of the time is close to its limit.</li>
+          <li><strong>Saturation</strong>: work that is <em>waiting</em> because the resource is busy. A run queue, a disk queue, a backlog of packets. Saturation is what turns into latency.</li>
+          <li><strong>Errors</strong>: things that failed. OOM kills, disk I/O errors, dropped or retransmitted packets. Errors are the quickest to check and the easiest to forget.</li>
+        </ul>
+        <p>The resources are the physical ones (CPUs, memory, disks, network interfaces) and the software ones that behave the same way (thread pools, connection pools, file descriptors, locks). You've already done USE on the software ones: Jetty's pool in <a href="jetty.html">chapter 8</a> and Hikari in <a href="connection-pool.html">chapter 9</a> are exactly utilization (active), saturation (pending), and errors (timeouts).</p>
+        <div class="kitchen">
+          <p>The building inspector doesn't ask the chef what's wrong. They walk every room with the same three questions: how busy is it, is anything lined up waiting for it, and is anything broken? The kitchen can be spotless while the loading dock outside has a truck stuck in the only bay.</p>
+        </div>
+
+        <h2>The 60-second checklist</h2>
+        <p>Run these in order on the node (or a debug container on it) before you open any dashboard. It's a lightly adapted version of the list Netflix published for the first minute on a Linux host.</p>
+        <pre class="term">$ uptime                    <span class="note"># load averages: 1, 5, 15 min. Rising or falling?</span>
+$ dmesg -T | tail -20       <span class="note"># OOM kills, disk errors, TCP drops: the E in USE</span>
+$ vmstat 1 5                <span class="note"># r = run queue, si/so = swap, wa = I/O wait, st = steal</span>
+$ mpstat -P ALL 1 3         <span class="note"># per-CPU: one core pegged while others idle?</span>
+$ pidstat 1 3               <span class="note"># which process is using the CPU</span>
+$ iostat -xz 1 3            <span class="note"># per disk: %util, aqu-sz, r_await/w_await</span>
+$ free -m                   <span class="note"># "available", not "free"</span>
+$ sar -n DEV 1 3            <span class="note"># per NIC: rxkB/s, txkB/s, %ifutil</span>
+$ sar -n TCP,ETCP 1 3       <span class="note"># retrans/s: packet loss shows up here</span>
+$ top                       <span class="note"># a final look at everything together</span></pre>
+        <ol class="notes">
+          <li><strong>vmstat <code>r</code></strong> greater than the number of CPUs means threads are waiting for a CPU. That's CPU <em>saturation</em>, even if utilization isn't 100% in every sample.</li>
+          <li><strong>vmstat <code>st</code></strong> (steal) is time the hypervisor gave your vCPU to someone else. You can't fix it from inside the VM.</li>
+          <li><strong>iostat <code>%util</code></strong> near 100% means the device was busy nearly all the time. On SSDs and cloud volumes that handle many requests in parallel, look at <code>aqu-sz</code> (queue size) and <code>w_await</code> (ms per write) instead. Older versions call the queue column <code>avgqu-sz</code>.</li>
+          <li><strong>retrans/s</strong> above a few per second on a quiet host is packet loss. Each retransmit costs at least one retransmission timeout, often 200&nbsp;ms or more, which lands straight on your p99.</li>
+        </ol>
+
+        <h2>Containers change the numbers</h2>
+        <p>Most of these tools read <code>/proc</code>, which shows the <strong>node</strong>, not your container. <code>free -m</code> inside a pod shows the node's memory, and <code>vmstat</code> shows the node's CPUs. For the container's own limits, read its cgroup (v2 paths shown):</p>
+        <pre class="term">$ cat /sys/fs/cgroup/cpu.stat          <span class="note"># nr_throttled, throttled_usec: CPU limit saturation</span>
+$ cat /sys/fs/cgroup/memory.current    <span class="note"># bytes charged to this container</span>
+$ cat /sys/fs/cgroup/memory.max        <span class="note"># the limit that triggers OOMKilled</span>
+$ cat /sys/fs/cgroup/cpu.pressure      <span class="note"># PSI: % of time tasks waited for CPU</span>
+$ cat /sys/fs/cgroup/memory.pressure   <span class="note"># PSI: % of time tasks stalled on memory</span>
+$ cat /sys/fs/cgroup/io.pressure       <span class="note"># PSI: % of time tasks stalled on I/O</span></pre>
+        <p>The <strong>pressure</strong> files (PSI, kernel 4.20+) are saturation measured directly: <code>some avg10=12.5</code> means some task in the container was stalled 12.5% of the last 10 seconds. If your JVM image has none of the tools, start one next to it with <code>kubectl debug -it &lt;pod&gt; --image=nicolaka/netshoot --target=&lt;container&gt;</code>, or get a node shell with <code>kubectl debug node/&lt;node&gt; -it --image=ubuntu</code>.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: walk the building</h3>
+          <p>Four nodes, four slow services. Each round shows the checklist output from one node. Click the resource that's the bottleneck. The numbers are made up but shaped like the real tools.</p>
+          <div class="controls">
+            <button class="btn" data-r="cpu" type="button">CPU</button>
+            <button class="btn" data-r="mem" type="button">Memory</button>
+            <button class="btn" data-r="disk" type="button">Disk</button>
+            <button class="btn" data-r="net" type="button">Network</button>
+            <button class="btn ghost" id="next" type="button">Next round →</button>
+          </div>
+          <pre class="term" id="stats"></pre>
+          <div class="readout" id="out" aria-live="polite"></div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>For every resource, check utilization, saturation, and errors. Saturation and errors catch what busy-percent graphs miss.</li>
+            <li>Run the 60-second checklist before you open a dashboard. Start with <code>dmesg</code>: errors are the quickest win.</li>
+            <li>Inside a container, <code>/proc</code> shows the node. Use the cgroup files and PSI for the container's own picture.</li>
+            <li>Thread pools, connection pools, and FDs are resources too. USE works on them the same way.</li>
+          </ul>
+        </div>
+        <p class="meta">This section was prompted by Sasha Goldshtein's Linux performance and tracing workshop. The text, examples, and sims here are original. His labs are at <a href="https://github.com/goldshtn/linux-tracing-workshop">github.com/goldshtn/linux-tracing-workshop</a>. The USE method is Brendan Gregg's.</p>
+        <p>Next: USE told you CPU is the problem. Now find out which function, with perf.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Teaching data shaped like real tool output. Node has 8 vCPUs.
+    const ROUNDS = [
+      { ans: "disk", stats:
+`$ vmstat 1 3
+procs -----memory------ ---swap-- -----io---- -cpu------------
+ r  b   free  buff cache  si  so    bi    bo us sy id wa st
+ 2 11 412300 9100 5120400  0   0    12 88410  9  4 49 38  0
+ 1 12 410800 9100 5121900  0   0     8 91022  8  5 47 40  0
+
+$ iostat -xz 1
+Device  r/s     w/s  rkB/s    wkB/s  aqu-sz r_await w_await  %util
+nvme1n1 3.0  2810.0   48.0  89920.0   31.80    1.20  241.30  99.80
+
+$ sar -n TCP,ETCP 1
+retrans/s  0.00`,
+        why: "Disk. vmstat shows 11–12 threads in state b (blocked on I/O) and 38–40% iowait. iostat shows nvme1n1 at 99.8% util with a queue of about 32 and 241 ms per write. Another pod on this node is writing 90 MB/s of logs to the shared volume, and every synchronous log write in biryani-express waits behind it. Fix: async logging, a separate volume, or move the noisy pod." },
+      { ans: "cpu", stats:
+`$ uptime
+ 10:42:01 up 41 days,  load average: 22.81, 19.40, 9.12
+
+$ vmstat 1 3
+ r  b   free  buff  cache  si  so  bi  bo us sy id wa st
+21  0 3120400 8800 6100200  0   0   0  40 91  8  1  0  0
+23  0 3119900 8800 6100300  0   0   0  36 92  7  1  0  0
+
+$ pidstat 1
+  PID  %usr %system  %CPU  Command
+ 4120 512.0    31.0 543.0  java      <- batch-reindexer
+ 3301  88.0     9.0  97.0  java      <- biryani-express
+
+$ cat /sys/fs/cgroup/cpu.stat   (biryani-express)
+nr_periods 6000  nr_throttled 0  throttled_usec 0`,
+        why: "CPU. Run queue is 21–23 on an 8-vCPU node, idle is 1%, and load average climbed from 9 to 23. biryani-express isn't throttled (nr_throttled 0), so its own limit isn't the problem. The node is oversubscribed: a batch-reindexer pod with no CPU limit is using about 5.4 cores. Fix: give it a limit, or move it to a different node pool." },
+      { ans: "mem", stats:
+`$ dmesg -T | tail -4
+[Tue Dec  8 03:12:44] Memory cgroup out of memory: Killed process 30211 (java)
+  total-vm:6120344kB, anon-rss:2091020kB, file-rss:18220kB
+[Tue Dec  8 03:12:44] oom_reaper: reaped process 30211 (java)
+
+$ vmstat 1 3
+ r  b   free  buff  cache  si  so  bi  bo us sy id wa st
+ 3  0 2100300 8800 4100200  0   0   4 120 22  5 73  0  0
+
+$ cat /sys/fs/cgroup/memory.max
+2147483648
+$ cat /sys/fs/cgroup/memory.pressure
+some avg10=31.40 avg60=24.02 avg300=11.60 total=88102342`,
+        why: "Memory. The node has plenty free, but the container is at its own 2 GiB limit: dmesg shows a cgroup OOM kill of java, and memory.pressure says tasks were stalled on memory 31% of the last 10 s while the kernel reclaimed pages. Restarts after OOM kills explain the latency spikes. Next stop: the native memory chapter, since anon-rss (about 2 GB) is well above -Xmx." },
+      { ans: "net", stats:
+`$ vmstat 1 3
+ r  b   free  buff  cache  si  so  bi  bo us sy id wa st
+ 2  0 3800100 8800 5900200  0   0   0  22 18  6 76  0  0
+
+$ sar -n DEV 1
+IFACE   rxpck/s  txpck/s   rxkB/s   txkB/s  %ifutil
+eth0   81200.0  79800.0 118400.0 121900.0    97.52
+
+$ sar -n TCP,ETCP 1
+active/s passive/s   iseg/s   oseg/s
+   42.0     310.0  80110.0  78950.0
+atmptf/s  estres/s retrans/s isegerr/s orsts/s
+    0.00      1.00    612.00      0.00    3.00
+
+$ iostat -xz 1
+Device  r/s   w/s  aqu-sz  w_await  %util
+nvme1n1 1.0  20.0    0.02     0.80   1.10`,
+        why: "Network. CPU is 76% idle and the disk is idle, but eth0 is at 97.5% of link speed and TCP is retransmitting about 612 segments a second. Every retransmit adds a retransmission timeout to some request, which is why the p99 blew up and the median didn't. A cache-warming job on this node is saturating the NIC. Fix: rate-limit it or give it its own node." },
+    ];
+    const $ = (id) => document.getElementById(id);
+    let r = 0, done = false;
+    function show() {
+      done = false;
+      $("stats").textContent = ROUNDS[r].stats;
+      $("out").textContent = `Round ${r + 1} of ${ROUNDS.length}. Which resource is the bottleneck?`;
+    }
+    document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => {
+      if (done) return;
+      const R = ROUNDS[r];
+      if (b.dataset.r === R.ans) { done = true; $("out").textContent = "Right. " + R.why; }
+      else $("out").textContent = `Not ${b.textContent}. Check its utilization, saturation, and errors in the output again.`;
+    }));
+    $("next").onclick = () => { r = (r + 1) % ROUNDS.length; show(); };
+    show();
+  </script>
+</body>
+</html>
