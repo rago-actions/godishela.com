@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPU · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="Find the hot Java thread with top -H and a thread dump, tell app threads from GC threads, and understand container CPU throttling.">
+  <meta property="og:title" content="CPU · JVM Kitchen">
+  <meta property="og:description" content="Find the hot Java thread with top -H and a thread dump, tell app threads from GC threads, and understand container CPU throttling.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/cpu.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 3 · CPU</p>
+        <h1>Hot stoves</h1>
+        <p class="lede">High CPU has two very different causes. Either one thread is burning a core on purpose, or the container is being throttled and everything is slow even though usage looks capped. This chapter shows how to find the hot thread, tell app threads from JVM threads, and spot throttling.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · CPU 100% · p99 latency 220ms → 6s
+          <p>CPU is pinned on two pods. Adding replicas helped for a few minutes, then the new pods did the same.</p>
+        </div>
+
+        <h2>Find the hot thread</h2>
+        <p>Process-level CPU (<code>top</code>, <code>kubectl top</code>) tells you the JVM is busy. It does not say <em>which thread</em>. For that, ask <code>top</code> for threads with <code>-H</code>. This needs the procps version of <code>top</code>. BusyBox <code>top</code> in some slim images does not have <code>-H</code>.</p>
+<pre class="term">$ top -H -b -n 1 -p 1 | head -12
+top - 10:42:07 up 3 days,  4:12,  0 users,  load average: 7.85, 6.90, 5.12
+Threads:  74 total,   3 running,  71 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 96.3 us,  1.8 sy,  0.0 ni,  1.2 id,  0.0 wa,  0.0 hi,  0.7 si,  0.0 st
+MiB Mem :  15889.4 total,   2210.5 free,   9120.3 used,   4558.6 buff/cache
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   6203.1 avail Mem
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+     <span class="hl">77</span> app       20   0 4968452 812344  38120 R  <span class="hl">99.0</span>   5.0   6:41.52 qtp1234567-42
+     <span class="hl">91</span> app       20   0 4968452 812344  38120 R  <span class="hl">97.4</span>   5.0   6:38.07 qtp1234567-55
+     25 app       20   0 4968452 812344  38120 S   1.3   5.0   0:21.90 GC Thread#0
+      1 app       20   0 4968452 812344  38120 S   0.0   5.0   0:04.11 java</pre>
+        <ol class="notes">
+          <li>With <code>-H</code> each row is a <strong>thread</strong>. The <code>PID</code> column is really the thread id (TID). Per-thread <code>%CPU</code> is relative to one core, so 99 means that thread is using a whole stove.</li>
+          <li>Two request threads are each at about 100%. Everything else is idle. This is the shape of "a few threads stuck in a loop", not "too much traffic".</li>
+          <li>The <code>%Cpu(s)</code> line is for the whole machine, not your container. Inside a container, <code>top</code> reads host-wide numbers there. Trust the per-thread rows.</li>
+          <li>Thread names show in <code>COMMAND</code> but Linux cuts them to 15 characters. That is why you'll see <code>C2 CompilerThre</code>.</li>
+        </ol>
+
+        <h2>Match the TID to a dump</h2>
+        <p>A thread dump prints the same id as <code>nid</code>, but in hex. Convert the decimal TID, then search the dump. Put a space after the hex value so <code>0x4d</code> doesn't also match <code>0x4d0</code>.</p>
+<pre class="term">$ printf '%x\n' 77
+<span class="hl">4d</span>
+$ jcmd 1 Thread.print | grep -A14 'nid=0x4d '
+"qtp1234567-42" #42 prio=5 os_prio=0 cpu=401520.11ms elapsed=3600.40s tid=0x00007f3c4c0a2800 nid=<span class="hl">0x4d</span> runnable  [0x00007f3c2a7fb000]
+   java.lang.Thread.State: RUNNABLE
+	at java.util.regex.Pattern$Loop.match(java.base@17.0.9/Pattern.java:4811)
+	at java.util.regex.Pattern$GroupTail.match(java.base@17.0.9/Pattern.java:4769)
+	...
+	at java.util.regex.Matcher.matches(java.base@17.0.9/Matcher.java:733)
+	at <span class="hl">com.biryani.web.PhoneValidator.isValid(PhoneValidator.java:27)</span>
+	at com.biryani.web.OrderServlet.doPost(OrderServlet.java:71)</pre>
+        <ol class="notes">
+          <li><code>printf '%x\n' 77</code> gives <code>4d</code>, so you search for <code>nid=0x4d </code>.</li>
+          <li><code>cpu=401520ms</code> against <code>elapsed=3600s</code> means this thread has used 400 seconds of CPU in an hour. It has been hot for a long time.</li>
+          <li>The frames show the cause: a regex inside <code>PhoneValidator</code>. Nested quantifiers on bad input can backtrack exponentially. One request can pin a core for minutes. Take two more dumps. If the same top frame shows up every time, you have the culprit. If the top frame keeps changing, the thread is doing real, varied work.</li>
+        </ol>
+        <p>No <code>top -H</code>? Take two dumps with <code>jcmd 1 Thread.print</code>, 10 seconds apart, and compare each thread's <code>cpu=</code>. The thread whose <code>cpu=</code> grew by about 10,000 ms is the one that used a whole core.</p>
+        <p>Common causes of one hot thread: regex backtracking, a spin loop like <code>while (!ready) {}</code>, an endless retry loop with no sleep, serializing a huge object graph to JSON on every request.</p>
+
+        <h2>App threads vs JVM threads</h2>
+        <p>Not every hot thread is your code. The name tells you whose it is.</p>
+        <ul>
+          <li><strong><code>qtp...-N</code>, <code>pool-N-thread-M</code>, <code>http-nio-...</code></strong>: your application or Jetty. Read its stack.</li>
+          <li><strong><code>GC Thread#N</code>, <code>G1 Conc#N</code>, <code>G1 Refine#N</code>, <code>VM Thread</code></strong>: garbage collection (names are for G1, the default on JDK 17 and 21). They have no Java frames in the dump. If these are hot, the app is allocating faster than the heap can keep up. Go to the GC chapter. <code>jstat -gcutil 1 1000 5</code> shows the pressure.</li>
+          <li><strong><code>C2 CompilerThread0</code>, <code>C1 CompilerThread0</code></strong>: the JIT compiler. High CPU here right after startup or a deploy is normal warm-up. If it stays high for a long time, something is repeatedly deoptimizing, which is rare.</li>
+        </ul>
+        <div class="kitchen">
+          <p>CPU cores are the stoves. A hot thread is a cook who never leaves the burner, and the regex is a recipe that says "keep stirring until it looks right" on a dish that never will. The dishwasher crew (GC) and the recipe-prep crew (the JIT) also use stoves. You must check <em>who</em> is at the burner before blaming the cook.</p>
+        </div>
+
+        <h2>The other cause: throttling</h2>
+        <p>If you set a CPU <strong>limit</strong> on the container, Linux enforces it with CFS quota. A limit of 2 CPUs means 200 ms of CPU time per 100 ms period, <em>summed over all threads</em>. A JVM with 8 busy threads (request threads, GC workers, compiler threads) burns that 200 ms in about 25 ms. Then <strong>every thread in the container is frozen</strong> until the next period starts. That is throttling.</p>
+        <p>Throttling does not show as 100% CPU. Usage sits at the limit (2000m), and latency spikes, because requests stall in 50 to 75 ms freezes. It often shows up as slow GC pauses too, because GC threads freeze as well.</p>
+        <p>Check it from inside the container. This is cgroup v2:</p>
+<pre class="term">$ cat /sys/fs/cgroup/cpu.max
+200000 100000
+$ cat /sys/fs/cgroup/cpu.stat
+usage_usec 842113220
+user_usec 801234100
+system_usec 40879120
+nr_periods 91234
+<span class="hl">nr_throttled 30112</span>
+<span class="hl">throttled_usec 912334221</span>
+nr_bursts 0
+burst_usec 0</pre>
+        <ol class="notes">
+          <li><code>cpu.max</code> is <code>quota period</code> in microseconds. <code>200000 100000</code> is 2 CPUs. <code>max 100000</code> means no limit.</li>
+          <li><code>nr_throttled / nr_periods</code> is 30112 / 91234, so a third of all periods hit the limit. <code>throttled_usec</code> is the total time threads spent frozen (about 912 seconds here).</li>
+          <li>Run the command twice and compare. The counters only grow, so what matters is how fast they grow right now.</li>
+        </ol>
+        <p>On cgroup v1 the file is <code>/sys/fs/cgroup/cpu/cpu.stat</code> and it reports <code>throttled_time</code> in nanoseconds. In Prometheus, use cAdvisor metrics: <code>container_cpu_cfs_throttled_periods_total</code> divided by <code>container_cpu_cfs_periods_total</code>. A ratio that stays high while latency is bad is the signal.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: the 100 ms quota</h3>
+          <p>A simplified container with a CPU limit. Every busy thread burns quota while it runs. When the quota is gone, all threads freeze until the next period. Add busy threads, or lower the limit, and watch the freeze grow. The counters mimic <code>cpu.stat</code>.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start</button>
+            <button class="btn ghost" id="lim" type="button">Limit: 2 CPUs</button>
+          </div>
+          <p><label for="threads">Busy threads: <b id="nv"></b></label><br><input type="range" id="threads" min="1" max="8" step="1" value="2"></p>
+          <p><strong>One 100 ms period</strong> (yellow: running, red: frozen)</p>
+          <div class="meter"><i id="rbar" style="float:left;background:var(--sun)"></i><i id="sbar" style="float:left;background:var(--bad)"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite"></div>
+        </div>
+
+        <h2>What the JVM thinks it has</h2>
+        <p>The JVM reads the cgroup limit. With a 2-CPU limit, <code>Runtime.availableProcessors()</code> returns 2 (a fractional limit like <code>1500m</code> rounds up to 2). The JVM uses that number to size the GC worker threads, the JIT compiler threads and the common <code>ForkJoinPool</code>. With <strong>no</strong> limit, on JDK 21 it sees all the node's cores, so a JVM with an unlimited container on a 64-core node sizes itself for 64. Override it with <code>-XX:ActiveProcessorCount=N</code>. To see what the JVM detected, start it with <code>-Xlog:os+container=trace</code>.</p>
+        <p>The usual fix for throttling: raise the CPU limit, or remove it and rely on requests, or cut the thread count. Setting the limit below the thread count makes the JVM fight itself.</p>
+
+        <h2>When you need more than a dump</h2>
+        <p>Three dumps find a thread stuck in one place. They don't find "slow everywhere". For that, sample the stacks over time and draw a flame graph. <a href="https://github.com/async-profiler/async-profiler">async-profiler</a> does this with low overhead: <code>asprof -d 30 -f /tmp/flame.html 1</code> (older 2.x versions use <code>profiler.sh</code>). In containers, the default CPU event may be blocked by kernel settings. If it fails, try <code>-e itimer</code>. The wide boxes in the flame graph are where the time went. The Flight Recorder chapter covers the built-in alternative.</p>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li><code>top -H -p PID</code> finds the hot thread. <code>printf '%x\n' TID</code> gives the <code>nid</code> to search in the dump.</li>
+            <li>Read the thread name first. App thread: read its stack. <code>GC Thread</code>: memory problem. <code>CompilerThread</code>: usually warm-up.</li>
+            <li>Same top frame in three dumps, with <code>cpu=</code> growing, means a busy loop or a runaway regex.</li>
+            <li>A CPU limit throttles the whole container. Check <code>nr_throttled</code> and <code>throttled_usec</code>, not just usage.</li>
+            <li>The JVM sizes its internal thread pools from the CPU limit. Set the limit with that in mind.</li>
+          </ul>
+        </div>
+        <p>Next you'll look at memory: what's in the heap and how to read a heap dump.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Simplified CFS: all busy threads run until the quota is gone, then freeze until the next 100 ms period.
+    const PERIOD = 100;
+    const LIMITS = [1, 2, 4];
+    let limit = 2, timer = null, periods = 0, throttled = 0, throttledUs = 0;
+    const $ = (id) => document.getElementById(id);
+
+    function calc() {
+      const n = +$("threads").value;
+      const run = n <= limit ? PERIOD : Math.round(limit * PERIOD / n); // ms until quota is spent
+      return { n, run, frozen: PERIOD - run };
+    }
+
+    function draw() {
+      const { n, run, frozen } = calc();
+      const used = Math.min(n, limit);
+      $("nv").textContent = n;
+      $("rbar").style.width = run + "%";
+      $("sbar").style.width = frozen + "%";
+      $("out").textContent =
+        `cpu.max          ${limit * 100000} 100000\n` +
+        `kubectl top      ${used * 1000}m (looks capped, not "overloaded")\n` +
+        `top -H           ${n} threads at ~${run}% each\n` +
+        `per period       runs ${run} ms, frozen ${frozen} ms\n\n` +
+        `nr_periods       ${periods}\nnr_throttled     ${throttled}\nthrottled_usec   ${throttledUs}` +
+        (frozen ? `\n\nA request that arrives during the freeze waits up to ${frozen} ms before any thread can run.` : "\n\nNo throttling. Threads fit inside the quota.");
+    }
+
+    function tick() {
+      const { frozen } = calc();
+      periods++;
+      if (frozen) { throttled++; throttledUs += frozen * 1000; }
+      draw();
+    }
+
+    $("run").onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start"; }
+      else { timer = setInterval(tick, 300); $("run").textContent = "⏸ Pause"; }
+    };
+    $("lim").onclick = () => {
+      limit = LIMITS[(LIMITS.indexOf(limit) + 1) % LIMITS.length];
+      periods = throttled = throttledUs = 0;
+      $("lim").textContent = "Limit: " + limit + (limit === 1 ? " CPU" : " CPUs");
+      draw();
+    };
+    $("threads").oninput = draw;
+    draw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heap &amp; heap dumps · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="The heap is the pantry. How to spot a leak, take a heap dump from a pod, and find what is holding the memory.">
+  <meta property="og:title" content="Heap &amp; heap dumps · JVM Kitchen">
+  <meta property="og:description" content="The heap is the pantry. How to spot a leak, take a heap dump from a pod, and find what is holding the memory.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/heap-dumps.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 4 · Heap &amp; heap dumps</p>
+        <h1>The heap is the pantry</h1>
+        <p class="lede">Every object your code creates lives in the heap until nothing points at it. When something keeps pointing at objects you thought were gone, the pantry fills up. This chapter covers how to see that, how to take a heap dump from a pod, and how to read it.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · heap used climbs after every deploy and never comes back down
+          <p>Pods restart every few hours. The logs show <code>java.lang.OutOfMemoryError: Java heap space</code>. Traffic is normal.</p>
+        </div>
+
+        <h2>Heap vs everything else</h2>
+        <p>The <strong>heap</strong> is where Java objects live. It is the part sized by <code>-Xmx</code>. It is not all the memory the JVM uses. A process also holds:</p>
+        <ul>
+          <li><strong>Metaspace</strong>: class metadata. Grows with loaded classes. Unlimited by default (<code>-XX:MaxMetaspaceSize</code> caps it).</li>
+          <li><strong>Thread stacks</strong>: one per platform thread, 1&nbsp;MB reserved by default.</li>
+          <li><strong>Direct buffers</strong>: off-heap memory from <code>ByteBuffer.allocateDirect</code>, used by Netty and some NIO code.</li>
+          <li><strong>Code cache</strong>: JIT-compiled code.</li>
+          <li>GC bookkeeping and native libraries.</li>
+        </ul>
+        <p>This matters in Kubernetes. <code>OutOfMemoryError: Java heap space</code> is the JVM saying the heap is full. <code>OOMKilled</code> (exit code 137) is the kernel killing the container because the <em>whole process</em> went over the pod's memory limit. They need different fixes. A heap dump helps with the first one.</p>
+        <p>Size the heap with <code>-Xmx</code> (fixed value) or <code>-XX:MaxRAMPercentage</code> (percent of the container limit; the default is 25). Leave room for the non-heap parts. Setting the heap to 100% of the pod limit gets you OOMKilled.</p>
+        <div class="kitchen">
+          <p>The heap is the <strong>pantry</strong>. Orders (objects) come in and get stored on shelves. The <strong>dishwasher crew</strong> (GC) clears out anything no cook is holding. The pantry is only one room. The cooks' stations (thread stacks), the recipe binders (metaspace), and the loading dock (direct buffers) take space in the building too.</p>
+        </div>
+
+        <h2>What a leak looks like</h2>
+        <p>A healthy heap is a sawtooth. Used memory climbs as the app allocates, then drops when GC runs. The bottom of each tooth, right after a GC, is the <strong>live set</strong>. In a healthy service the bottoms stay flat.</p>
+        <p>In a leak the sawtooth keeps its shape, but the <strong>floor rises</strong>. Each GC frees less. Eventually GC runs back to back, frees almost nothing, and the JVM throws <code>OutOfMemoryError</code>. If you only look at the peaks you will miss it. Watch the floor.</p>
+
+        <h2>Quick look: class histogram</h2>
+        <p>Before you take a full dump, ask the JVM which classes hold the most memory. It is fast and the output is tiny. <code>PID</code> is usually <code>1</code> in a container.</p>
+<pre class="term">$ kubectl exec biryani-express-6f7d8b9c4-x2k9p -- jcmd 1 GC.class_histogram | head -9
+1:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:       2104388      412885336  <span class="hl">[B (java.base@17.0.9)</span>
+   2:       1987204       47692896  <span class="hl">java.lang.String (java.base@17.0.9)</span>
+   3:       1402117       44867744  java.util.concurrent.ConcurrentHashMap$Node (java.base@17.0.9)
+   4:        411930       16477200  <span class="hl">com.biryani.OrderSnapshot</span>
+   5:        233502        9340080  java.util.HashMap$Node (java.base@17.0.9)</pre>
+        <ol class="notes">
+          <li><code>[B</code> is <code>byte[]</code>. Almost every app has this at the top, because strings and buffers use it. It tells you <em>what</em> is big, not <em>who</em> holds it.</li>
+          <li>Counts of 2 million <code>String</code> objects look suspicious but are not proof. Compare two histograms taken a few minutes apart. The class whose count only goes up is the suspect.</li>
+          <li>Your own classes (<code>com.biryani.OrderSnapshot</code>) with growing counts are the strongest hint.</li>
+        </ol>
+        <p><code>GC.class_histogram</code> runs a full GC first by default, so it counts only live objects. That also means it pauses the JVM briefly.</p>
+
+        <h2>Taking a heap dump</h2>
+        <p>A heap dump is a snapshot of every object and the references between them, written as an <code>.hprof</code> file. Three ways to get one:</p>
+<pre class="term">$ kubectl exec biryani-express-6f7d8b9c4-x2k9p -- jcmd 1 GC.heap_dump /tmp/x.hprof
+1:
+Heap dump file created [<span class="hl">412885336 bytes in 3.481 secs</span>]
+
+# older style, same result
+$ jmap -dump:live,format=b,file=/tmp/x.hprof 1
+
+# automatic, set at launch
+-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps</pre>
+        <ol class="notes">
+          <li>The size of the file is about the size of the <strong>used heap</strong>, not <code>-Xmx</code>. A 3&nbsp;GB live set means a 3&nbsp;GB file.</li>
+          <li>Taking the dump <strong>pauses the whole JVM</strong>. Requests stall for the duration. On a big heap that can be many seconds. Take the dump from a pod that is already out of the load balancer if you can.</li>
+          <li><code>jcmd GC.heap_dump</code> and <code>jmap -dump:live</code> both run a full GC first and dump only live objects. Pass <code>-all</code> to <code>jcmd</code> (<code>GC.heap_dump -all /tmp/x.hprof</code>) to include unreachable objects too.</li>
+          <li><code>HeapDumpOnOutOfMemoryError</code> is the best option for a pod that dies on its own, because you cannot exec into a dead container. Point <code>HeapDumpPath</code> at a mounted volume so the file survives the restart.</li>
+        </ol>
+        <p>The file is written by the <strong>JVM process</strong>, to the <strong>container's</strong> filesystem. Check the space first. Writing a multi-GB file into <code>/tmp</code> counts against the pod's ephemeral storage and can get the pod evicted. Then copy it out:</p>
+<pre class="term">$ kubectl cp biryani-express-6f7d8b9c4-x2k9p:/tmp/x.hprof ./x.hprof</pre>
+        <p>Your container image needs <code>jcmd</code>, which ships with the JDK but not with a JRE-only image. If it is missing, use <code>HeapDumpOnOutOfMemoryError</code> or a debug sidecar.</p>
+        <div class="alert"><b>CAREFUL</b> A heap dump contains everything that was in memory
+          <p>That includes session tokens, API keys, passwords, and customer data. Treat the file like a database backup. Don't attach it to a ticket or upload it to a shared drive. Delete it from the pod and your laptop when you are done.</p>
+        </div>
+
+        <h2>Reading the dump</h2>
+        <p>Open the file in <strong>Eclipse MAT</strong> (Memory Analyzer). It needs a few GB of RAM for a big dump. Four terms to know:</p>
+        <ul>
+          <li><strong>Shallow size</strong>: memory used by the object itself. A <code>HashMap</code> object is small.</li>
+          <li><strong>Retained size</strong>: memory that would be freed if this object disappeared. That includes everything only it keeps alive. The same <code>HashMap</code> might retain 2&nbsp;GB.</li>
+          <li><strong>Dominator tree</strong>: objects sorted by retained size. The top entries are your suspects. Sort here, not by shallow size.</li>
+          <li><strong>GC roots</strong>: things the JVM treats as always alive, such as static fields, live thread stacks, and JNI references. An object survives GC if a chain of references reaches a root. <strong>Path to GC Roots</strong> shows that chain, and the chain is your leak.</li>
+        </ul>
+        <p>Start with the <strong>Leak Suspects report</strong>. MAT finds objects that retain a large share of the heap and shows the path to each. When you use Path to GC Roots, choose <em>exclude all phantom/weak/soft references</em>, since those don't keep objects alive.</p>
+        <p>Common culprits:</p>
+        <ul>
+          <li>A <strong>static <code>Map</code> or cache</strong> with no size limit or expiry. The most common one.</li>
+          <li>A <strong><code>ThreadLocal</code></strong> in a pooled thread. Pool threads never die, so the value never goes away unless you call <code>remove()</code>.</li>
+          <li><strong>Listeners or callbacks</strong> registered and never removed.</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: the pantry</h3>
+          <p>Run the kitchen and watch the pantry fill and get cleaned. Then switch on the leaky cache. The floor rises until the pantry overflows. Take a heap dump and pick the suspect.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start</button>
+            <button class="btn danger" id="leak" type="button">Leaky cache: off</button>
+            <button class="btn ghost" id="dump" type="button">Take heap dump</button>
+          </div>
+          <p><strong>Heap</strong> <span id="used">0</span> / 1024 MB</p>
+          <div class="meter"><i id="bar" style="width:0%"></i></div>
+          <p><strong>Live set after last GC</strong> <span id="floor">0</span> MB</p>
+          <div class="readout" id="out" aria-live="polite">Press Start.</div>
+          <div id="dom"></div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Watch the <strong>floor</strong> after GC, not the peaks. A rising floor is a leak.</li>
+            <li>Heap dumps pause the JVM, are about as big as the used heap, and contain secrets. Plan disk and access before you take one.</li>
+            <li>Use <code>GC.class_histogram</code> twice for a fast hint. Use the dominator tree and Path to GC Roots for the answer.</li>
+            <li>Sort by <strong>retained</strong> size. The big shallow object (<code>byte[]</code>) is usually just what the real owner holds.</li>
+          </ul>
+        </div>
+        <p>Next you'll look at the dishwasher crew itself and learn to read GC logs.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Heap is 1024 MB. Each tick allocates garbage; GC runs at 85%. Leak adds to the live set every tick.
+    const CAP = 1024;
+    let used = 120, floor = 120, leakMB = 0, leaking = false, timer = null, tick = 0, dead = false;
+    const $ = (id) => document.getElementById(id);
+
+    function step() {
+      tick++;
+      if (leaking) { leakMB += 14; floor += 14; }
+      used += 70 + Math.random() * 40 + (leaking ? 14 : 0);
+      let msg = `t=${tick}s`;
+      if (used >= CAP * 0.85) {
+        used = floor + 10;
+        msg += `  GC ran. Used dropped to ${Math.round(used)} MB.`;
+      }
+      if (floor + 60 > CAP) { die(); return; }
+      draw(msg);
+    }
+
+    function die() {
+      dead = true; clearInterval(timer); timer = null; $("run").textContent = "▶ Start";
+      used = CAP; draw("");
+      $("out").textContent = "java.lang.OutOfMemoryError: Java heap space\nGC freed almost nothing. The pod restarts. Take a heap dump next time before this point.\nReload the page to reset.";
+    }
+
+    function draw(msg) {
+      $("used").textContent = Math.round(used);
+      $("floor").textContent = Math.round(floor);
+      $("bar").style.width = Math.min(100, used / CAP * 100) + "%";
+      $("bar").style.background = floor > CAP * 0.6 ? "var(--bad)" : "";
+      if (msg) $("out").textContent = msg + (leaking && floor > 400 ? "\nThe floor keeps rising after every GC. That is a leak." : "");
+    }
+
+    $("run").onclick = () => {
+      if (dead) return;
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start"; }
+      else { timer = setInterval(step, 400); $("run").textContent = "⏸ Pause"; }
+    };
+    $("leak").onclick = () => { leaking = !leaking; $("leak").textContent = "Leaky cache: " + (leaking ? "on" : "off"); };
+
+    $("dump").onclick = () => {
+      const cache = Math.max(8, Math.round(leakMB));
+      const rows = [
+        ["byte[] (all instances)", Math.round(cache * 0.62 + 20), Math.round(cache * 0.62 + 20)],
+        ["com.biryani.OrderCache", 0.1, cache],
+        ["org.eclipse.jetty.server.Server", 0.1, 14],
+        ["com.zaxxer.hikari.HikariPool", 0.1, 6],
+      ];
+      $("out").textContent = `Dump written: ${Math.round(floor)} MB live.\nTop objects, MB. Which one is the leak suspect?`;
+      $("dom").innerHTML = '<div class="choices">' + rows.map((r, i) =>
+        `<button type="button" data-i="${i}">${r[0]}: shallow ${r[1]} MB, retained ${r[2]} MB</button>`).join("") + '</div><p class="verdict" id="verdict"></p>';
+      $("dom").querySelectorAll("button").forEach((b) => b.onclick = () => {
+        const ok = b.dataset.i === "1";
+        b.className = ok ? "right" : "wrong";
+        $("verdict").textContent = !leakMB ? "Nothing is leaking yet. Turn on the leaky cache and run for a while first."
+          : ok ? "Right. OrderCache is a static map that only grows. Path to GC Roots: static field -> OrderCache -> map -> byte[] values. The byte[] is just what it holds."
+          : "Not that one. byte[] is big because the cache holds it. Follow Path to GC Roots and find the owner.";
+      });
+    };
+    draw("");
+  </script>
+</body>
+</html>

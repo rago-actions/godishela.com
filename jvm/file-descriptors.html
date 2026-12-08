@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File descriptors · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="File descriptors are order tickets on a rail. Count them, read the limits, and find the CLOSE_WAIT leak behind 'Too many open files'.">
+  <meta property="og:title" content="File descriptors · JVM Kitchen">
+  <meta property="og:description" content="File descriptors are order tickets on a rail. Count them, read the limits, and find the CLOSE_WAIT leak behind 'Too many open files'.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/file-descriptors.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 7 · File descriptors</p>
+        <h1>The ticket rail</h1>
+        <p class="lede">Every open file, socket, and pipe in your process takes one slot on a rail with a fixed number of hooks. When the rail is full, nothing new can open, including the socket for the next customer. This chapter covers how to count the tickets, read the limit, and find who isn't taking tickets down.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · new connections failing · error rate 4% → 61%
+          <p>Logs show <code>java.net.SocketException: Too many open files</code> and <code>java.io.IOException: Too many open files</code>. CPU and heap look normal. Pods are Running.</p>
+        </div>
+
+        <h2>What a file descriptor is</h2>
+        <p>A file descriptor (FD) is a small integer the kernel gives your process as a handle to something open. It is not only for files. Regular files, JARs, sockets, pipes, and epoll instances (Jetty's selectors use them) each take one. Each process has a limit on how many it can hold. Hit it and the next <code>open()</code> or <code>accept()</code> fails with <code>EMFILE</code>, which Java reports as "Too many open files".</p>
+        <div class="kitchen">
+          <p>FDs are <strong>order tickets on the rail</strong>. Every customer connection, every open file, and every pipe puts a ticket on a hook. The rail has a fixed number of hooks. A ticket that never gets taken down still holds its hook, even though nobody is waiting on it.</p>
+        </div>
+
+        <h2>Count them and read the limit</h2>
+        <p>Use <code>kubectl exec</code> to get a shell in the pod. The JVM is often PID 1 in a container. Check with <code>ps</code> or <code>jcmd</code>. Three commands answer "how many, how many allowed, what are they":</p>
+<pre class="term">$ ls /proc/1/fd | wc -l
+<span class="hl">1019</span>
+
+$ cat /proc/1/limits | grep -i 'open files'
+Max open files            <span class="hl">1024</span>                 <span class="hl">1048576</span>              files
+
+$ ls -l /proc/1/fd | awk '{print $NF}' | sed 's/\[.*//' | sort | uniq -c | sort -rn | head
+    <span class="hl">962 socket:</span>
+     31 /app/lib/...
+      8 pipe:
+      4 anon_inode:
+      ...</pre>
+        <ol class="notes">
+          <li>Count of entries in <code>/proc/PID/fd</code>. This works with no extra tools. Add a few for the shell's own use if you run it from inside the container.</li>
+          <li><code>/proc/PID/limits</code> shows the <strong>soft</strong> limit (what is enforced) and the <strong>hard</strong> limit (the ceiling the soft one can be raised to). Here the soft limit is 1024 and you're at 1019.</li>
+          <li>Group by target. Almost all sockets means a connection leak, not a file leak. <code>anon_inode:</code> entries are things like epoll and eventfd.</li>
+        </ol>
+        <p><code>lsof -p PID</code> gives similar detail with names and types, but slim images often don't have it. <code>/proc</code> is always there. <code>ulimit -n</code> shows the limit of your <em>shell</em>, which is not necessarily the JVM's. Always read <code>/proc/PID/limits</code>.</p>
+
+        <h2>Where the limit comes from</h2>
+        <p>On Linux the JVM has <code>-XX:+MaxFDLimit</code> on by default. At startup it raises the soft limit to the hard limit. So the effective limit is usually the hard limit, which the container runtime sets. Common runtime defaults are large (containerd is often 1048576), but it varies by runtime, distro, and cluster config. <strong>Check, don't assume.</strong> A limit of 1024 on a modern cluster is a sign something sets it low, and raising the limit only delays a leak. It doesn't fix one.</p>
+
+        <h2>Sockets and their states</h2>
+        <p><code>ss</code> lists sockets by TCP state. <code>-p</code> adds the owning process and FD.</p>
+<pre class="term">$ ss -tanp | awk 'NR>1 {print $1}' | sort | uniq -c
+    <span class="hl">940 CLOSE-WAIT</span>
+     22 ESTAB
+     61 TIME-WAIT
+      3 LISTEN
+
+$ ss -tanp state close-wait | head -3
+Recv-Q Send-Q  Local Address:Port    Peer Address:Port  Process
+1      0       10.1.4.17:41822       10.1.9.3:8443      users:(("java",pid=1,fd=87))
+1      0       10.1.4.17:41830       10.1.9.3:8443      users:(("java",pid=1,fd=91))</pre>
+        <ol class="notes">
+          <li>940 sockets in CLOSE-WAIT is the leak. Compare it to the 22 live ones.</li>
+          <li>Every CLOSE-WAIT socket points at the same peer, <code>10.1.9.3:8443</code>. That is the downstream your code is calling. The <code>fd=</code> shows which entries in <code>/proc/PID/fd</code> they are.</li>
+        </ol>
+        <ul>
+          <li><strong>ESTABLISHED</strong>: a live connection. Normal.</li>
+          <li><strong>CLOSE_WAIT</strong>: the other side closed. Your side got the FIN but never called <code>close()</code>. The kernel is waiting on <em>your code</em>, and the FD stays on the rail. Linux has no timeout for it. This is a bug in your application.</li>
+          <li><strong>TIME_WAIT</strong>: your side closed first, and the kernel keeps a short record (60 seconds on Linux). It no longer has an FD in your process. It is usually harmless. Thousands of them can matter for ephemeral port exhaustion, but not for the FD limit.</li>
+        </ul>
+        <p><code>ss</code> may be missing in slim images too. You can read <code>/proc/net/tcp</code> directly, but it is easier to run <code>ss</code> from a debug container that shares the pod's network namespace.</p>
+
+        <h2>Who forgets to close</h2>
+        <p>CLOSE_WAIT piling up toward one peer almost always means a client library's connection isn't being released. The usual causes:</p>
+        <ul>
+          <li>A stream, <code>Socket</code>, or <code>Connection</code> opened without try-with-resources, so an exception skips the <code>close()</code>.</li>
+          <li><strong>Apache HttpClient</strong>: a response whose entity is never consumed or closed. Close the <code>CloseableHttpResponse</code>.</li>
+          <li><strong>OkHttp</strong>: a <code>Response</code> whose body is never closed. Close the response (try-with-resources works), or read it fully with <code>string()</code>, which closes it.</li>
+        </ul>
+
+        <h2>Watch it trend</h2>
+        <p>A leak is a line that goes up and never comes back down. Chart the open count against the max. The Prometheus Java client exports <code>process_open_fds</code> and <code>process_max_fds</code>. Micrometer exports <code>process_files_open_files</code> and <code>process_files_max_files</code> (from <code>process.files.open</code> and <code>process.files.max</code>). Alert on the ratio, say above 80%, so you get paged before the errors start.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: twelve hooks on the rail</h3>
+          <p>Each request puts a ticket on the rail. A well-behaved request takes it down when it's done. Turn on "forget to close" and the downstream's FIN arrives but your code never closes, so the ticket stays as CLOSE_WAIT. Watch the rail fill.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start</button>
+            <button class="btn danger" id="leak" type="button">Forget to close: off</button>
+            <button class="btn ghost" id="restart" type="button">Restart pod</button>
+          </div>
+          <div class="stage" id="rail"></div>
+          <p><strong>FD usage</strong></p>
+          <div class="meter"><i id="bar" style="width:0%"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite">Press Start.</div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>An FD is a handle. Sockets, files, pipes, and epoll all use the same limited supply.</li>
+            <li>Read the real limit from <code>/proc/PID/limits</code>, and count with <code>ls /proc/PID/fd | wc -l</code>.</li>
+            <li>CLOSE_WAIT means the peer closed and your code didn't. That is a leak in your code.</li>
+            <li>TIME_WAIT is not an FD problem. Raising the limit buys time, not a fix.</li>
+          </ul>
+        </div>
+        <p>Next you'll look at the front of house: Jetty's acceptors, selectors, and the thread pool that serves each request.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // 12 hooks. Each tick 0-2 requests arrive. A request holds a ticket for 2 ticks, then closes it unless "forget" is on.
+    const HOOKS = 12, $ = (id) => document.getElementById(id);
+    let rail, failed, served, tick, timer = null, forget = false;
+    const reset = () => { rail = []; failed = 0; served = 0; tick = 0; };
+    reset();
+
+    function step() {
+      tick++;
+      rail.forEach((t) => { if (t.state === "ESTAB" && --t.ttl <= 0) { if (forget) t.state = "CLOSE_WAIT"; else t.done = true; } });
+      rail.filter((t) => t.done).forEach(() => served++);
+      rail = rail.filter((t) => !t.done);
+      for (let n = Math.floor(Math.random() * 3); n > 0; n--) {
+        if (rail.length >= HOOKS) failed++; else rail.push({ state: "ESTAB", ttl: 2 });
+      }
+      draw();
+    }
+
+    function draw() {
+      const cw = rail.filter((t) => t.state === "CLOSE_WAIT").length;
+      $("rail").innerHTML = Array.from({ length: HOOKS }, (_, i) => {
+        const t = rail[i];
+        return `<div class="slot ${t ? (t.state === "CLOSE_WAIT" ? "bad" : "busy") : ""}">fd ${i + 3}<br>${t ? t.state : "free"}</div>`;
+      }).join("");
+      $("bar").style.width = (rail.length / HOOKS * 100) + "%";
+      let msg = `t=${tick}  open=${rail.length}/${HOOKS}  served=${served}  failed=${failed}\n$ ss -tan state close-wait | wc -l\n${cw ? cw + 1 : 0}   (includes the header line)`;
+      if (rail.length >= HOOKS) msg += "\njava.net.SocketException: Too many open files";
+      $("out").textContent = msg;
+    }
+
+    $("run").onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start"; }
+      else { timer = setInterval(step, 600); $("run").textContent = "⏸ Pause"; }
+    };
+    $("leak").onclick = () => { forget = !forget; $("leak").textContent = "Forget to close: " + (forget ? "on" : "off"); };
+    $("restart").onclick = () => { reset(); draw(); };
+    draw();
+  </script>
+</body>
+</html>

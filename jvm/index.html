@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JVM Kitchen: learn Java production debugging by running a kitchen · Ramesh Godishela</title>
+  <meta name="description" content="Free, hands-on guide to debugging Java in production: threads, thread dumps, CPU, heap dumps, GC, JFR, file descriptors, Jetty, connection pools, and kubectl. Each chapter starts with a page and ends with a sim you can break.">
+  <meta property="og:title" content="JVM Kitchen">
+  <meta property="og:description" content="Learn Java production debugging by running a kitchen. 10 chapters, 8 incidents, sims you can break.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://godishela.com/jvm/">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html" aria-current="page">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Free · hands-on · no JVM internals background needed</p>
+        <h1>JVM Kitchen</h1>
+        <p class="lede">Learn to debug Java in production by running a kitchen. You just joined the on-call rotation for <strong>biryani-express</strong>, a Java order service running on Jetty in Kubernetes. Every chapter starts with a page you'd actually get, and ends with a sim you can break.</p>
+
+        <div class="kitchen">
+          <p>The JVM is the kitchen. <strong>Threads</strong> are cooks. <strong>CPU cores</strong> are stoves. The <strong>heap</strong> is the pantry and <strong>GC</strong> is the dishwasher crew. <strong>File descriptors</strong> are order tickets on the rail, <strong>Jetty</strong> is the front-of-house that seats customers, and the <strong>connection pool</strong> is the handful of phone lines to the supplier. <strong>kubectl</strong> is your key to the building.</p>
+        </div>
+
+        <h2>The path</h2>
+        <ul class="path">
+          <li><a href="kubectl.html"><span class="num">00</span><h3>kubectl for JVM pods</h3><p>Get into the pod, find the PID, copy files out. OOMKilled vs OutOfMemoryError.</p></a></li>
+          <li><a href="threads.html"><span class="num">01</span><h3>Java threads</h3><p>Cooks and stoves. Six thread states, pools, locks, virtual threads.</p></a></li>
+          <li><a href="thread-dumps.html"><span class="num">02</span><h3>Thread dumps &amp; jstack</h3><p>Take three dumps, read one, and find the cook holding the tandoor.</p></a></li>
+          <li><a href="cpu.html"><span class="num">03</span><h3>CPU</h3><p>Find the hot thread: top -H, hex nid, and CPU throttling in containers.</p></a></li>
+          <li><a href="heap-dumps.html"><span class="num">04</span><h3>Heap &amp; heap dumps</h3><p>The pantry. Leaks, retained size, dominator trees, MAT.</p></a></li>
+          <li><a href="gc.html"><span class="num">05</span><h3>Garbage collection</h3><p>The dishwasher. G1, ZGC, pauses, reading GC logs.</p></a></li>
+          <li><a href="jfr.html"><span class="num">06</span><h3>Java Flight Recorder</h3><p>CCTV in the kitchen. Always-on, low-overhead profiling with jcmd and JMC.</p></a></li>
+          <li><a href="file-descriptors.html"><span class="num">07</span><h3>File descriptors</h3><p>The ticket rail. "Too many open files," ulimit, CLOSE_WAIT leaks.</p></a></li>
+          <li><a href="jetty.html"><span class="num">08</span><h3>Jetty</h3><p>Front of house. Acceptors, selectors, the QueuedThreadPool, timeouts.</p></a></li>
+          <li><a href="connection-pool.html"><span class="num">09</span><h3>Connection pools</h3><p>Supplier phone lines. HikariCP sizing, leaks, and pool-wait timeouts.</p></a></li>
+        </ul>
+        <p>When you're done, test yourself on <a href="incidents.html"><strong>8 incidents</strong></a>. Each one gives you a page and the evidence, and you pick the root cause.</p>
+
+        <h2>Jargon decoder</h2>
+        <p>Fourteen words you'll hear in every Java incident channel.</p>
+        <dl class="jargon">
+          <dt>Thread dump</dt><dd>A snapshot of every thread's stack and state at one instant.</dd>
+          <dt>Heap dump</dt><dd>A snapshot of every object on the heap. It's big (about the size of the used heap) and pauses the JVM while it's written.</dd>
+          <dt>jcmd</dt><dd>The one JDK tool that does most of the others' jobs: thread dumps, heap dumps, JFR, flags, native memory.</dd>
+          <dt>Safepoint</dt><dd>A moment where all Java threads are paused so the JVM can do something global, like GC or a heap dump.</dd>
+          <dt>STW pause</dt><dd>Stop-the-world. Application threads are frozen while GC works.</dd>
+          <dt>Young / old gen</dt><dd>New objects go to young gen, and survivors get promoted to old gen. Most objects die young.</dd>
+          <dt>Retained size</dt><dd>How much memory would be freed if this object were collected. This is the number that finds leaks.</dd>
+          <dt>GC root</dt><dd>Something that keeps objects alive by definition: thread stacks, static fields, JNI refs.</dd>
+          <dt>nid</dt><dd>Native thread ID in a dump, in hex. It matches the decimal TID that <code>top -H</code> shows.</dd>
+          <dt>FD</dt><dd>File descriptor. A handle for an open file, socket, or pipe. Limited per process by <code>ulimit -n</code>.</dd>
+          <dt>CLOSE_WAIT</dt><dd>The peer closed the socket and your code never did. Lots of these means a leak in your code.</dd>
+          <dt>Throttling</dt><dd>The container used its CPU quota for this 100ms period, so the kernel pauses it until the next one.</dd>
+          <dt>OOMKilled</dt><dd>The kernel killed the container for exceeding its memory limit. This is not the same as Java's <code>OutOfMemoryError</code>.</dd>
+          <dt>Pool exhaustion</dt><dd>Every connection or worker is checked out, so new requests wait until they time out.</dd>
+        </dl>
+      </article>
+    </main>
+    <footer>
+      <span>A teaching model. Commands assume JDK 17/21 on Linux.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connection pools · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="Connection pools are phone lines to the supplier. HikariCP defaults, pool-wait timeouts, leaks, and why scaling pods can overload your database.">
+  <meta property="og:title" content="Connection pools · JVM Kitchen">
+  <meta property="og:description" content="Connection pools are phone lines to the supplier. HikariCP defaults, pool-wait timeouts, leaks, and why scaling pods can overload your database.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/connection-pool.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 9 · Connection pools</p>
+        <h1>Phone lines to the supplier</h1>
+        <p class="lede">Your cooks can only call the database as fast as there are phone lines. When every line is busy, the next cook waits, then gives up. This chapter covers HikariCP's defaults, how to tell slow queries from leaked connections, and why adding pods can break the database.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · 500s on /orders · p99 30s
+          <p><code>java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms.</code></p>
+        </div>
+
+        <h2>Why pools exist</h2>
+        <p>Opening a database connection means a TCP handshake, usually a TLS handshake, and authentication. That costs milliseconds to tens of milliseconds, and the database spends memory on each session. A pool opens connections once and lends them out. A request borrows one, runs its query, and returns it.</p>
+        <div class="kitchen">
+          <p>The connection pool is a set of <strong>phone lines to the supplier</strong>. A cook picks up a free line, places the order, and hangs up. With 10 lines and 37 cooks who want to call, 27 of them stand there holding the phone. Standing there for 30 seconds is the timeout.</p>
+        </div>
+
+        <h2>HikariCP defaults</h2>
+        <p>HikariCP is the default pool in Spring Boot. These are its defaults. Confirm against your version and your config.</p>
+        <ul>
+          <li><code>maximumPoolSize</code>: <strong>10</strong></li>
+          <li><code>minimumIdle</code>: same as <code>maximumPoolSize</code>, so it is a fixed-size pool unless you change it</li>
+          <li><code>connectionTimeout</code>: <strong>30000</strong> ms. How long a caller waits for a connection. This is the number in your alert.</li>
+          <li><code>idleTimeout</code>: 600000 ms (10 minutes). Only matters when <code>minimumIdle</code> is below the max.</li>
+          <li><code>maxLifetime</code>: 1800000 ms (30 minutes). Connections are retired after this, with a small random variation. Keep it shorter than any database or network idle limit.</li>
+          <li><code>leakDetectionThreshold</code>: <strong>0</strong>, which means off</li>
+        </ul>
+
+        <h2>Read the pool from the logs</h2>
+        <p>Turn on DEBUG for <code>com.zaxxer.hikari</code> and the housekeeper logs a stats line periodically (about every 30 seconds). Set a <code>leakDetectionThreshold</code> (for example 20000 ms) and Hikari warns about connections held too long.</p>
+<pre class="term">DEBUG com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Pool stats (<span class="hl">total=10, active=10, idle=0, waiting=37</span>)
+
+WARN  com.zaxxer.hikari.pool.ProxyLeakTask - <span class="hl">Connection leak detection triggered for org.postgresql.jdbc.PgConnection@3f2a9c1d on thread http-nio-exec-14</span>, stack trace follows
+java.lang.Exception: Apparent connection leak detected
+	at com.biryani.orders.OrderRepository.findOpenOrders(OrderRepository.java:77)
+	...</pre>
+        <ol class="notes">
+          <li>All 10 connections are active, none idle, and 37 threads are waiting for one. A pool that has <code>idle=0</code> with <code>waiting</code> above 0 is saturated.</li>
+          <li>The leak warning tells you which thread had the connection past the threshold and shows the stack where it was <strong>borrowed</strong>. That frame is where to look for a missing <code>close()</code>. It can also fire for a legitimately long query, so read the stack before you decide.</li>
+        </ol>
+
+        <h2>Why the pool runs dry</h2>
+        <ol>
+          <li><strong>Slow queries.</strong> Each connection is held longer, so fewer calls fit per second. Check the database for what is slow before you touch the pool.</li>
+          <li><strong>Leaks.</strong> Code borrows a connection and never returns it. <code>active</code> climbs and never drops, even at low traffic. Use try-with-resources.</li>
+          <li><strong>Holding a connection across a remote call.</strong> A transaction (for example a <code>@Transactional</code> method) keeps its connection for the whole method. If that method calls another service, the connection is held for as long as that call takes. This is the pool version of a stuck cook.</li>
+          <li><strong>Too small, or too big.</strong> A bigger pool is not automatically better. More connections means more contention inside the database.</li>
+        </ol>
+        <p>For a starting size, the HikariCP wiki page "About Pool Sizing" quotes a formula from the PostgreSQL project: <code>connections = (core_count * 2) + effective_spindle_count</code>. It is a starting point to measure from, not an answer. It is usually much smaller than people expect.</p>
+
+        <h2>The math that breaks the database</h2>
+        <p>The pool size is per JVM. The database sees all pods together: <strong>pods × maximumPoolSize</strong>. With 10 per pod and 12 pods, that is 120 connections. PostgreSQL's <code>max_connections</code> defaults to 100, and past that it refuses with <code>FATAL: sorry, too many clients already</code>. Autoscaling multiplies this. An HPA that scales out because of a slow database makes the database slower, because more pods bring more connections.</p>
+
+        <h2>The thread dump signature</h2>
+        <p>Cooks waiting for a connection show up in a dump parked inside Hikari. Many threads with this stack means the pool is the shared thing they wait on, as in the <a href="jetty.html">Jetty chapter</a>:</p>
+<pre class="term">"http-nio-exec-22" #61 prio=5 os_prio=0 tid=0x00007f1e5c0a4800 nid=0x4a waiting on condition
+   java.lang.Thread.State: <span class="hl">TIMED_WAITING (parking)</span>
+	at jdk.internal.misc.Unsafe.parkNanos(java.base@17.0.9/Native Method)
+	...
+	at <span class="hl">com.zaxxer.hikari.util.ConcurrentBag.borrow</span>(ConcurrentBag.java:...)
+	at <span class="hl">com.zaxxer.hikari.pool.HikariPool.getConnection</span>(HikariPool.java:...)
+	at com.zaxxer.hikari.HikariDataSource.getConnection(HikariDataSource.java:...)
+	at com.biryani.orders.OrderRepository.findOpenOrders(OrderRepository.java:77)</pre>
+        <p>If you export Micrometer metrics, watch <code>hikaricp_connections_active</code>, <code>hikaricp_connections_pending</code>, <code>hikaricp_connections_max</code>, and <code>hikaricp_connections_timeout_total</code>. Pending above 0 for more than a moment means callers are queuing.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: the supplier's phone lines</h3>
+          <p>Each tick, cooks want to call the supplier. A call uses a line for the query time. Callers who wait 6 ticks give up (this stands in for the 30-second timeout). Try a slow query, then a leak, then scale the pods.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start</button>
+            <button class="btn danger" id="slowq" type="button">Slow query: off</button>
+            <button class="btn danger" id="leak" type="button">Leak (forget close): off</button>
+            <button class="btn ghost" id="hpa" type="button">HPA scales pods ×2</button>
+            <button class="btn ghost" id="reset" type="button">Reset</button>
+          </div>
+          <div class="controls">
+            <label>Pool size <input type="range" id="size" min="2" max="12" value="6"> <b id="sizev">6</b></label>
+            <label>Requests/tick <input type="range" id="rate" min="1" max="6" value="2"> <b id="ratev">2</b></label>
+          </div>
+          <div class="stage" id="lines"></div>
+          <p><strong>Waiting</strong> <span id="wlen">0</span></p>
+          <div class="meter"><i id="wbar" style="width:0%"></i></div>
+          <p><strong>Database total</strong> <span id="dbt"></span></p>
+          <div class="meter"><i id="dbbar" style="width:0%"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite">Press Start.</div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>The pool is the shared resource. Slow queries, leaks, and long transactions all drain it the same way.</li>
+            <li><code>active=max</code> with <code>waiting</code> above 0 means saturated. Active that never falls at low traffic means a leak.</li>
+            <li>Total database connections are pods × pool size. Autoscaling multiplies it.</li>
+            <li>Find the slow or leaked holder first. A bigger pool usually moves the failure to the database.</li>
+          </ul>
+        </div>
+        <p>Next you'll use kubectl, the key to the building, to reach the pods and run all of this for real.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // One pod is simulated. Query = 2 ticks (6 when slow). Leak: 1 in 4 finished calls never returns its line.
+    const $ = (id) => document.getElementById(id), MAXDB = 100, PODS = [1, 2, 4, 8, 16];
+    let lines, waiting, timer = null, slowq = false, leak = false, size = 6, rate = 2, podIdx = 0, tick = 0, timeouts = 0, logs = [];
+    const reset = () => { lines = Array.from({ length: size }, () => ({ left: 0, leaked: false })); waiting = []; tick = timeouts = 0; logs = []; };
+    reset();
+
+    function step() {
+      tick++;
+      lines.forEach((l) => {
+        if (l.leaked || !l.left) return;
+        if (--l.left === 0 && leak && Math.random() < 0.25) l.leaked = true;
+      });
+      for (let i = 0; i < rate; i++) waiting.push(0);
+      lines.forEach((l) => { if (!l.leaked && !l.left && waiting.length) { waiting.shift(); l.left = slowq ? 6 : 2; } });
+      waiting = waiting.map((a) => a + 1);
+      const dead = waiting.filter((a) => a > 6).length;
+      if (dead) { timeouts += dead; logs.push(`t=${tick} SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out (x${dead})`); }
+      waiting = waiting.filter((a) => a <= 6);
+      draw();
+    }
+
+    function draw() {
+      const active = lines.filter((l) => l.left || l.leaked).length, pods = PODS[podIdx], total = pods * size;
+      $("lines").innerHTML = lines.map((l, i) => `<div class="slot ${l.leaked ? "bad" : l.left ? "busy" : "ok"}">line ${i + 1}<br>${l.leaked ? "leaked" : l.left ? "in use" : "idle"}</div>`).join("");
+      $("wlen").textContent = waiting.length;
+      $("wbar").style.width = Math.min(100, waiting.length * 5) + "%";
+      $("dbt").textContent = `${pods} pod(s) × ${size} = ${total} of max_connections ${MAXDB}`;
+      $("dbbar").style.width = Math.min(100, total / MAXDB * 100) + "%";
+      $("out").textContent = `HikariPool-1 - Pool stats (total=${size}, active=${active}, idle=${size - active}, waiting=${waiting.length})\n` +
+        logs.slice(-3).join("\n") + (total > MAXDB ? "\nFATAL: sorry, too many clients already" : "");
+    }
+
+    $("run").onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start"; }
+      else { timer = setInterval(step, 500); $("run").textContent = "⏸ Pause"; }
+    };
+    $("slowq").onclick = () => { slowq = !slowq; $("slowq").textContent = "Slow query: " + (slowq ? "on" : "off"); };
+    $("leak").onclick = () => { leak = !leak; $("leak").textContent = "Leak (forget close): " + (leak ? "on" : "off"); };
+    $("hpa").onclick = () => { podIdx = (podIdx + 1) % PODS.length; $("hpa").textContent = podIdx ? `HPA: ${PODS[podIdx]} pods (click to scale ×2)` : "HPA scales pods ×2"; draw(); };
+    $("reset").onclick = () => { reset(); draw(); };
+    $("size").oninput = (e) => { size = +e.target.value; $("sizev").textContent = size; reset(); draw(); };
+    $("rate").oninput = (e) => { rate = +e.target.value; $("ratev").textContent = rate; };
+    draw();
+  </script>
+</body>
+</html>

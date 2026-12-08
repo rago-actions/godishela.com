@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thread dumps &amp; jstack · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="How to take a Java thread dump, read every field in it, and find the thread holding the lock. With a puzzle you can click through.">
+  <meta property="og:title" content="Thread dumps &amp; jstack · JVM Kitchen">
+  <meta property="og:description" content="How to take a Java thread dump, read every field in it, and find the thread holding the lock. With a puzzle you can click through.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/thread-dumps.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <style>
+    .dthread { display: block; width: 100%; text-align: left; font: 0.78rem/1.45 var(--mono); white-space: pre; overflow-x: auto; border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; cursor: pointer; box-shadow: none; }
+    .dthread.right { outline: 4px solid var(--ok); }
+    .dthread.wrong { outline: 4px solid var(--bad); }
+  </style>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 2 · Thread dumps &amp; jstack</p>
+        <h1>A photo of every cook</h1>
+        <p class="lede">A thread dump is a snapshot of what every thread is doing right now, with its full call stack. It is the fastest way to answer "why is it hung". This chapter covers how to take one safely, how to read each field, and how to find who holds the lock.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · requests hanging · Jetty queue growing · CPU 18%
+          <p>Clients time out after 30s. The pod is up and passes its health check. Nothing is crashing.</p>
+        </div>
+
+        <h2>Taking a dump</h2>
+        <p>You need the JVM's PID. In a container it is usually <code>1</code> (see the <a href="kubectl.html">kubectl chapter</a>). Any of these works on JDK 17 and 21:</p>
+<pre class="term">$ jcmd 1 Thread.print &gt; /tmp/td.1.txt
+$ jstack 1 &gt; /tmp/td.1.txt
+$ jcmd 1 Thread.print -l &gt; /tmp/td.1.txt    <span class="note"># -l adds j.u.c lock owners</span>
+$ kill -3 1                                 <span class="note"># SIGQUIT: dump goes to the JVM's stdout</span></pre>
+        <ul>
+          <li><code>jcmd PID Thread.print</code> is the one to remember. <code>jstack PID</code> is the older equivalent. Add <code>-l</code> to either to include <code>java.util.concurrent</code> lock owners.</li>
+          <li><code>kill -3</code> does <strong>not</strong> kill anything. The JVM prints the dump to its own stdout, so in Kubernetes you read it with <code>kubectl logs</code>. Use it when you have no JDK tools. In a minimal image, run <code>kubectl exec POD -- sh -c 'kill -3 1'</code>.</li>
+          <li>On JDK 21+, a normal dump does not list virtual threads. For those, write a JSON dump: <code>jcmd 1 Thread.dump_to_file -format=json /tmp/threads.json</code>.</li>
+          <li>Taking a dump briefly stops the JVM at a safepoint. It is cheap on a normal heap, but don't run it in a tight loop.</li>
+        </ul>
+        <p><strong>Take three, not one.</strong> A single dump is a photo. Three, 5 to 10 seconds apart, show motion. A thread in the same place in all three is stuck. A thread that moves is just busy.</p>
+<pre class="term">$ for i in 1 2 3; do jcmd 1 Thread.print -l &gt; /tmp/td.$i.txt; sleep 10; done</pre>
+
+        <h2>Anatomy of one thread</h2>
+        <p>Here is the thread that is stuck. This is real JDK 17 format.</p>
+<pre class="term"><span class="hl">"qtp1234567-31"</span> <span class="hl">#31</span> prio=5 os_prio=0 <span class="hl">cpu=4520.77ms</span> <span class="hl">elapsed=912.55s</span> tid=0x00007f3c4c0a1000 <span class="hl">nid=0x1a38</span> <span class="hl">runnable</span>  [0x00007f3c2a8fc000]
+   <span class="hl">java.lang.Thread.State: RUNNABLE</span>
+	at sun.nio.ch.Net.poll(java.base@17.0.9/Native Method)
+	at sun.nio.ch.NioSocketImpl.park(java.base@17.0.9/NioSocketImpl.java:181)
+	...
+	at com.biryani.kitchen.SupplierClient.fetch(SupplierClient.java:64)
+	at com.biryani.kitchen.TandoorService.bake(TandoorService.java:52)
+	<span class="hl">- locked &lt;0x00000000f1a2b3c8&gt; (a com.biryani.kitchen.Tandoor)</span>
+	at com.biryani.web.OrderServlet.doPost(OrderServlet.java:88)
+	...
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1020)
+	at java.lang.Thread.run(java.base@17.0.9/Thread.java:840)</pre>
+        <ol class="notes">
+          <li><strong>Name, <code>#31</code></strong>: the thread name and Java thread id. Jetty names its pool threads <code>qtp&lt;hash&gt;-&lt;n&gt;</code>. If a thread is a daemon, the word <code>daemon</code> follows the id. Names are your best hint about who owns the thread.</li>
+          <li><strong><code>cpu=</code> and <code>elapsed=</code></strong>: CPU time used since the thread started, and wall time since it started. 4.5 seconds of CPU in 912 seconds means this thread mostly waits.</li>
+          <li><strong><code>nid=0x1a38</code></strong>: the operating system thread id in hex. It matches the thread id (TID) that <code>top -H</code> shows, once you convert it. The next chapter uses this. <code>tid=</code> is a JVM-internal address, not the OS id.</li>
+          <li><strong><code>runnable</code> and <code>Thread.State</code></strong>: the state from chapter 1. Here it is RUNNABLE, but look at the top frame: <code>Net.poll</code> is a native socket wait. This thread is not computing. It is waiting on a network read from the supplier.</li>
+          <li><strong>Frames</strong>: top of the list is what the thread is doing <em>now</em>. Read down to see who called it. Your own packages (<code>com.biryani</code>) are what you care about.</li>
+          <li><strong><code>- locked &lt;0x...&gt;</code></strong>: this thread owns that <code>synchronized</code> monitor. It appears under the frame that entered the <code>synchronized</code> block. This thread holds the tandoor <em>while waiting on the network</em>.</li>
+        </ol>
+
+        <h2>Who is waiting</h2>
+        <p>Another thread in the same dump:</p>
+<pre class="term">"qtp1234567-42" #42 prio=5 os_prio=0 cpu=88.12ms elapsed=912.40s tid=0x00007f3c4c0a2800 nid=0x1a3f <span class="hl">waiting for monitor entry</span>  [0x00007f3c2a7fb000]
+   java.lang.Thread.State: <span class="hl">BLOCKED (on object monitor)</span>
+	at com.biryani.kitchen.TandoorService.bake(TandoorService.java:47)
+	<span class="hl">- waiting to lock &lt;0x00000000f1a2b3c8&gt;</span> (a com.biryani.kitchen.Tandoor)
+	at com.biryani.web.OrderServlet.doPost(OrderServlet.java:88)
+	...</pre>
+        <ol class="notes">
+          <li>Same address <code>0x...f1a2b3c8</code> as the <code>- locked</code> line above. That match is how you connect a waiter to its holder. Search the dump for the address and you get one <code>locked</code> and many <code>waiting to lock</code>.</li>
+        </ol>
+        <p>Locks from <code>java.util.concurrent</code> look different. The waiter shows WAITING (parking), and the owner is <strong>not</strong> in its stack:</p>
+<pre class="term">"qtp1234567-57" #57 prio=5 os_prio=0 cpu=12.40ms elapsed=640.12s tid=0x00007f3c4c0a4000 nid=0x1a52 waiting on condition  [0x00007f3c28bfc000]
+   java.lang.Thread.State: <span class="hl">WAITING (parking)</span>
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.9/Native Method)
+	<span class="hl">- parking to wait for  &lt;0x00000000f2b4c1d0&gt; (a java.util.concurrent.locks.ReentrantLock$NonfairSync)</span>
+	...
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@17.0.9/ReentrantLock.java:322)
+	at com.biryani.kitchen.SpiceRack.grind(SpiceRack.java:31)</pre>
+        <p>To find the owner, you need the dump taken with <code>-l</code>. The owner's entry then ends with a section like this:</p>
+<pre class="term">   Locked ownable synchronizers:
+	- &lt;0x00000000f2b4c1d0&gt; (a java.util.concurrent.locks.ReentrantLock$NonfairSync)</pre>
+        <div class="kitchen">
+          <p>A dump is a photo of the whole kitchen. Each cook's card says what they hold in their hands (<code>locked</code>) and what they are queued for (<code>waiting to lock</code>, <code>parking to wait for</code>). You find the stuck line by finding the cook who is holding the one tandoor key and has stopped, usually because they are waiting on something else, like a delivery.</p>
+        </div>
+
+        <div class="sim" id="sim">
+          <h3>Sim: find the cook holding the lock</h3>
+          <p>Each round shows a trimmed dump (middle frames are replaced by <code>...</code>). Click the thread that <strong>holds</strong> the lock the others are waiting on.</p>
+          <div id="threads"></div>
+          <div class="controls"><button class="btn ghost" id="next" type="button" hidden>Next round</button></div>
+          <div class="readout" id="out" aria-live="polite"></div>
+        </div>
+
+        <h2>Deadlocks</h2>
+        <p>A deadlock is two threads each holding what the other wants. The JVM detects <code>synchronized</code> and (with <code>-l</code>) <code>j.u.c</code> lock cycles and prints a section at the <em>end</em> of the dump:</p>
+<pre class="term"><span class="hl">Found one Java-level deadlock:</span>
+=============================
+"cook-tandoor":
+  waiting to lock monitor 0x00007f3c3c004a80 (object 0x00000000f1a2b3c8, a com.biryani.kitchen.SpiceRack),
+  which is held by "cook-spice"
+"cook-spice":
+  waiting to lock monitor 0x00007f3c3c004b80 (object 0x00000000f1a2b3d8, a com.biryani.kitchen.Tandoor),
+  which is held by "cook-tandoor"
+
+Java stack information for the threads listed above:
+===================================================
+...
+<span class="hl">Found 1 deadlock.</span></pre>
+        <p>Always scroll to the bottom first. If that section exists, you are done diagnosing. The fix is a consistent lock order, so two cooks never reach for the tandoor and the spice rack in opposite orders. If it does not exist, the hang is not a classic deadlock. It is usually one slow holder, like the dump above.</p>
+
+        <h2>What to grep</h2>
+<pre class="term">$ grep -c 'java.lang.Thread.State: BLOCKED' td.1.txt
+$ grep -c 'WAITING (parking)' td.1.txt
+$ grep -E 'waiting to lock|parking to wait for' td.1.txt | sort | uniq -c | sort -rn | head
+$ grep -n '0x00000000f1a2b3c8' td.1.txt
+$ grep -A1 'Thread.State' td.1.txt | grep -E '^[[:space:]]+at ' | sort | uniq -c | sort -rn | head</pre>
+        <ul>
+          <li>Counts of BLOCKED and parked threads tell you how many are queued.</li>
+          <li>The <code>sort | uniq -c</code> line shows the most contended lock address. Then grep that address to find the holder.</li>
+          <li>The last line counts <em>top frames</em>. If 150 threads sit in the same method, that method is your suspect.</li>
+          <li>Idle pool workers show WAITING with a frame like <code>LinkedBlockingQueue.take</code> or <code>QueuedThreadPool.idleJobPoll</code>. They are healthy. Ignore them.</li>
+        </ul>
+        <p>For big dumps, a viewer helps. IntelliJ can open a dump through Analyze, Analyze Stack Trace or Thread Dump. TDA (Thread Dump Analyzer) is an open-source desktop tool. fastThread is a web service, so don't upload dumps that contain customer data or internal class names you can't share.</p>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Take three dumps 5 to 10 seconds apart. Same stack in all three means stuck.</li>
+            <li>Match the address: <code>waiting to lock &lt;X&gt;</code> and <code>parking to wait for &lt;X&gt;</code> point to the thread with <code>locked &lt;X&gt;</code> or the owner in <code>Locked ownable synchronizers</code>.</li>
+            <li>The holder is often RUNNABLE or sleeping in a slow call, not blocked itself.</li>
+            <li>Use <code>-l</code> to see <code>j.u.c</code> lock owners. A deadlock section prints at the end of the dump.</li>
+            <li><code>nid</code> in hex is the OS thread id, which links a dump to <code>top -H</code>.</li>
+          </ul>
+        </div>
+        <p>Next, the CPU is pegged instead of idle, and you'll use <code>nid</code> to find the hot thread.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const J = "java.base@17.0.9";
+    // Each round: threads (text), index of the lock holder, explanation.
+    const rounds = [
+      { holder: 0, why: "Right. Only this thread has '- locked <0x...f1a2b3c8>'. It is RUNNABLE but stuck in a socket read (Net.poll), so it holds the tandoor while waiting on the network. The other two say 'waiting to lock' the same address.",
+        threads: [
+`"qtp1234567-31" #31 prio=5 os_prio=0 cpu=4520.77ms elapsed=912.55s tid=0x00007f3c4c0a1000 nid=0x1a38 runnable
+   java.lang.Thread.State: RUNNABLE
+\tat sun.nio.ch.Net.poll(${J}/Native Method)
+\t...
+\tat com.biryani.kitchen.TandoorService.bake(TandoorService.java:52)
+\t- locked <0x00000000f1a2b3c8> (a com.biryani.kitchen.Tandoor)`,
+`"qtp1234567-42" #42 prio=5 os_prio=0 cpu=88.12ms elapsed=912.40s tid=0x00007f3c4c0a2800 nid=0x1a3f waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+\tat com.biryani.kitchen.TandoorService.bake(TandoorService.java:47)
+\t- waiting to lock <0x00000000f1a2b3c8> (a com.biryani.kitchen.Tandoor)`,
+`"qtp1234567-57" #57 prio=5 os_prio=0 cpu=91.03ms elapsed=640.12s tid=0x00007f3c4c0a4000 nid=0x1a52 waiting for monitor entry
+   java.lang.Thread.State: BLOCKED (on object monitor)
+\tat com.biryani.kitchen.TandoorService.bake(TandoorService.java:47)
+\t- waiting to lock <0x00000000f1a2b3c8> (a com.biryani.kitchen.Tandoor)`,
+`"HikariPool-1 housekeeper" #24 daemon prio=5 os_prio=0 cpu=15.20ms elapsed=912.90s tid=0x00007f3c4c0b0000 nid=0x1a2d waiting on condition
+   java.lang.Thread.State: TIMED_WAITING (parking)
+\tat jdk.internal.misc.Unsafe.park(${J}/Native Method)
+\t- parking to wait for  <0x00000000f3c0d9a8> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+\t...`] },
+      { holder: 2, why: "Right. The waiters are parked on <0x...f2b4c1d0> but their stacks never name the owner. With -l, only this thread lists that address under 'Locked ownable synchronizers'. It is sleeping, so it holds the lock while doing nothing useful.",
+        threads: [
+`"qtp1234567-57" #57 prio=5 os_prio=0 cpu=12.40ms elapsed=640.12s tid=0x00007f3c4c0a4000 nid=0x1a52 waiting on condition
+   java.lang.Thread.State: WAITING (parking)
+\tat jdk.internal.misc.Unsafe.park(${J}/Native Method)
+\t- parking to wait for  <0x00000000f2b4c1d0> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+\t...
+\tat com.biryani.kitchen.SpiceRack.grind(SpiceRack.java:31)
+   Locked ownable synchronizers:
+\t- None`,
+`"qtp1234567-63" #63 prio=5 os_prio=0 cpu=10.88ms elapsed=601.77s tid=0x00007f3c4c0a5800 nid=0x1a58 waiting on condition
+   java.lang.Thread.State: WAITING (parking)
+\tat jdk.internal.misc.Unsafe.park(${J}/Native Method)
+\t- parking to wait for  <0x00000000f2b4c1d0> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+\t...
+\tat com.biryani.kitchen.SpiceRack.grind(SpiceRack.java:31)
+   Locked ownable synchronizers:
+\t- None`,
+`"qtp1234567-18" #18 prio=5 os_prio=0 cpu=240.15ms elapsed=915.02s tid=0x00007f3c4c0a0800 nid=0x1a30 waiting on condition
+   java.lang.Thread.State: TIMED_WAITING (sleeping)
+\tat java.lang.Thread.sleep(${J}/Native Method)
+\tat com.biryani.kitchen.SpiceRack.grind(SpiceRack.java:34)
+   Locked ownable synchronizers:
+\t- <0x00000000f2b4c1d0> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)`] },
+    ];
+    let r = 0, done = false;
+
+    function show() {
+      done = false;
+      $("next").hidden = true;
+      $("out").textContent = `Round ${r + 1} of ${rounds.length}. Click the lock holder.`;
+      $("threads").innerHTML = "";
+      rounds[r].threads.forEach((txt, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "term dthread"; b.textContent = txt;
+        b.onclick = () => {
+          if (done) return;
+          if (i === rounds[r].holder) {
+            done = true; b.classList.add("right"); $("out").textContent = rounds[r].why;
+            $("next").hidden = false; $("next").textContent = r + 1 < rounds.length ? "Next round" : "Play again";
+          } else {
+            b.classList.add("wrong");
+            $("out").textContent = "No. That thread is waiting or unrelated. Look for the one that owns the lock address, not the ones queued for it.";
+          }
+        };
+        $("threads").appendChild(b);
+      });
+    }
+
+    $("next").onclick = () => { r = (r + 1) % rounds.length; show(); };
+    show();
+  </script>
+</body>
+</html>

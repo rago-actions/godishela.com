@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kubectl for JVM pods · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="OOMKilled vs OutOfMemoryError, kubectl describe, logs --previous, exec, ephemeral debug containers, and copying heap dumps out of a pod.">
+  <meta property="og:title" content="kubectl for JVM pods · JVM Kitchen">
+  <meta property="og:description" content="OOMKilled vs OutOfMemoryError, kubectl describe, logs --previous, exec, ephemeral debug containers, and copying heap dumps out of a pod.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/kubectl.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 0 · kubectl for JVM pods</p>
+        <h1>The key to the building</h1>
+        <p class="lede">Every other chapter assumes you can get a shell next to the JVM. In Kubernetes that means kubectl. This chapter covers the commands you need, how to tell "the JVM ran out of heap" from "Kubernetes killed the pod", and how to get dumps out.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · pod restarts: 7 in 40 min · status CrashLoopBackOff
+          <p>One pod keeps dying and coming back. The app logs look normal right up to the end.</p>
+        </div>
+
+        <h2>Step 1: what state is the pod in</h2>
+        <p>Start with the pod list. Look at <code>STATUS</code> and <code>RESTARTS</code>.</p>
+<pre class="term">$ kubectl get pods -l app=biryani-express -n prod
+NAME                              READY   STATUS             RESTARTS      AGE
+biryani-express-7d9f8c6b5-x2k4q   0/1     <span class="hl">CrashLoopBackOff</span>   <span class="hl">7 (38s ago)</span>   41m
+biryani-express-7d9f8c6b5-m8p2z   1/1     Running            0             41m</pre>
+        <ol class="notes">
+          <li><code>CrashLoopBackOff</code> means the container exited, Kubernetes restarted it, and it exited again. Kubelet waits longer between each restart (up to 5 minutes).</li>
+          <li>One pod is restarting and its sibling is fine. That points at something specific to this pod, such as a bad request pattern or a bigger share of traffic. A config problem would hit both.</li>
+        </ol>
+
+        <h2>Step 2: why did it die</h2>
+        <p><code>kubectl describe pod</code> keeps the reason for the <em>last</em> exit under <code>Last State</code>. This is the most useful block in the whole output.</p>
+<pre class="term">$ kubectl describe pod biryani-express-7d9f8c6b5-x2k4q -n prod
+...
+Containers:
+  app:
+    Image:          registry.example.com/biryani-express:1.42.0
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       <span class="hl">OOMKilled</span>
+      Exit Code:    <span class="hl">137</span>
+      Started:      Tue, 08 Dec 2026 10:02:11 +0000
+      Finished:     Tue, 08 Dec 2026 10:19:47 +0000
+    Ready:          False
+    Restart Count:  7
+    Limits:
+      cpu:     2
+      memory:  <span class="hl">1Gi</span>
+    Requests:
+      cpu:     500m
+      memory:  1Gi</pre>
+        <ol class="notes">
+          <li><code>Reason: OOMKilled</code> is Kubernetes (the container runtime and the Linux kernel) talking, not Java. The kernel killed the process because the container went over its memory limit.</li>
+          <li>Exit code 137 is 128 + 9, which is <code>SIGKILL</code>. The JVM got no chance to print anything or run shutdown hooks. Trust <code>Reason</code> over the exit code, since other things can also end in 137.</li>
+          <li>The limit is <code>1Gi</code>. The <em>whole process</em> must fit in this, not just the heap. Requests are what the scheduler reserves for the pod. The limit is what gets enforced.</li>
+        </ol>
+
+        <h2>Step 3: read the logs of the dead container</h2>
+        <p>A plain <code>kubectl logs</code> shows the new container. You want the one that died. Add <code>--previous</code> (or <code>-p</code>), and <code>-c</code> if the pod has sidecars.</p>
+<pre class="term">$ kubectl logs biryani-express-7d9f8c6b5-x2k4q -n prod -c app --previous --tail=3
+10:19:44.102 INFO  OrderService - order 88213 accepted
+10:19:44.377 INFO  OrderService - order 88214 accepted
+10:19:45.016 INFO  OrderService - order 88215 accepted</pre>
+        <ol class="notes">
+          <li>The log just stops. No stack trace, no "shutting down". That silence is itself a clue: <code>SIGKILL</code> can't be caught. If you see a Java exception here instead, you have a different problem (next section).</li>
+        </ol>
+
+        <h2>OOMKilled is not OutOfMemoryError</h2>
+        <p>These two get mixed up constantly, and the fix is different for each.</p>
+        <ul>
+          <li><strong><code>java.lang.OutOfMemoryError: Java heap space</code></strong>: the JVM itself ran out of heap. It hit <code>-Xmx</code>. You see the exception in the logs. The pod usually keeps running unless you set <code>-XX:+ExitOnOutOfMemoryError</code>. Fix it with a heap dump (chapter 4), a bigger <code>-Xmx</code>, or a leak fix.</li>
+          <li><strong><code>OOMKilled</code></strong>: the Linux kernel's cgroup memory limit for the container was exceeded by the <em>total</em> process memory. No Java exception. The heap may have had room to spare. Fix it by leaving more headroom between <code>-Xmx</code> and the container limit, or by shrinking non-heap memory.</li>
+        </ul>
+        <div class="kitchen">
+          <p>The pantry (heap) has its own shelf size, <code>-Xmx</code>. If the shelf is full, the head cook shouts "no more room!" That is an OutOfMemoryError. But the building has a fire marshal (the kernel) who counts <em>everything</em> in the kitchen: the pantry, the cooks' stools (thread stacks), the recipe binder (metaspace), the loading dock (direct buffers). If the total goes over the building limit, the marshal clears the building. No warning, no shouting.</p>
+        </div>
+        <p>What counts toward the container limit besides heap:</p>
+        <ul>
+          <li><strong>Metaspace</strong>: loaded class metadata.</li>
+          <li><strong>Thread stacks</strong>: one per platform thread (up to <code>-Xss</code> each, only the touched part is resident).</li>
+          <li><strong>Direct buffers</strong>: off-heap memory used by NIO, Netty and some drivers. Capped by <code>-XX:MaxDirectMemorySize</code>, which defaults to the max heap size.</li>
+          <li><strong>Code cache</strong>: JIT-compiled code.</li>
+          <li><strong>GC structures and malloc overhead</strong>: remembered sets, arenas, native libraries.</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: heap vs the building limit</h3>
+          <p>The container limit is 1024 MB. Move the sliders. Raise <code>-Xmx</code> too high and add traffic: the kernel kills the pod. Keep <code>-Xmx</code> too low: the heap overflows first. The numbers are made up, but the two failure shapes are real.</p>
+          <p><label for="xmx"><code>-Xmx</code>: <b id="xmxv"></b> MB</label><br><input type="range" id="xmx" min="256" max="1024" step="64" value="768"></p>
+          <p><label for="traffic">Traffic level: <b id="tv"></b></label><br><input type="range" id="traffic" min="0" max="10" step="1" value="2"></p>
+          <p><strong>Pod memory</strong> <span id="tot"></span></p>
+          <div class="meter"><i id="hbar" style="float:left"></i><i id="nbar" style="float:left;background:var(--sun)"></i></div>
+          <p><small>Colored: heap in use. Yellow: non-heap (metaspace, stacks, direct buffers, code cache). Right edge is the container limit.</small></p>
+          <div class="readout" id="out" aria-live="polite"></div>
+        </div>
+
+        <h2>Step 4: get a shell next to the JVM</h2>
+        <p>Exec in, then find the Java process. In most images the JVM is PID 1 because it is the container's entrypoint.</p>
+<pre class="term">$ kubectl exec -it biryani-express-7d9f8c6b5-m8p2z -n prod -c app -- sh
+$ jcmd -l
+<span class="hl">1</span> /app/biryani-express.jar
+$ jcmd 1 VM.flags
+$ jcmd 1 Thread.print &gt; /tmp/td.1.txt</pre>
+        <ol class="notes">
+          <li><code>jcmd -l</code> lists JVMs it can attach to: the PID, then the main class or jar. If it says <code>1</code>, you can use <code>1</code> in every later command.</li>
+          <li>Attaching works only if you run as the <strong>same user</strong> as the JVM. If you exec as root and the app runs as uid 1000, attach can fail. Use the app's user.</li>
+        </ol>
+        <p><strong>No jcmd?</strong> Many images are JRE-only or distroless and have no <code>jcmd</code>, <code>jstack</code>, or even a shell. Don't rebuild the image in the middle of an incident. Attach an ephemeral debug container with a full JDK that shares the pod's process namespace:</p>
+<pre class="term">$ kubectl debug -it biryani-express-7d9f8c6b5-m8p2z -n prod \
+    --image=eclipse-temurin:21-jdk --target=app -- sh
+$ ps aux | grep java
+app   <span class="hl">7</span>  4.1 31.2 ... java -jar /app/biryani-express.jar
+$ jcmd 7 Thread.print | head</pre>
+        <ol class="notes">
+          <li><code>--target=app</code> shares the process namespace of container <code>app</code>, so you can see its processes. Inside the debug container the JVM's PID is usually not 1. Use what <code>ps</code> shows.</li>
+          <li>The debug container has its own filesystem. The target's files are under <code>/proc/&lt;pid&gt;/root/</code>. Run as the same uid as the JVM or attach will fail. An ephemeral container can't be removed from the pod once added, but it goes away when the pod does.</li>
+        </ol>
+
+        <h2>Copy files out</h2>
+        <p>Dumps are written inside the container, so you must copy them out before the pod restarts. The path you give <code>jcmd</code> is a path in the <em>JVM's</em> filesystem.</p>
+<pre class="term">$ kubectl exec biryani-express-7d9f8c6b5-m8p2z -n prod -c app -- jcmd 1 GC.heap_dump /tmp/heap.hprof
+$ kubectl cp prod/biryani-express-7d9f8c6b5-m8p2z:/tmp/heap.hprof ./heap.hprof -c app
+$ <span class="note"># no tar in the image? stream it instead</span>
+$ kubectl exec biryani-express-7d9f8c6b5-m8p2z -n prod -c app -- cat /tmp/heap.hprof &gt; heap.hprof</pre>
+        <p><code>kubectl cp</code> needs the <code>tar</code> binary in the container. Heap dumps are roughly the size of the live heap, so compress them first if you can, and check the pod has disk space in <code>/tmp</code>. The same flow works for JFR files (chapter 6). Flags like <code>-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps</code> write a dump automatically on a heap OutOfMemoryError, but they do nothing for OOMKilled.</p>
+
+        <h2>Memory and CPU at a glance</h2>
+        <p><code>kubectl top pod biryani-express-7d9f8c6b5-m8p2z --containers -n prod</code> shows current CPU and memory per container. It needs metrics-server. The memory number is the <em>working set</em>, which is close to what the kernel compares against the limit. Inside the container you can read the limit and the current usage directly on cgroup v2:</p>
+<pre class="term">$ cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.current
+1073741824
+<span class="hl">1052393472</span>
+$ grep oom_kill /sys/fs/cgroup/memory.events
+oom_kill 1</pre>
+        <p>If <code>memory.current</code> sits near <code>memory.max</code> while the heap is half empty, the extra is non-heap. <code>-XX:NativeMemoryTracking=summary</code> at startup lets you break it down with <code>jcmd 1 VM.native_memory summary</code>.</p>
+
+        <h2>Size the heap against the container</h2>
+        <p>Since JDK 10 (and 8u191) the JVM reads container limits. On cgroup v2, support arrived in JDK 15 (and 8u372, 11.0.16), so JDK 17 and 21 are fine. With no flags, the default max heap is <strong>25%</strong> of the container memory. That is safe but wasteful. Set it as a percentage so it follows the limit:</p>
+<pre class="term">$ java -XX:MaxRAMPercentage=70 -jar app.jar
+$ java -XX:+PrintFlagsFinal -version | grep -E 'MaxHeapSize|MaxRAMPercentage'</pre>
+        <p>A common starting point is 60 to 75 percent, leaving the rest for non-heap. Services with many threads, big direct buffers, or lots of loaded classes need more headroom. Measure with the commands above instead of guessing. Use <code>-Xmx</code> only if you want a fixed number that ignores the limit.</p>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li><code>describe pod</code> gives the cause: <code>Last State</code>, <code>Reason</code>, <code>Exit Code</code>.</li>
+            <li><code>OOMKilled</code> (exit 137, no Java error) is the kernel. <code>OutOfMemoryError</code> is the heap. Different fixes.</li>
+            <li>The container limit covers heap, metaspace, stacks, direct buffers, and code cache. Leave headroom.</li>
+            <li>Use <code>logs --previous</code>, <code>exec</code>, and <code>kubectl debug --target</code> to get to the JVM, and <code>kubectl cp</code> or <code>exec ... cat</code> to get dumps out before the pod dies.</li>
+          </ul>
+        </div>
+        <p>Next you'll look at what the threads inside the kitchen are actually doing.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Fake but shaped like the real thing. Heap in use grows with traffic; non-heap grows more slowly.
+    const LIMIT = 1024;
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const xmx = +$("xmx").value, t = +$("traffic").value;
+      const live = 120 + t * 60;                             // live objects the app needs, MB
+      const heap = Math.min(xmx, Math.round(live * 1.4));    // heap the JVM has actually touched
+      const non = 150 + t * 25;                              // metaspace + stacks + direct + code cache
+      const total = heap + non;
+      $("xmxv").textContent = xmx;
+      $("tv").textContent = t;
+      $("tot").textContent = `${total} MB of ${LIMIT} MB`;
+      $("hbar").style.width = Math.min(heap, LIMIT) / LIMIT * 100 + "%";
+      $("nbar").style.width = Math.max(0, Math.min(non, LIMIT - heap)) / LIMIT * 100 + "%";
+      $("nbar").style.background = total > LIMIT ? "var(--bad)" : "var(--sun)";
+
+      let msg;
+      if (total > LIMIT) {
+        msg = `OOMKILLED. Heap ${heap} MB + non-heap ${non} MB = ${total} MB, over the ${LIMIT} MB limit.\n` +
+          `The heap still had room (${xmx} MB max). The kernel killed the process.\n\n` +
+          `$ kubectl describe pod ...\n    Last State:     Terminated\n      Reason:       OOMKilled\n      Exit Code:    137\n\n` +
+          `$ kubectl logs --previous ...\n(normal log lines, then nothing)\nFix: lower -Xmx / MaxRAMPercentage, or raise the limit.`;
+      } else if (live > xmx) {
+        msg = `OUT OF MEMORY (heap). The app needs ~${live} MB of live objects but -Xmx is ${xmx} MB.\n` +
+          `The pod is under its limit (${total} of ${LIMIT} MB), so Kubernetes does not kill it.\n\n` +
+          `$ kubectl logs ...\nException in thread "qtp1234567-42" java.lang.OutOfMemoryError: Java heap space\n\n` +
+          `$ kubectl get pod ...\nREADY 1/1   STATUS Running   RESTARTS 0\nFix: heap dump, find the leak, or raise -Xmx.`;
+      } else {
+        msg = `OK. Heap needs ~${live} MB of ${xmx} MB. Total ${total} MB of ${LIMIT} MB.\nHeadroom to the limit: ${LIMIT - total} MB.`;
+      }
+      $("out").textContent = msg;
+    }
+
+    $("xmx").oninput = $("traffic").oninput = render;
+    render();
+  </script>
+</body>
+</html>

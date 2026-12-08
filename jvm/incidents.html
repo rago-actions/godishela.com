@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incidents · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="Eight Java production incidents on Jetty and Kubernetes. Read the page and the evidence, then pick the root cause.">
+  <meta property="og:title" content="Incidents · JVM Kitchen">
+  <meta property="og:description" content="Eight Java production incidents on Jetty and Kubernetes. Read the page and the evidence, then pick the root cause.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/incidents.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html" aria-current="page">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Incidents · 8 things that break</p>
+        <h1>You're on call</h1>
+        <p class="lede">Each incident gives you the page and the evidence. Pick the root cause.</p>
+        <p>You're on call for biryani-express, a Java order service on Jetty in Kubernetes. Open an incident, read the evidence, and click an answer. A wrong click turns red and you can try again. The right one explains why and tells you what to do next.</p>
+
+        <!-- 1 -->
+        <details class="incident">
+          <summary>1 · OOMKilled, but heap is only 60%</summary>
+          <div class="alert"><b>PAGE</b> biryani-express-7d9f6b8c4-x2k8p · container restarted 4 times in 3 hours
+            <p>Heap dashboard peaks at 60% of Xmx. Pod keeps restarting. No <code>OutOfMemoryError</code> in the logs.</p>
+          </div>
+          <pre class="term">$ kubectl describe pod biryani-express-7d9f6b8c4-x2k8p
+...
+Containers:
+  biryani-express:
+    State:          Running
+      Started:      Tue, 08 Dec 2026 03:41:17 +0000
+    Last State:     Terminated
+      Reason:       <span class="hl">OOMKilled</span>
+      Exit Code:    <span class="hl">137</span>
+      Started:      Tue, 08 Dec 2026 01:12:03 +0000
+      Finished:     Tue, 08 Dec 2026 03:41:15 +0000
+    Ready:          True
+    Restart Count:  4
+    Limits:
+      cpu:     2
+      memory:  <span class="hl">2Gi</span>
+    Requests:
+      cpu:     1
+      memory:  2Gi
+    Environment:
+      JAVA_TOOL_OPTIONS:  <span class="hl">-Xmx1900m</span>
+
+$ kubectl exec biryani-express-7d9f6b8c4-x2k8p -- jcmd 1 VM.native_memory summary
+Total: reserved=4097123KB, committed=2493044KB
+-                 Java Heap (reserved=1945600KB, committed=1945600KB)
+-                     Class (reserved=1186320KB, committed=96504KB)
+-                    Thread (reserved=412744KB, committed=412744KB)
+                            (thread #401)
+-                     Other (reserved=131072KB, committed=131072KB)</pre>
+          <p>What killed the container?</p>
+          <div class="choices" data-answer="2">
+            <button type="button">A heap leak. The dashboard samples every minute and missed the spike.</button>
+            <button type="button">A Java <code>OutOfMemoryError: Java heap space</code>. Raise <code>-Xmx</code>.</button>
+            <button type="button">Non-heap memory (thread stacks, metaspace, direct buffers) on top of a heap that is already 95% of the limit.</button>
+            <button type="button">The node ran low on memory and Kubernetes evicted the pod.</button>
+          </div>
+          <p class="verdict" hidden><strong>Non-heap memory.</strong> The container limit covers the whole process, not just the heap. Here the heap can grow to 1900m of a 2048Mi limit, and 401 threads add roughly 400 MB of stacks, plus metaspace, code cache, and direct buffers. The kernel's OOM killer sends SIGKILL, which is exit code 137, and the JVM never gets to log anything. A Java <code>OutOfMemoryError</code> is a different failure and exits with a stack trace. An eviction would show <code>Reason: Evicted</code>, not <code>OOMKilled</code>. Next: lower <code>-Xmx</code> or switch to <code>-XX:MaxRAMPercentage=65</code> to leave room, and run <code>jcmd VM.native_memory</code> (needs <code>-XX:NativeMemoryTracking=summary</code>) to see where the rest goes. <a href="kubectl.html">Read chapter: kubectl for JVM pods</a></p>
+        </details>
+
+        <!-- 2 -->
+        <details class="incident">
+          <summary>2 · Slow requests, idle CPU, 180 threads BLOCKED</summary>
+          <div class="alert"><b>PAGE</b> biryani-express · p99 latency 180ms → 9s · CPU 20%
+            <p>Starts right after the 14:00 menu refresh. Pods are healthy and not restarting.</p>
+          </div>
+          <pre class="term">$ kubectl exec biryani-express-7d9f6b8c4-x2k8p -- jstack 1 &gt; dump.txt
+$ rg -c 'waiting to lock &lt;0x00000006c1a2b3c8&gt;' dump.txt
+<span class="hl">180</span>
+
+"qtp1394336709-57" #57 prio=5 os_prio=0 cpu=12.34ms elapsed=301.22s tid=0x00007f3c4c0b2800 nid=0x1a2b waiting for monitor entry  [0x00007f3c1a5fd000]
+   java.lang.Thread.State: <span class="hl">BLOCKED (on object monitor)</span>
+	at com.biryani.menu.MenuCache.get(MenuCache.java:41)
+	- <span class="hl">waiting to lock &lt;0x00000006c1a2b3c8&gt;</span> (a com.biryani.menu.MenuCache)
+	at com.biryani.api.MenuResource.list(MenuResource.java:28)
+
+"qtp1394336709-112" #112 prio=5 os_prio=0 cpu=88.10ms elapsed=298.75s tid=0x00007f3c4c1e4000 nid=0x1b41 runnable  [0x00007f3c0d9fa000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.poll(java.base@17.0.9/Native Method)
+	...
+	at com.biryani.menu.SupplierClient.fetchMenu(SupplierClient.java:63)
+	at com.biryani.menu.MenuCache.refresh(MenuCache.java:55)
+	- <span class="hl">locked &lt;0x00000006c1a2b3c8&gt;</span> (a com.biryani.menu.MenuCache)
+	at com.biryani.api.MenuResource.refresh(MenuResource.java:40)</pre>
+          <p>Where is the problem?</p>
+          <div class="choices" data-answer="0">
+            <button type="button">One thread holds the <code>MenuCache</code> lock while it makes a slow HTTP call. Everyone else queues behind it.</button>
+            <button type="button">Jetty's pool is too small. Raise <code>maxThreads</code> above 200.</button>
+            <button type="button">A deadlock between two locks. Restart the pod.</button>
+            <button type="button">Long GC pauses are freezing the request threads.</button>
+          </div>
+          <p class="verdict" hidden><strong>A lock held across I/O.</strong> 180 threads wait to lock <code>0x00000006c1a2b3c8</code>. One thread, <code>qtp...-112</code>, holds it and is parked in a socket poll inside <code>SupplierClient.fetchMenu</code>. It is RUNNABLE only because JVM native I/O counts as running. A bigger pool would add more waiters, not more progress. A deadlock needs a cycle, and <code>jstack</code> prints <code>Found one Java-level deadlock</code> when it sees one. There is none here. Low CPU also rules out GC thrash. Next: do the HTTP call outside the <code>synchronized</code> block, build the new menu, then swap it in. Add a timeout to the client. Take 3 dumps 10 seconds apart to confirm the same thread is the holder every time. <a href="thread-dumps.html">Read chapter: Thread dumps &amp; jstack</a></p>
+        </details>
+
+        <!-- 3 -->
+        <details class="incident">
+          <summary>3 · CPU pinned at 100%</summary>
+          <div class="alert"><b>PAGE</b> biryani-express-7d9f6b8c4-m4q7z · CPU 100% of limit · p99 latency 4s
+            <p>The container limit is 1 CPU. Load started after the new order search shipped.</p>
+          </div>
+          <pre class="term">$ kubectl exec biryani-express-7d9f6b8c4-m4q7z -- top -H -b -n 1 -p 1
+top - 14:02:11 up 12 days,  3:41,  0 users,  load average: 1.92, 1.80, 1.55
+Threads: 214 total,   2 running, 212 sleeping,   0 stopped,   0 zombie
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   <span class="hl">4127</span> app       20   0 4821632 1.2g   42m R  <span class="hl">99.0</span>   7.8   9:42.17 qtp1394336709-8
+      1 app       20   0 4821632 1.2g   42m S   0.7   7.8   0:41.02 java
+   4093 app       20   0 4821632 1.2g   42m S   0.3   7.8   0:12.55 G1 Main Marker
+
+$ printf '%x\n' 4127
+<span class="hl">101f</span>
+
+$ kubectl exec biryani-express-7d9f6b8c4-m4q7z -- jstack 1 | rg -A 8 'nid=0x101f'
+"qtp1394336709-88" #88 prio=5 os_prio=0 cpu=582310.44ms elapsed=611.20s tid=0x00007f3c4c0f5000 <span class="hl">nid=0x101f</span> runnable  [0x00007f3c0c1fa000]
+   java.lang.Thread.State: RUNNABLE
+	at java.util.regex.Pattern$GroupTail.match(java.base@17.0.9/Pattern.java:4800)
+	at java.util.regex.Pattern$Loop.match(java.base@17.0.9/Pattern.java:4947)
+	...
+	at java.util.regex.Matcher.matches(java.base@17.0.9/Matcher.java:733)
+	at com.biryani.search.OrderQueryParser.parse(OrderQueryParser.java:37)</pre>
+          <p>What is burning the CPU?</p>
+          <div class="choices" data-answer="3">
+            <button type="button">GC threads thrashing. Look at the GC log first.</button>
+            <button type="button">A traffic spike. Scale out the deployment.</button>
+            <button type="button">The container is being CPU-throttled, and throttling is the real problem.</button>
+            <button type="button">One request thread is stuck in a regex <code>Matcher</code> inside <code>OrderQueryParser.parse</code>.</button>
+          </div>
+          <p class="verdict" hidden><strong>A runaway regex.</strong> <code>top -H</code> shows thread 4127 at 99%. <code>printf '%x' 4127</code> gives <code>101f</code>, and the dump's <code>nid=0x101f</code> is a request thread inside <code>java.util.regex</code> called from your own <code>OrderQueryParser</code>. That is catastrophic backtracking: a pattern with nested quantifiers, like <code>(a+)+</code>, hit by one hostile or unlucky input. GC threads would show up in <code>top -H</code> with names like <code>G1 Main Marker</code>, and they are near 0%. More pods would just spread the poison input to more threads. Throttling is a symptom here, not the cause. Next: fix or replace the pattern, and put a length cap on the input. Take a second dump to confirm the same thread is still in the same frame. <a href="cpu.html">Read chapter: CPU</a></p>
+        </details>
+
+        <!-- 4 -->
+        <details class="incident">
+          <summary>4 · Heap sawtooth with a rising floor</summary>
+          <div class="alert"><b>PAGE</b> biryani-express · heap after GC 31% → 78% over 12 hours · pod restarts every ~14 hours
+            <p>Latency is fine until the last hour before each restart.</p>
+          </div>
+          <pre class="term">$ kubectl logs biryani-express-7d9f6b8c4-x2k8p | rg 'Pause Young'
+[21614.210s][info][gc] GC(212) Pause Young (Normal) (G1 Evacuation Pause) 1480M-&gt;<span class="hl">610M</span>(2048M) 12.114ms
+[32415.771s][info][gc] GC(390) Pause Young (Normal) (G1 Evacuation Pause) 1490M-&gt;<span class="hl">890M</span>(2048M) 14.502ms
+[43207.380s][info][gc] GC(571) Pause Young (Normal) (G1 Evacuation Pause) 1500M-&gt;<span class="hl">1180M</span>(2048M) 19.873ms
+
+$ kubectl exec biryani-express-7d9f6b8c4-x2k8p -- jcmd 1 GC.class_histogram | head -8
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:       8123410      519898240  [B (java.base@17.0.9)
+   2:       <span class="hl">4061702</span>      <span class="hl">389923392</span>  <span class="hl">com.biryani.session.SessionEntry</span>
+   3:       4061705      129974560  java.util.concurrent.ConcurrentHashMap$Node (java.base@17.0.9)
+   4:       4061705       97480920  java.lang.String (java.base@17.0.9)</pre>
+          <p>The code has <code>private static final Map&lt;String, SessionEntry&gt; SESSIONS = new ConcurrentHashMap&lt;&gt;();</code>. What is going on?</p>
+          <div class="choices" data-answer="1">
+            <button type="button">G1 is misconfigured. Switch to ZGC.</button>
+            <button type="button">A leak. Entries go into the static map and nothing removes them, so GC can never free them.</button>
+            <button type="button">The heap is too small for normal traffic. Raise <code>-Xmx</code>.</button>
+            <button type="button">A metaspace or classloader leak.</button>
+          </div>
+          <p class="verdict" hidden><strong>A leak through a static map.</strong> The floor after each young GC climbs (610M, 890M, 1180M), which means live data is growing, not garbage. The histogram shows about 4 million <code>SessionEntry</code> objects, matching the map's node count. A static field is a GC root, so everything in the map stays reachable forever. A different collector would not help, since nothing is garbage. A bigger heap only delays the restart. Metaspace holds class metadata, and the histogram shows instances, not classes. Next: take a heap dump (<code>jcmd 1 GC.heap_dump</code>), open it in MAT, and check the dominator tree for the path from the static field. Then add expiry, a size cap, or a real cache such as Caffeine. <a href="heap-dumps.html">Read chapter: Heap &amp; heap dumps</a></p>
+        </details>
+
+        <!-- 5 -->
+        <details class="incident">
+          <summary>5 · Periodic multi-second pauses</summary>
+          <div class="alert"><b>PAGE</b> biryani-express · p99 spikes to 5s every ~10 minutes, otherwise 150ms
+            <p>CPU is normal. Thread dumps taken during a spike show everything parked. The spikes started when the "export orders" report shipped.</p>
+          </div>
+          <pre class="term">[3917.915s][info][gc] GC(340) Pause Young (Prepare Mixed) (G1 Evacuation Pause) 1810M-&gt;1744M(2048M) 61.220ms
+[3918.101s][info][gc] GC(341) <span class="hl">To-space exhausted</span>
+[3918.312s][info][gc] GC(341) Pause Young (Mixed) (G1 Evacuation Pause) 1902M-&gt;1881M(2048M) 212.403ms
+[3918.340s][info][gc] GC(342) Pause Young (Concurrent Start) (<span class="hl">G1 Humongous Allocation</span>) 1883M-&gt;1879M(2048M) 14.118ms
+[3923.178s][info][gc] GC(343) <span class="hl">Pause Full (G1 Compaction Pause)</span> 1960M-&gt;1204M(2048M) <span class="hl">4821.337ms</span></pre>
+          <p>What is happening?</p>
+          <div class="choices" data-answer="2">
+            <button type="button">A memory leak. The heap is almost full.</button>
+            <button type="button">Too many threads. Reduce Jetty <code>maxThreads</code>.</button>
+            <button type="button">G1 runs out of room to evacuate, partly because big arrays are allocated as humongous objects, and falls back to a 4.8 second Full GC.</button>
+            <button type="button">GC is fine. The pauses must be network.</button>
+          </div>
+          <p class="verdict" hidden><strong>Evacuation failure, then Full GC.</strong> <code>To-space exhausted</code> means G1 had no free regions to copy survivors into. A <code>G1 Humongous Allocation</code> means something asked for an object bigger than half a region, and those need contiguous space. When G1 can't keep up, it falls back to <code>Pause Full (G1 Compaction Pause)</code>, which stops every thread for 4.8 seconds here. It is not a leak: the Full GC brought the heap back down to 1204M, so most of it was garbage. Suspect the export report building one huge <code>byte[]</code> or <code>String</code>. Next: stream the export instead of buffering it. If you can't, raise <code>-XX:G1HeapRegionSize</code> so big arrays stop being humongous, and give the heap more headroom. Check with <code>-Xlog:gc*</code> to see the region size and humongous counts. <a href="gc.html">Read chapter: Garbage collection</a></p>
+        </details>
+
+        <!-- 6 -->
+        <details class="incident">
+          <summary>6 · Too many open files</summary>
+          <div class="alert"><b>PAGE</b> biryani-express · error rate 38% · <code>java.net.SocketException: Too many open files</code>
+            <p>Gets worse over days and clears on restart. Checkout calls to the payments service fail first.</p>
+          </div>
+          <pre class="term">$ kubectl exec biryani-express-7d9f6b8c4-x2k8p -- sh -c 'ls /proc/1/fd | wc -l; grep "open files" /proc/1/limits'
+<span class="hl">65531</span>
+Max open files            65536                65536                files
+
+$ kubectl exec biryani-express-7d9f6b8c4-x2k8p -- ss -tan state close-wait | wc -l
+<span class="hl">41873</span>
+
+$ kubectl exec biryani-express-7d9f6b8c4-x2k8p -- sh -c "ss -tn state close-wait | awk 'NR&gt;1 {print \$4}' | sort | uniq -c | sort -rn | head -3"
+  <span class="hl">41866</span> 10.10.8.41:443
+      4 10.10.2.9:5432
+      2 10.10.8.15:8080</pre>
+          <p>10.10.8.41:443 is payments.biryani.internal. Root cause?</p>
+          <div class="choices" data-answer="0">
+            <button type="button">The code opens HTTP responses to payments and never closes them. The server closed its side, ours stays in <code>CLOSE_WAIT</code>.</button>
+            <button type="button">The limit is too low. Raise <code>ulimit -n</code> to 1,000,000.</button>
+            <button type="button">The payments service is broken and isn't closing its sockets.</button>
+            <button type="button">Too many inbound clients are connecting to Jetty.</button>
+          </div>
+          <p class="verdict" hidden><strong>Leaked client connections.</strong> <code>CLOSE_WAIT</code> means the peer sent FIN and your process never called <code>close()</code>. Nearly every one points at the payments host, so the leak is in the code that calls it: a response or stream that isn't closed on every path, often an error path. The payments side did its part. Raising the limit only buys time, and 41,000 dead sockets still waste memory. Inbound load would show as <code>ESTAB</code> sockets on Jetty's port, not <code>CLOSE_WAIT</code> to an outbound address. Next: find the call site (<code>lsof -p 1</code> or the stack in a dump), use try-with-resources on the response, and make sure error branches close it. Keep the limit alarm at 80%. <a href="file-descriptors.html">Read chapter: File descriptors</a></p>
+        </details>
+
+        <!-- 7 -->
+        <details class="incident">
+          <summary>7 · HikariCP can't hand out a connection</summary>
+          <div class="alert"><b>PAGE</b> biryani-express · checkout errors · p99 31s
+            <p>Postgres CPU is 8% and its active query count is tiny. Pool size is the default <code>maximumPoolSize=10</code>.</p>
+          </div>
+          <pre class="term">ERROR o.a.c.c.C.[.[.[/].[dispatcherServlet] - Servlet.service() threw exception
+java.sql.SQLTransientConnectionException: HikariPool-1 - <span class="hl">Connection is not available, request timed out after 30000ms</span> (total=10, active=10, idle=0, waiting=45)
+
+DEBUG com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Pool stats (total=10, <span class="hl">active=10</span>, <span class="hl">idle=0</span>, <span class="hl">waiting=45</span>)
+
+WARN  com.zaxxer.hikari.pool.ProxyLeakTask - Connection leak detection triggered for org.postgresql.jdbc.PgConnection@6a3f1b2c on thread qtp1394336709-64, stack trace follows
+java.lang.Exception: Apparent connection leak detected
+	at com.zaxxer.hikari.HikariDataSource.getConnection(HikariDataSource.java:128)
+	at org.springframework.orm.jpa.JpaTransactionManager.doBegin(JpaTransactionManager.java:...)
+	...
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:...)
+	at <span class="hl">com.biryani.order.OrderService.checkout(OrderService.java:71)</span>   // @Transactional
+
+"qtp1394336709-64" #64 prio=5 os_prio=0 cpu=41.02ms elapsed=912.40s tid=0x00007f3c4c0a1000 nid=0x1a40 runnable  [0x00007f3c1b1fa000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.poll(java.base@17.0.9/Native Method)
+	...
+	at <span class="hl">com.biryani.payments.PaymentsClient.authorize(PaymentsClient.java:57)</span>
+	at <span class="hl">com.biryani.order.OrderService.checkout(OrderService.java:88)</span>
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:...)</pre>
+          <p>Why is the pool empty while the database is idle?</p>
+          <div class="choices" data-answer="1">
+            <button type="button">The pool is too small. Raise <code>maximumPoolSize</code> to 50.</button>
+            <button type="button">A transaction is open across a slow remote REST call, so each connection sits idle in checkout while it waits on the payments service.</button>
+            <button type="button">A real leak. Code gets a connection and never closes it.</button>
+            <button type="button">The database is slow. Add an index.</button>
+          </div>
+          <p class="verdict" hidden><strong>Connections held across a remote call.</strong> The leak trace shows where the connection was acquired: the start of an <code>@Transactional</code> <code>checkout</code>. The thread dump shows where that thread is now: inside <code>PaymentsClient.authorize</code>, waiting on a socket. Ten requests stuck on a slow payments call hold all ten connections while the database does nothing, and 45 more wait. It is not a missing <code>close()</code>: Spring returns the connection when the method ends. It just takes too long, which is what leak detection reports. A bigger pool delays the problem and spends database connections on idle work (see incident 8). Next: make the payments call outside the transaction, or split the method so the transaction covers only the DB work. Add a read timeout to the payments client. <a href="connection-pool.html">Read chapter: Connection pools</a></p>
+        </details>
+
+        <!-- 8 -->
+        <details class="incident">
+          <summary>8 · The sale scales you into a wall</summary>
+          <div class="alert"><b>PAGE</b> biryani-express · error rate 60% · Diwali sale started 20 minutes ago
+            <p>The service was healthy at 5 pods. New pods come up, then fail readiness.</p>
+          </div>
+          <pre class="term">$ kubectl get hpa biryani-express
+NAME              REFERENCE                    TARGETS    MINPODS   MAXPODS   REPLICAS   AGE
+biryani-express   Deployment/biryani-express   78%/70%    5         40        <span class="hl">40</span>         92d
+
+# application log
+org.postgresql.util.PSQLException: <span class="hl">FATAL: sorry, too many clients already</span>
+
+postgres=&gt; SHOW max_connections;
+ max_connections
+-----------------
+ <span class="hl">500</span>
+postgres=&gt; SELECT count(*) FROM pg_stat_activity;
+ count
+-------
+   <span class="hl">497</span>
+
+# application.yml
+spring.datasource.hikari.maximum-pool-size: <span class="hl">20</span></pre>
+          <p>What went wrong?</p>
+          <div class="choices" data-answer="3">
+            <button type="button">The new pods leak connections.</button>
+            <button type="button">Postgres is undersized. Raise <code>max_connections</code> to 2000 and you're done.</button>
+            <button type="button">The pool is too small, so requests queue. Raise <code>maximumPoolSize</code>.</button>
+            <button type="button">The pods multiply the pool. 40 pods × 20 connections = 800, and the database only allows about 497 for normal users.</button>
+          </div>
+          <p class="verdict" hidden><strong>Pool size times replica count.</strong> HikariCP defaults <code>minimumIdle</code> to <code>maximumPoolSize</code>, so each pod opens up to 20 connections up front. 25 pods fill Postgres, and the other 15 can't get any. The count of 497 is <code>max_connections</code> minus the 3 slots Postgres reserves for superusers by default. This isn't a leak: the app asks for exactly what it was configured to. Raising <code>max_connections</code> a lot costs memory per backend and just moves the wall. A bigger pool makes it worse. Next: size the pool from the budget: <code>max_connections</code> divided by <code>maxReplicas</code>, minus headroom for jobs and admin (for example 8 per pod for 40 pods). Put PgBouncer in front for real headroom, and cap the HPA <code>maxReplicas</code> to what the database can carry. <a href="connection-pool.html">Read chapter: Connection pools</a>. For the HPA fields, see <a href="kubectl.html">kubectl for JVM pods</a>.</p>
+        </details>
+
+        <div class="takeaways">
+          <h2>Triage order</h2>
+          <ul>
+            <li><strong>Pod restarts, exit 137:</strong> <code>kubectl describe pod</code> first. Compare the limit to Xmx plus non-heap. (<a href="kubectl.html">kubectl</a>)</li>
+            <li><strong>Slow, CPU idle:</strong> thread dump. Look for BLOCKED or many threads parked on the same thing. (<a href="thread-dumps.html">thread dumps</a>)</li>
+            <li><strong>CPU 100%:</strong> <code>top -H</code>, convert the TID to hex, find that <code>nid</code> in a dump. (<a href="cpu.html">CPU</a>)</li>
+            <li><strong>Heap climbing between GCs:</strong> class histogram, then a heap dump. (<a href="heap-dumps.html">heap dumps</a>)</li>
+            <li><strong>Periodic long pauses:</strong> GC log. Look for <code>to-space exhausted</code>, humongous, and Full GC. (<a href="gc.html">GC</a>)</li>
+            <li><strong>Too many open files:</strong> count <code>/proc/1/fd</code>, then <code>ss</code> by state and peer. (<a href="file-descriptors.html">file descriptors</a>)</li>
+            <li><strong>Pool timeouts:</strong> pool stats, then see what the active holders are doing in a thread dump. (<a href="connection-pool.html">connection pools</a>)</li>
+            <li><strong>Failures after scaling out:</strong> multiply replicas by pool size and compare with the database limit. (<a href="connection-pool.html">connection pools</a>)</li>
+            <li>Not sure which one? Record with <a href="jfr.html">JFR</a>, and check <a href="jetty.html">Jetty</a> for pool and queue settings.</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+    <footer>
+      <span>A teaching model. Commands assume JDK 17/21 on Linux.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Flight Recorder · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="JFR is the CCTV in the kitchen. Record a running JVM, dump it after an incident, and read the events.">
+  <meta property="og:title" content="Java Flight Recorder · JVM Kitchen">
+  <meta property="og:description" content="JFR is the CCTV in the kitchen. Record a running JVM, dump it after an incident, and read the events.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/jfr.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <style>
+    .tl { display: flex; gap: 1px; height: 2rem; margin: 0.5rem 0; }
+    .tl i { flex: 1; background: #e5e7eb; border: 1px solid #000; }
+    .tl i.hot { background: var(--bad); }
+    .tl i.mark { outline: 3px solid var(--sun); outline-offset: 1px; }
+  </style>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 6 · Java Flight Recorder</p>
+        <h1>CCTV in the kitchen</h1>
+        <p class="lede">Thread dumps and heap dumps are photos. They show one moment. If the problem is gone by the time you run the command, you have nothing. Java Flight Recorder (JFR) is the camera that was already rolling.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · intermittent slowness · "nobody can reproduce it"
+          <p>Users report slow orders a few times an hour. Each spike lasts under 10 seconds. You took two thread dumps and both looked fine.</p>
+        </div>
+
+        <h2>What JFR is</h2>
+        <p>JFR is an event recorder built into the JVM. It is part of OpenJDK from version 11, so you need nothing extra on JDK 17 or 21. It records events from inside the JVM: sampled stack traces, lock waits, GC pauses, socket reads, allocations, and more. With the default settings the overhead is low, around 1%. That is why you can leave it on in production.</p>
+        <div class="kitchen">
+          <p>A thread dump is you walking into the kitchen and taking one photo. JFR is the <strong>CCTV</strong>. It keeps the last stretch of tape. When someone says "it was slow at 2:14", you rewind and watch.</p>
+        </div>
+
+        <h2>Starting a recording</h2>
+        <p><strong>At launch</strong>, add a JVM flag. This one is a continuous "black box". It keeps the last 30 minutes on disk and writes a file when the JVM exits:</p>
+<pre class="term">-XX:StartFlightRecording=name=blackbox,maxage=30m,maxsize=500m,dumponexit=true,filename=/dumps/exit.jfr,settings=default</pre>
+        <p>A fixed-length recording works too, for example <code>-XX:StartFlightRecording=duration=200s,filename=flight.jfr,settings=profile</code>.</p>
+        <p><strong>On a running pod</strong>, use <code>jcmd</code>. No restart needed:</p>
+<pre class="term">$ kubectl exec biryani-express-6f7d8b9c4-x2k9p -- jcmd 1 JFR.start name=incident settings=profile duration=60s filename=/tmp/incident.jfr
+1:
+Started recording 1. The result will be written to:
+
+/tmp/incident.jfr
+
+$ jcmd 1 JFR.check            # list recordings
+$ jcmd 1 JFR.dump name=blackbox filename=/tmp/now.jfr   # write what is recorded so far, keep recording
+$ jcmd 1 JFR.dump name=blackbox maxage=10m filename=/tmp/last10m.jfr   # only the last 10 minutes
+$ jcmd 1 JFR.stop name=incident                         # stop a recording</pre>
+        <ol class="notes">
+          <li><code>settings=default</code> is the low-overhead profile. <code>settings=profile</code> samples more often and records more events. It costs a bit more, so use it for a short window.</li>
+          <li><code>maxage</code> and <code>maxsize</code> turn the recording into a ring buffer: old data falls off the back.</li>
+          <li><code>JFR.dump</code> is the key move. It saves the buffer to a file <em>after</em> the incident, and the recording keeps going. Add <code>maxage=10m</code> (or <code>begin=</code>/<code>end=</code> on JDK 17+) to save just the window around the incident.</li>
+          <li>Like a heap dump, the file is written inside the container. Copy it out: <code>kubectl cp biryani-express-6f7d8b9c4-x2k9p:/tmp/now.jfr ./now.jfr</code>.</li>
+        </ol>
+
+        <h2>Reading a recording</h2>
+        <p>Start with <code>jfr summary</code>. It counts every event type, so you can see what is in the file.</p>
+<pre class="term">$ jfr summary now.jfr
+ Version: 2.1
+ Chunks: 1
+ Start: 2026-12-08 10:14:22 (UTC)
+ Duration: 60 s
+
+ Event Type                              Count  Size (bytes)
+=============================================================
+ jdk.ExecutionSample                      <span class="hl">1904</span>         38080
+ jdk.JavaMonitorEnter                      <span class="hl">212</span>          9540
+ jdk.GarbageCollection                      14           770
+ ...</pre>
+        <p>Then print the event type that looks interesting:</p>
+<pre class="term">$ jfr print --events jdk.JavaMonitorEnter --stack-depth 3 now.jfr
+jdk.JavaMonitorEnter {
+  startTime = 10:14:41.120 (2026-12-08)
+  duration = <span class="hl">1.52 s</span>
+  monitorClass = <span class="hl">com.biryani.Tandoor</span> (classLoader = app)
+  previousOwner = "cook-2" (javaThreadId = 31)
+  address = 0x7F1A2B3C
+  eventThread = "http-worker-7" (javaThreadId = 44)
+  stackTrace = [
+    com.biryani.Kitchen.useTandoor(Order) line: 42
+    com.biryani.Kitchen.cook(Order) line: 30
+    com.biryani.OrderServlet.doPost(HttpServletRequest, HttpServletResponse) line: 88
+    ...
+  ]
+}</pre>
+        <p>Useful events:</p>
+        <ul>
+          <li><code>jdk.ExecutionSample</code>: stack traces sampled from threads running Java code. This is your CPU profile. It does <strong>not</strong> show threads that are waiting.</li>
+          <li><code>jdk.JavaMonitorEnter</code>: a thread waited to enter a <code>synchronized</code> block. <code>jdk.ThreadPark</code>: a thread parked, which is how <code>j.u.c</code> locks wait.</li>
+          <li><code>jdk.SocketRead</code>, <code>jdk.FileRead</code>: slow I/O. Waits only get recorded above a threshold, so you see the slow ones.</li>
+          <li><code>jdk.GarbageCollection</code>: every GC with its duration.</li>
+          <li><code>jdk.ObjectAllocationSample</code>: where allocations come from. Use it to cut the allocation rate from the <a href="gc.html">GC chapter</a>.</li>
+        </ul>
+        <p>For anything bigger than one event type, open the file in <strong>JDK Mission Control</strong> (JMC), a separate download. Use <em>Automated Analysis Results</em> first. Then <em>Method Profiling</em> for hot code and <em>Lock Instances</em> for contention.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: rewind the tape</h3>
+          <p>The camera records one second per tick. A contention burst hits at some point. Let it run for 30 seconds or more, press <strong>Incident!</strong> (a user complains), then compare a thread dump with a JFR dump.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start recording</button>
+            <button class="btn danger" id="inc" type="button">Incident!</button>
+            <button class="btn ghost" id="td" type="button">Take thread dump</button>
+            <button class="btn ghost" id="jd" type="button">JFR.dump</button>
+          </div>
+          <p><strong>Tape</strong> (last 60 seconds, newest on the right) <span id="tinfo"></span></p>
+          <div class="tl" id="tl"></div>
+          <div class="readout" id="out" aria-live="polite">Press Start recording.</div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>A thread dump is one instant. Short problems are usually over by the time you run it.</li>
+            <li>A continuous recording lets you dump <strong>after</strong> the incident and look back.</li>
+            <li>Sampling shows CPU. For waiting, look at monitor, park, socket, and file events.</li>
+            <li>Start with <code>jfr summary</code>, then <code>jfr print --events ...</code>, then JMC for the big picture.</li>
+            <li>Recordings can hold sensitive data too, such as the JVM command line and environment variables. Treat them with care.</li>
+          </ul>
+        </div>
+        <p>Next you'll look at file descriptors, the order tickets on the rail, and what happens when you run out.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // One tick = 1 second. Tape keeps the last 60. A lock-contention burst starts at tick ~12 and again every ~28 ticks.
+    const tape = [], $ = (id) => document.getElementById(id);
+    let tick = 0, burst = 0, nextBurst = 10 + Math.floor(Math.random() * 6), timer = null, mark = -1, shown = false;
+
+    function step() {
+      tick++;
+      if (tick === nextBurst) { burst = 7; nextBurst = tick + 24 + Math.floor(Math.random() * 10); }
+      const hot = burst > 0; if (hot) burst--;
+      tape.push({ t: tick, hot, exec: hot ? 30 + Math.floor(Math.random() * 10) : 85 + Math.floor(Math.random() * 15),
+        lockN: hot ? 25 + Math.floor(Math.random() * 10) : Math.floor(Math.random() * 2), lockMs: hot ? 700 + Math.floor(Math.random() * 250) : Math.floor(Math.random() * 15),
+        gcMs: 3 + Math.floor(Math.random() * 9) });
+      if (tape.length > 60) tape.shift();
+      draw();
+    }
+
+    function draw() {
+      $("tl").innerHTML = Array.from({ length: 60 }, (_, i) => {
+        const e = tape[tape.length - 60 + i];
+        return `<i class="${e && shown && e.hot ? "hot" : ""} ${e && e.t === mark ? "mark" : ""}"></i>`;
+      }).join("");
+      $("tinfo").textContent = `t=${tick}s` + (mark > 0 ? `, incident reported at t=${mark}s` : "");
+    }
+
+    $("run").onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start recording"; }
+      else { timer = setInterval(step, 350); $("run").textContent = "⏸ Pause"; }
+    };
+    $("inc").onclick = () => { if (tick) { mark = tick; draw(); $("out").textContent = "Users say orders were slow. Now try a thread dump, then JFR.dump."; } };
+
+    $("td").onclick = () => {
+      const e = tape[tape.length - 1];
+      if (!e) return ($("out").textContent = "Start recording first.");
+      $("out").textContent = e.hot
+        ? `Thread dump at t=${tick}s\n"http-worker-3" BLOCKED (on object monitor)\n\tat com.biryani.Kitchen.useTandoor(Kitchen.java:42)\n\t- waiting to lock <0x00000007f1a2b3c8> (a com.biryani.Tandoor)\nYou caught it. That is luck.`
+        : `Thread dump at t=${tick}s\nAll http-worker threads RUNNABLE or WAITING in the pool.\nNo BLOCKED threads. Nothing looks wrong. The burst is already over.`;
+    };
+
+    $("jd").onclick = () => {
+      if (tape.length < 20) return ($("out").textContent = "The tape is too short. Let it record longer.");
+      shown = true; draw();
+      const sum = (k) => tape.reduce((a, e) => a + e[k], 0), hotTicks = tape.filter((e) => e.hot);
+      const rows = [["jdk.ExecutionSample", sum("exec"), "-"], ["jdk.JavaMonitorEnter", sum("lockN"), sum("lockMs") + " ms"], ["jdk.GarbageCollection", tape.length, sum("gcMs") + " ms"]];
+      $("out").textContent = `JFR.dump: last ${tape.length}s, ${rows.reduce((a, r) => a + r[1], 0)} events\n` +
+        "Event type".padEnd(26) + "Count".padEnd(8) + "Total duration\n" +
+        rows.map((r) => r[0].padEnd(26) + String(r[1]).padEnd(8) + r[2]).join("\n") +
+        (hotTicks.length ? `\n\nJavaMonitorEnter: ${sum("lockMs")} ms of waiting, all on com.biryani.Tandoor.\nExecution samples drop in the red cells on the tape (${hotTicks.length}s total): threads were waiting, not working.\nCause found: lock contention on Tandoor in short bursts.` : "\n\nNo lock burst in this window.");
+    };
+    draw();
+  </script>
+</body>
+</html>

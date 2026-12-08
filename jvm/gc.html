@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Garbage collection · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="GC is the dishwasher crew. Generations, G1 and ZGC, how to read a GC log line, and why p99 spikes when old gen fills.">
+  <meta property="og:title" content="Garbage collection · JVM Kitchen">
+  <meta property="og:description" content="GC is the dishwasher crew. Generations, G1 and ZGC, how to read a GC log line, and why p99 spikes when old gen fills.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/gc.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 5 · Garbage collection</p>
+        <h1>The dishwasher crew</h1>
+        <p class="lede">The JVM cleans up memory for you. Most of the time you never notice. When you do, it is because the crew stopped the kitchen to clean. This chapter covers how GC is organised, how to read its log, and what to do when it hurts.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · p99 latency spikes to 2s every few minutes · average latency fine
+          <p>CPU and error rate look normal between spikes. The spikes line up on a regular beat.</p>
+        </div>
+
+        <h2>Why GC is split in generations</h2>
+        <p>Most objects die young. A request object, a parsed JSON tree, a string you built for a log line: gone in milliseconds. A few live a long time, like caches and connection pools. This is the <strong>generational hypothesis</strong>, and collectors use it.</p>
+        <ul>
+          <li><strong>Young generation</strong>: new objects go to <strong>eden</strong>. When eden fills, a young GC copies the survivors into <strong>survivor</strong> spaces and clears eden. This is fast because it only touches live objects, and most are dead.</li>
+          <li><strong>Old generation</strong>: objects that survive enough young GCs get <strong>promoted</strong> here. Cleaning it is slower and rarer.</li>
+        </ul>
+        <div class="kitchen">
+          <p>Dirty plates pile up on the <strong>eden counter</strong>. The <strong>dishwasher crew</strong> clears it often and quickly, since most plates are just rinsed and thrown out. A few special dishes get moved to the <strong>old shelf</strong> and stay. When the old shelf is full, the crew has to stop the whole kitchen to sort it.</p>
+        </div>
+
+        <h2>Which collector you have</h2>
+        <ul>
+          <li><strong>G1</strong> (<code>-XX:+UseG1GC</code>): the default since JDK 9, when the JVM sees at least 2 CPUs and about 1.8&nbsp;GB of memory. It splits the heap into equal <strong>regions</strong> and collects the ones with the most garbage first. It aims for pauses under <code>-XX:MaxGCPauseMillis</code> (default 200&nbsp;ms). That is a target, not a promise. After old fills past a threshold it runs a concurrent marking cycle, then <strong>mixed collections</strong> that clean old regions along with young ones. An object bigger than half a region is <strong>humongous</strong> and goes straight into old regions, which G1 handles poorly.</li>
+          <li><strong>ZGC</strong> (<code>-XX:+UseZGC</code>): pauses are very short, and do not grow with heap size. It costs some CPU and memory. On JDK 21, add <code>-XX:+ZGenerational</code> for the generational mode. From JDK 23 generational is the default for ZGC.</li>
+          <li><strong>Parallel</strong> (<code>-XX:+UseParallelGC</code>): maximizes throughput, with longer stop-the-world pauses. Fits batch jobs.</li>
+          <li><strong>Serial</strong> (<code>-XX:+UseSerialGC</code>): one GC thread. The JVM picks it on its own when it sees fewer than 2 CPUs or less than about 1792&nbsp;MB of memory. In a pod, those are the <em>container</em> limits. A pod with a 1-CPU limit gets Serial even on JDK 21, unless you set a collector explicitly.</li>
+        </ul>
+        <p>Check what you actually got with <code>jcmd 1 VM.flags</code> or <code>java -XX:+PrintFlagsFinal -version | grep Use.*GC</code>.</p>
+
+        <h2>Turn on the log</h2>
+        <p>GC logging is cheap. Leave it on in production. JDK 9+ uses unified logging:</p>
+<pre class="term">-Xlog:gc*:file=/var/log/gc.log:time,uptime,level,tags</pre>
+        <p>With no arguments, <code>-Xlog:gc</code> prints one line per pause to stdout, which <code>kubectl logs</code> can read. Here are real-shaped lines from a G1 service:</p>
+<pre class="term">[12.345s][info][gc] GC(42) Pause Young (Normal) (G1 Evacuation Pause) <span class="hl">512M-&gt;128M(1024M)</span> <span class="hl">8.123ms</span>
+[301.220s][info][gc] GC(97) Pause Young (Concurrent Start) (G1 Humongous Allocation) 640M-&gt;410M(1024M) 21.405ms
+[305.870s][info][gc] GC(99) Pause Young (Mixed) (G1 Evacuation Pause) 700M-&gt;350M(1024M) 48.771ms
+[912.004s][info][gc] GC(210) <span class="hl">Pause Full (G1 Compaction Pause)</span> 1018M-&gt;905M(1024M) <span class="hl">2311.640ms</span></pre>
+        <ol class="notes">
+          <li><code>512M-&gt;128M(1024M)</code> is heap used before, heap used after, and total heap. This pause cleaned 384&nbsp;MB in 8&nbsp;ms. Healthy.</li>
+          <li><code>Concurrent Start</code> with <code>Humongous Allocation</code> means a huge object triggered a marking cycle. Look for large arrays, big JSON bodies, or big buffers.</li>
+          <li><code>Mixed</code> is G1 cleaning old regions. Longer pauses are expected, but this one is still well under the 200&nbsp;ms target.</li>
+          <li><strong>Full GC is the red flag.</strong> G1 could not keep up, so it stopped everything to compact the whole heap. It took 2.3&nbsp;s and freed only 113&nbsp;MB of 1018. Everything in flight waits. That is your p99 spike.</li>
+        </ol>
+        <p>Two numbers explain most GC trouble. <strong>Allocation rate</strong> is how fast you fill eden, and it sets how often young GCs run. <strong>Promotion rate</strong> is how fast objects move into old, and it decides when old fills. High allocation with a small eden gives you more frequent GCs and more premature promotion. If old fills with objects that are still live, no collector can save you. That is a leak (<a href="heap-dumps.html">last chapter</a>).</p>
+
+        <h2>jstat: a live view</h2>
+        <p><code>jstat</code> samples the counters every second without a log file.</p>
+<pre class="term">$ kubectl exec biryani-express-6f7d8b9c4-x2k9p -- jstat -gcutil 1 1000
+  S0     S1     E      O      M     CCS    YGC     YGCT    FGC    FGCT     CGC    CGCT     GCT
+  0.00 100.00  42.19  <span class="hl">61.04</span>  97.52  94.31    128    1.482     <span class="hl">3</span>    <span class="hl">6.904</span>       3    0.012    8.398</pre>
+        <ol class="notes">
+          <li><code>S0 S1 E O M CCS</code> are percent used: survivor 0 and 1, eden, old, metaspace, compressed class space.</li>
+          <li><code>YGC YGCT</code>: number of young GCs and total seconds spent in them. Divide to get the average pause. Here it is 11.6&nbsp;ms.</li>
+          <li><code>FGC FGCT</code>: Full GCs and their time. Any non-zero count that keeps climbing is a problem. Here 3 Full GCs cost 6.9&nbsp;s, about 2.3&nbsp;s each.</li>
+          <li><code>CGC CGCT</code>: concurrent GC cycles (they run beside your threads). <code>GCT</code> is the total.</li>
+        </ol>
+
+        <div class="sim" id="sim">
+          <h3>Sim: the dishwasher</h3>
+          <p>Plates pile up in eden. The crew cleans it, and survivors move to the old shelf. Raise the plate rate, shrink the pantry, or turn on the leak and watch what the log does. This is simplified, but the log shape is real.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start</button>
+            <button class="btn danger" id="leak" type="button">Leak: off</button>
+            <label>Plates per second <input type="range" id="rate" min="1" max="10" value="3"></label>
+            <label>Heap <input type="range" id="heap" min="512" max="4096" step="256" value="1024"> <span id="hv">1024</span> MB</label>
+          </div>
+          <p><strong>Eden</strong> (dirty plates)</p>
+          <div class="meter"><i id="eb" style="width:0%"></i></div>
+          <p><strong>Old</strong> (the shelf)</p>
+          <div class="meter"><i id="ob" style="width:0%"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite">Press Start.</div>
+        </div>
+
+        <h2>Tuning: do less, not more</h2>
+        <ol>
+          <li><strong>Allocate less.</strong> The cheapest GC is the one that never runs. Find hot allocation sites (JFR does this, next chapter) and stop copying, boxing, and re-parsing.</li>
+          <li><strong>Give it room.</strong> If the live set is 600&nbsp;MB, a 700&nbsp;MB heap will thrash. A bigger heap gives the collector headroom and ages objects properly. Raise the pod's memory limit with it.</li>
+          <li><strong>Read the log before you change a flag.</strong> Know whether the problem is Full GCs, long mixed pauses, or humongous allocations.</li>
+          <li><strong>Don't paste flag lists from blog posts.</strong> Each flag you add is one you have to understand. Change one thing, measure, and keep the log from before and after.</li>
+          <li>If you need pauses of a few milliseconds regardless of heap size, try ZGC. That is a choice, not a fix for a leak.</li>
+        </ol>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Most plates die young. Young GCs are short and frequent, so they rarely hurt.</li>
+            <li>Pauses that hurt come from old: mixed GCs with a big backlog, or Full GCs.</li>
+            <li>Read <code>before-&gt;after(total) pause</code>. A Full GC that frees little means the live set is too big for the heap.</li>
+            <li>A pod CPU limit under 2 can silently switch you to Serial.</li>
+            <li>Allocate less first. Tune last.</li>
+          </ul>
+        </div>
+        <p>Next you'll record what the JVM does over time with Java Flight Recorder, so you can catch problems nobody can reproduce.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Simplified G1: eden is 30% of heap. Promoted data splits into live and garbage. Mixed GC cleans garbage in old.
+    let eden = 0, live = 80, garb = 0, n = 0, up = 0, cycle = 0, leak = false, timer = null, dead = false, maxPause = 0;
+    const lines = [], $ = (id) => document.getElementById(id);
+    const H = () => +$("heap").value, EC = () => H() * 0.3;
+
+    function log(kind, before, after, ms) {
+      lines.push(`[${up.toFixed(3)}s][info][gc] GC(${n++}) ${kind} ${Math.round(before)}M->${Math.round(after)}M(${H()}M) ${ms.toFixed(3)}ms`);
+      if (lines.length > 7) lines.shift();
+      maxPause = Math.max(maxPause, ms);
+    }
+
+    function young(rate) {
+      const before = EC() + live + garb;
+      const promoted = EC() * Math.min(0.5, 0.02 * rate * 1024 / H());
+      live += promoted * (leak ? 0.6 : 0.1); garb += promoted * (leak ? 0.4 : 0.9);
+      if (!leak) live *= 0.98;
+      eden -= EC();
+      let kind = "Pause Young (Normal) (G1 Evacuation Pause)", ms = 4 + promoted * 0.3 + Math.random() * 3;
+      if (!cycle && live + garb > H() * 0.45) { kind = "Pause Young (Concurrent Start) (G1 Evacuation Pause)"; cycle = 1; }
+      else if (cycle && ++cycle > 3) { kind = "Pause Young (Mixed) (G1 Evacuation Pause)"; garb *= 0.3; cycle = 0; ms += 15 + garb * 0.1; }
+      if (live + garb > H() * 0.95) {
+        kind = "Pause Full (G1 Compaction Pause)"; ms = (live + garb) * 2.2 + 800; garb = 0; cycle = 0;
+        if (live > H() * 0.93) { log(kind, before, live, ms); return die(); }
+      }
+      log(kind, before, live + garb, ms);
+    }
+
+    function die() {
+      dead = true; clearInterval(timer); timer = null; $("run").textContent = "▶ Start";
+      lines.push("java.lang.OutOfMemoryError: Java heap space (live set does not fit). Reload to reset."); draw();
+    }
+
+    function step() {
+      up += 1; maxPause = 0;
+      eden += +$("rate").value * 12;
+      while (eden >= EC() && !dead) young(+$("rate").value);
+      draw();
+    }
+
+    function draw() {
+      $("hv").textContent = H();
+      $("eb").style.width = Math.min(100, eden / EC() * 100) + "%";
+      const old = live + garb;
+      $("ob").style.width = Math.min(100, old / H() * 100) + "%";
+      $("ob").style.background = old > H() * 0.85 ? "var(--bad)" : "";
+      const hint = maxPause > 200 ? "\nPause over 200ms. Requests stall. This is your p99 spike." : "";
+      $("out").textContent = (lines.join("\n") || "Press Start.") + hint;
+    }
+
+    $("run").onclick = () => {
+      if (dead) return;
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start"; }
+      else { timer = setInterval(step, 500); $("run").textContent = "⏸ Pause"; }
+    };
+    $("leak").onclick = () => { leak = !leak; $("leak").textContent = "Leak: " + (leak ? "on" : "off"); };
+    $("heap").oninput = draw;
+    draw();
+  </script>
+</body>
+</html>
