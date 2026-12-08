@@ -11,6 +11,8 @@ const CHAPTERS = [
   ["jetty.html", "Jetty"],
   ["connection-pool.html", "Connection pools"],
   ["timeouts.html", "Timeouts & retries"],
+  ["native-memory.html", "Native memory & NMT"],
+  ["profiling.html", "Profiling with async-profiler"],
 ];
 const KEY = "jvm-kitchen-visited";
 const visited = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));

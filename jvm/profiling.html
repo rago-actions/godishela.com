@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/jvm/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profiling with async-profiler · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="A thread dump is one photo. A profiler is a time-and-motion study. async-profiler CPU, wall-clock, allocation, and lock modes, and how to read a flame graph.">
+  <meta property="og:title" content="Profiling with async-profiler · JVM Kitchen">
+  <meta property="og:description" content="A thread dump is one photo. A profiler is a time-and-motion study. CPU, wall, alloc, and lock flame graphs.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/profiling.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <style>
+    .flame { position: relative; border: 2px solid #000; border-radius: 8px; background: #fff; overflow: hidden; }
+    .flame button { position: absolute; height: 22px; border: 1px solid #fff; border-radius: 3px; padding: 0 4px; font: 0.72rem/20px var(--mono); text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; color: #000; }
+    .flame button:hover, .flame button:focus-visible { outline: 2px solid #000; z-index: 1; }
+    .flame .j { background: #7bd88f; } .flame .k { background: #f6a85b; } .flame .n { background: #f87171; } .flame .c { background: #fde047; }
+  </style>
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 12 · Profiling</p>
+        <h1>A time-and-motion study of the kitchen</h1>
+        <p class="lede">A thread dump is one photo. Three dumps are three photos. A profiler samples every thread about a hundred times a second, then adds the samples up, so you see where time actually goes. This chapter covers async-profiler, its four modes, and how to read a flame graph.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · checkout p99 310ms → 720ms after deploy v2026.12.1 · CPU 45% → 70%
+          <p>No errors, no GC change, no slow downstream. Something in the new code costs more. The diff is 4,000 lines.</p>
+        </div>
+
+        <h2>Why async-profiler</h2>
+        <p>Some profilers only see threads when they stop at a <strong>safepoint</strong>. That includes anything built on <code>Thread.getAllStackTraces()</code>, which also covers repeated jstack. A hot loop with no safepoint poll in it may never show up. async-profiler samples with Linux <code>perf_events</code> or timers and walks Java stacks with <code>AsyncGetCallTrace</code>, so it has no safepoint bias and also shows JVM, native, and kernel frames. JFR's execution sampler from the <a href="jfr.html">JFR chapter</a> has no safepoint bias either. Use JFR as the always-on recorder, and async-profiler when you need a sharp flame graph now.</p>
+        <div class="kitchen">
+          <p>A manager who only looks up when a bell rings (a safepoint) will never notice the cook who's been chopping onions for an hour without pausing. The time-and-motion inspector takes a photo every 10&nbsp;ms whether the bell rang or not, then adds up how many photos show each task.</p>
+        </div>
+
+        <h2>Run it in a pod</h2>
+        <pre class="term">$ kubectl cp async-profiler-3.0-linux-x64.tar.gz biryani-express-6f7d8b9c4-x2k9p:/tmp/
+$ kubectl exec -it biryani-express-6f7d8b9c4-x2k9p -- sh
+$ cd /tmp && tar xzf async-profiler-3.0-linux-x64.tar.gz && cd async-profiler-3.0-linux-x64
+
+$ bin/asprof -d 30 -f /tmp/cpu.html 1                  <span class="note"># CPU, 30 s, flame graph</span>
+$ bin/asprof -e wall -t -d 30 -f /tmp/wall.html 1      <span class="note"># wall clock, split by thread</span>
+$ bin/asprof -e alloc -d 30 -f /tmp/alloc.html 1       <span class="note"># allocation</span>
+$ bin/asprof -e lock -d 30 -f /tmp/lock.html 1         <span class="note"># lock contention</span>
+
+$ exit
+$ kubectl cp biryani-express-6f7d8b9c4-x2k9p:/tmp/cpu.html ./cpu.html</pre>
+        <ol class="notes">
+          <li><code>asprof</code> is the launcher in async-profiler 3.x. On 2.x it's <code>profiler.sh</code> with the same flags.</li>
+          <li>Run it as the same user as the JVM, the same rule as <code>jcmd</code> in the <a href="kubectl.html">kubectl chapter</a>.</li>
+          <li>CPU mode uses <code>perf_events</code>, which containers often block (<code>kernel.perf_event_paranoid</code>, seccomp). If it fails, use <code>-e itimer</code>. It doesn't need perf_events, but it doesn't show kernel frames.</li>
+          <li>The default sampling interval is 10&nbsp;ms of CPU time, which is low enough to run briefly in production.</li>
+        </ol>
+
+        <h2>Pick the mode that matches the symptom</h2>
+        <ul>
+          <li><strong>cpu</strong>: where CPU cycles are spent. Use it when CPU is high (<a href="cpu.html">CPU chapter</a>).</li>
+          <li><strong>wall</strong>: samples every thread whether it's running or waiting. Use it for latency when CPU looks fine. With <code>-t</code>, look only at your request threads (<code>qtp…</code>), otherwise idle pool threads crowd out the picture.</li>
+          <li><strong>alloc</strong>: where objects get allocated. Use it when GC is busy (<a href="gc.html">GC chapter</a>). Cutting allocation is a better fix than tuning the GC.</li>
+          <li><strong>lock</strong>: where threads wait on contended monitors and <code>j.u.c</code> locks. Use it when the thread dump shows lines of BLOCKED or parked threads.</li>
+        </ul>
+
+        <h2>How to read a flame graph</h2>
+        <ul>
+          <li>Each box is a stack frame. The box above it is the method it called.</li>
+          <li><strong>Width = share of samples</strong>. The x-axis is <em>not</em> time. Frames are sorted alphabetically.</li>
+          <li>Look for <strong>wide boxes near the top</strong>. A wide box with nothing above it is spending time in itself (self time).</li>
+          <li>async-profiler colors: green is Java, yellow is JVM C++ (GC, JIT), orange is kernel, red is native code.</li>
+          <li>Compare before and after. A profile from the previous version shows what's new in this one.</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: profile the bad deploy</h3>
+          <p>These four flame graphs were captured from the same pod during the same 30 seconds. Switch modes and click a box to see its share. Then answer: what made v2026.12.1 slower?</p>
+          <div class="controls">
+            <button class="btn" data-mode="cpu" type="button">cpu</button>
+            <button class="btn ghost" data-mode="wall" type="button">wall (qtp threads)</button>
+            <button class="btn ghost" data-mode="alloc" type="button">alloc</button>
+            <button class="btn ghost" data-mode="lock" type="button">lock</button>
+          </div>
+          <div class="flame" id="flame"></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite">Click a box.</div>
+          <p><strong>What made the deploy slower?</strong></p>
+          <div class="choices" data-answer="2">
+            <button type="button">The payments call: it's the widest box in wall mode.</button>
+            <button type="button">GC: the JVM threads show up in the cpu graph.</button>
+            <button type="button"><code>Pattern.compile</code> inside <code>CouponRules.matches</code>: new code compiles the regex on every request.</button>
+            <button type="button">Lock contention on the metrics registry.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> In cpu mode, <code>Pattern.compile</code> under <code>CouponRules.matches</code> is about 47% of samples, and the same frames show up in alloc mode. Payments is wide in wall mode, but it was just as wide before the deploy, and it's waiting, not burning CPU. Fix: compile the pattern once into a <code>static final Pattern</code>. Comparing against a profile of the previous version would have shown the new frame right away.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Choose the mode from the symptom: high CPU → <code>cpu</code>, latency with normal CPU → <code>wall -t</code>, GC pressure → <code>alloc</code>, BLOCKED threads → <code>lock</code>.</li>
+            <li>Width is share of samples. Wide boxes near the top are where to look.</li>
+            <li>The widest box isn't always the regression. Compare against a profile from before the change.</li>
+            <li>In containers, fall back to <code>-e itimer</code> when perf_events is blocked.</li>
+          </ul>
+        </div>
+        <p>That's the last chapter. Now test yourself on the incidents.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Each node: [frame, samples, colorClass, children]. Teaching data, not a real capture.
+    const J = "j", K = "k", N = "n", C = "c";
+    const req = (kids) => ["QueuedThreadPool$Runner.run", 0, J, [["CheckoutHandler.handle", 0, J, kids]]];
+    const DATA = {
+      cpu: ["all", 0, J, [req([
+          ["CouponRules.matches", 0, J, [["Pattern.compile", 310, J, [["Pattern.expr", 220, J, []]]], ["Matcher.find", 60, J, []]]],
+          ["OrderMapper.toJson", 0, J, [["ObjectMapper.writeValueAsString", 160, J, []]]],
+          ["PaymentsClient.charge", 0, J, [["SocketInputStream.read", 40, K, []]]],
+          ["Logger.debug", 50, J, []]]),
+        ["GC Thread#0", 0, C, [["G1ParEvacuateFollowersClosure", 140, C, []]]],
+        ["C2 CompilerThread0", 90, C, []], ["[kernel] do_syscall_64", 0, K, [["tcp_sendmsg", 60, K, []]]]]],
+      wall: ["all", 0, J, [req([
+          ["PaymentsClient.charge", 0, J, [["SocketInputStream.read", 0, J, [["Net.poll", 520, N, []]]]]],
+          ["CouponRules.matches", 0, J, [["Pattern.compile", 190, J, []]]],
+          ["OrderMapper.toJson", 90, J, []], ["HikariPool.getConnection", 70, J, []]])]],
+      alloc: ["all", 0, J, [req([
+          ["CouponRules.matches", 0, J, [["Pattern.compile", 0, J, [["Pattern.<init>", 280, J, []]]]]],
+          ["OrderMapper.toJson", 0, J, [["byte[]", 180, J, []]]],
+          ["Logger.debug", 0, J, [["String.format", 90, J, []]]]])]],
+      lock: ["all", 0, J, [req([
+          ["MeterRegistry.counter", 0, J, [["synchronized (registry)", 60, J, []]]],
+          ["HikariPool.getConnection", 0, J, [["ConcurrentBag.borrow", 45, J, []]]]])]],
+    };
+    const $ = (id) => document.getElementById(id), H = 24;
+    const total = (n) => n[1] + n[3].reduce((a, c) => a + total(c), 0);
+    const depth = (n) => 1 + Math.max(0, ...n[3].map(depth));
+
+    function render(mode) {
+      const root = DATA[mode], all = total(root), D = depth(root), out = [];
+      (function place(n, x, d) {
+        const w = total(n) / all;
+        out.push(`<button type="button" class="${n[2]}" style="left:${x * 100}%;width:${w * 100}%;bottom:${d * H}px" data-f="${n[0]}" data-s="${total(n)}" data-self="${n[1]}">${n[0]}</button>`);
+        let cx = x;
+        [...n[3]].sort((a, b) => a[0].localeCompare(b[0])).forEach((c) => { place(c, cx, d + 1); cx += total(c) / all; });
+      })(root, 0, 0);
+      $("flame").style.height = D * H + 4 + "px";
+      $("flame").innerHTML = out.join("");
+      $("flame").querySelectorAll("button").forEach((b) => (b.onclick = () => {
+        $("out").textContent = `${mode}: ${b.dataset.f}\n${b.dataset.s} samples (${((b.dataset.s / all) * 100).toFixed(1)}% of total), self ${b.dataset.self}`;
+      }));
+      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("ghost", b.dataset.mode !== mode));
+      $("out").textContent = `${mode} mode, ${all} samples. Click a box.`;
+    }
+    document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => render(b.dataset.mode)));
+    render("cpu");
+  </script>
+</body>
+</html>
