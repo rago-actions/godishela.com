@@ -10,6 +10,7 @@ const CHAPTERS = [
   ["file-descriptors.html", "File descriptors"],
   ["jetty.html", "Jetty"],
   ["connection-pool.html", "Connection pools"],
+  ["timeouts.html", "Timeouts & retries"],
 ];
 const KEY = "jvm-kitchen-visited";
 const visited = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));

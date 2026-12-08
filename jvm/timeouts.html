@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/jvm/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeouts, retries &amp; circuit breakers · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="A slow supplier takes down the whole kitchen. Timeouts, Little's Law, retry storms, backoff with jitter, and circuit breakers, with a sim you can break.">
+  <meta property="og:title" content="Timeouts, retries &amp; circuit breakers · JVM Kitchen">
+  <meta property="og:description" content="A slow supplier takes down the whole kitchen. Timeouts, Little's Law, retry storms, backoff with jitter, and circuit breakers.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/timeouts.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 10 · Timeouts &amp; retries</p>
+        <h1>A slow supplier takes down the whole kitchen</h1>
+        <p class="lede">Most of the incidents in earlier chapters, like pools running dry, threads piling up, or sockets left open, start the same way: something downstream got slow and nobody stopped waiting for it. This chapter covers timeouts, the arithmetic that turns latency into thread exhaustion, retries that make it worse, and circuit breakers that stop the damage.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · 5xx 0.1% → 38% · payments-api p99 80ms → 4s
+          <p>Only the payments call got slow, but the menu page, which never calls payments, is failing too. Requests to payments-api went from 100/s to 340/s, and your traffic didn't change.</p>
+        </div>
+
+        <h2>Every remote call needs a timeout</h2>
+        <p>A call with no timeout keeps waiting as long as the remote side keeps the connection open, which can be forever. Several common Java clients default to exactly that.</p>
+        <ul>
+          <li><strong><code>HttpURLConnection</code></strong>: connect and read timeouts default to <code>0</code>, which means wait forever.</li>
+          <li><strong><code>java.net.http.HttpClient</code></strong>: no request timeout unless you call <code>HttpRequest.Builder.timeout(...)</code>. <code>connectTimeout</code> on the client covers only the connect.</li>
+          <li><strong>PostgreSQL JDBC</strong>: <code>socketTimeout</code> defaults to <code>0</code>, so a hung query holds the connection and the thread indefinitely.</li>
+          <li><strong>OkHttp</strong>: 10&nbsp;s connect, read, and write by default. That's a sane default, but often too long for a hot path.</li>
+        </ul>
+        <p>One call usually needs several separate timeouts:</p>
+        <ol>
+          <li><strong>Connect</strong>: how long to wait for the TCP (and TLS) handshake. Keep this short, around 1&nbsp;s inside a cluster.</li>
+          <li><strong>Read / response</strong>: how long to wait for bytes once you're connected. Set it from the callee's real p99.9, not from a guess.</li>
+          <li><strong>Pool acquire</strong>: how long to wait for a free connection. Hikari calls it <code>connectionTimeout</code>, and it defaults to 30&nbsp;s. See the <a href="connection-pool.html">pool chapter</a>.</li>
+          <li><strong>Overall deadline</strong>: the total budget for the whole request, including retries. gRPC passes this downstream as a deadline. With HTTP you have to carry it yourself.</li>
+        </ol>
+        <div class="kitchen">
+          <p>A cook phones the spice supplier. Without a timeout, the cook stands holding the phone while the supplier plays hold music. Orders pile up behind them, and the head chef sends more cooks to make the same call. Soon every cook is on hold, and nobody is cooking the dishes that never needed spices.</p>
+        </div>
+
+        <h2>Little's Law: why latency eats threads</h2>
+        <p>Concurrency = arrival rate × time in system. This holds for any stable queue, and it explains the alert above.</p>
+        <pre class="term">payments calls:  100 req/s × 0.08 s  =   <span class="hl">8</span> threads busy
+payments slow:   100 req/s × 4.0 s   = <span class="hl">400</span> threads busy
+Jetty maxThreads                      = <span class="hl">200</span>   <span class="note">← exhausted, menu requests queue too</span></pre>
+        <p>A downstream service that gets 50× slower needs 50× more of your threads, even at the same traffic. The Jetty pool is shared, so the menu page starves along with checkout. A short timeout puts a ceiling on that number: at a 500&nbsp;ms timeout, the worst case is 100 × 0.5 = 50 threads.</p>
+
+        <h2>The thread dump signature</h2>
+        <pre class="term">"qtp1394336709-143" #143 prio=5 os_prio=0 cpu=41.20ms elapsed=612.08s tid=0x00007f3a9c0d1800 nid=0x2c1f runnable [0x00007f3a5e7f9000]
+   java.lang.Thread.State: <span class="hl">RUNNABLE</span>
+	at sun.nio.ch.Net.poll(Native Method)
+	at sun.nio.ch.NioSocketImpl.park(...)
+	at sun.nio.ch.NioSocketImpl.implRead(...)
+	at java.net.Socket$SocketInputStream.read(...)
+	...
+	at <span class="hl">com.biryani.payments.PaymentsClient.charge</span>(PaymentsClient.java:88)
+	at com.biryani.checkout.CheckoutHandler.handle(CheckoutHandler.java:51)</pre>
+        <ol class="notes">
+          <li>The state is <strong>RUNNABLE</strong>, but the thread isn't doing any work. It's blocked in a native socket read, as described in the <a href="threads.html">threads chapter</a>. Look at the low <code>cpu=</code> next to a high <code>elapsed=</code>.</li>
+          <li>If 150 of your 200 <code>qtp</code> threads have the same frame under <code>PaymentsClient.charge</code>, you have your answer. Compare it across three dumps to confirm the threads are stuck and not just busy.</li>
+        </ol>
+
+        <h2>Retries multiply load</h2>
+        <p>Retries help with rare, independent failures, like a dropped packet or a pod being restarted. They hurt when the failure comes from <strong>overload</strong>: every retry is more load on the service that's already drowning.</p>
+        <ul>
+          <li><strong>Amplification stacks up</strong>: if each of three layers retries 3 times (4 attempts each), one user click can turn into 4 × 4 × 4 = <strong>64</strong> calls at the bottom.</li>
+          <li><strong>Retry only idempotent calls</strong>. Retrying a <code>POST /charge</code> without an idempotency key can charge the customer twice.</li>
+          <li><strong>Exponential backoff with jitter</strong>: wait 100&nbsp;ms, 200&nbsp;ms, 400&nbsp;ms, and randomize each wait. Without jitter, every client retries in lockstep and hits the recovering service in synchronized waves.</li>
+          <li><strong>Retry budget</strong>: cap retries as a share of traffic, for example no more than 10% extra calls. Once the budget is spent, fail fast instead.</li>
+          <li><strong>Retry at one layer</strong>, usually the one closest to the user or the one with the most context. The others should not retry.</li>
+        </ul>
+
+        <h2>Circuit breakers and bulkheads</h2>
+        <p>A <strong>circuit breaker</strong> watches the failure rate of calls to one dependency. When it crosses a threshold, the breaker <strong>opens</strong>: calls fail instantly without touching the network, for a cool-down period. Then it goes <strong>half-open</strong>, lets a few trial calls through, and closes again if they succeed. In Resilience4j these states are <code>CLOSED</code>, <code>OPEN</code>, and <code>HALF_OPEN</code>, and the defaults are a 50% <code>failureRateThreshold</code> and a 60&nbsp;s <code>waitDurationInOpenState</code>.</p>
+        <p>Failing fast is what saves your threads. An open breaker returns in microseconds, so Little's Law gives you about zero threads for that dependency. Pair it with a <strong>fallback</strong>, like "payment pending, we'll confirm by SMS", so users can still finish.</p>
+        <p>A <strong>bulkhead</strong> caps how many concurrent calls one dependency may use, for example 30 threads or a semaphore with 30 permits for payments. When payments is slow, at most 30 threads get stuck, and the other 170 keep serving the menu.</p>
+        <div class="kitchen">
+          <p>The breaker is a sign on the phone: "Spice supplier not answering, use the house blend, try again in a minute." The bulkhead is a rule that only two cooks may be on the phone at once. Either way, the rest of the kitchen keeps cooking.</p>
+        </div>
+
+        <div class="sim" id="sim">
+          <h3>Sim: the retry storm</h3>
+          <p>100 orders per second come in. Each one calls payments-api, which can handle 150/s when healthy and 60/s when slow. Make payments slow, then try to keep the kitchen alive using only the client settings. This is a simplified model, and the numbers are for teaching.</p>
+          <div class="controls">
+            <button class="btn" id="run" type="button">▶ Start</button>
+            <button class="btn danger" id="slow" type="button">Payments slow: off</button>
+            <button class="btn ghost" id="cb" type="button">Circuit breaker: off</button>
+            <button class="btn ghost" id="jit" type="button">Backoff + jitter: off</button>
+          </div>
+          <div class="controls">
+            <label>Timeout <select id="to"><option value="0.5">500 ms</option><option value="1">1 s</option><option value="2">2 s</option><option value="30" selected>none (30 s)</option></select></label>
+            <label>Retries <select id="re"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></label>
+          </div>
+          <p><strong>Jetty threads busy</strong> <span id="busyTxt">0 / 200</span></p>
+          <div class="meter"><i id="busy" style="width:0%"></i></div>
+          <p><strong>Calls to payments-api</strong> <span id="offTxt">0/s</span> (capacity <span id="capTxt">150</span>/s)</p>
+          <div class="meter"><i id="off" style="width:0%"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite">Press Start, then make payments slow.</div>
+        </div>
+        <p>Things to try: leave the timeout at "none" with 3 retries and watch the threads fill up. Then set a 500&nbsp;ms timeout, which caps the threads, but 3 retries still put 4× the load on payments. Add backoff with jitter and see how much that helps. Turn on the breaker last, and notice that checkout fails fast while the menu stays up.</p>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Threads busy = rate × latency. A slow dependency takes threads from every endpoint that shares the pool.</li>
+            <li>Every call needs connect, read, and pool-acquire timeouts, plus an overall deadline. Check the defaults, because several are "forever."</li>
+            <li>Retries under overload are extra load. Use backoff with jitter, a budget, idempotent calls only, and one layer.</li>
+            <li>Breakers and bulkheads turn a slow failure into a fast one, and that's what keeps the rest of the service up.</li>
+          </ul>
+        </div>
+        <p>That's the last chapter. Now test yourself on the incidents.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+  <script>
+    // Teaching model, one tick = one second. R = incoming rate, cap = downstream capacity.
+    const R = 100, MAX = 200, $ = (id) => document.getElementById(id);
+    let timer = null, slow = false, cb = false, jit = false, f = 0, open = 0, t = 0;
+
+    function step() {
+      t++;
+      const T = Number($("to").value), k = Number($("re").value);
+      const cap = slow ? 60 : 150, base = slow ? 2 : 0.08;
+      let offered, lat, holdPerReq, state = "CLOSED";
+      if (open > 0) {
+        open--; state = open ? "OPEN" : "HALF_OPEN";
+        offered = open ? 0 : R * 0.1; f = open ? f : f * 0.5;
+        lat = 0; holdPerReq = open ? 0.001 : Math.min(base, T);
+      } else {
+        const amp = 1 + k * f * (jit ? 0.5 : 1);           // retries only follow failures; backoff spreads them
+        offered = R * amp;
+        const over = offered / cap;
+        lat = base * Math.max(1, over);                     // queueing at the overloaded supplier
+        const fNew = lat > T ? 1 : over > 1 ? 1 - 1 / over : 0;
+        f = 0.5 * f + 0.5 * fNew;
+        holdPerReq = Math.min(lat, T) * amp;                // each attempt holds the Jetty thread
+        if (cb && f > 0.5) { open = 6; state = "OPEN"; }
+      }
+      const need = R * holdPerReq, busy = Math.min(MAX, need);
+      const rejected = need > MAX ? Math.round(R * (1 - MAX / need)) : 0;
+      const ok = open ? 0 : Math.round(R * (1 - Math.pow(f, k + 1)) * (need > MAX ? MAX / need : 1));
+      $("busy").style.width = (busy / MAX) * 100 + "%";
+      $("busyTxt").textContent = `${Math.round(busy)} / ${MAX}` + (need > MAX ? "  (pool exhausted: menu page is failing too)" : "");
+      $("off").style.width = Math.min(100, (offered / 400) * 100) + "%";
+      $("offTxt").textContent = Math.round(offered) + "/s";
+      $("capTxt").textContent = cap;
+      $("out").textContent =
+        `t=${t}s  breaker=${cb ? state : "disabled"}  payments latency=${lat ? lat.toFixed(2) + "s" : "n/a (fast fail)"}\n` +
+        `checkout ok=${ok}/s  failed=${R - ok}/s  503 from Jetty (all endpoints)=${rejected}/s\n` +
+        (open ? "Breaker OPEN: checkout returns the 'payment pending' fallback instantly. Menu is healthy." :
+         need > MAX ? "Threads are all waiting on payments. Try a shorter timeout or the breaker." :
+         offered > cap ? `Retry storm: ${(offered / R).toFixed(1)}x amplification on a supplier that's already overloaded.` : "Healthy.");
+    }
+
+    $("run").onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; $("run").textContent = "▶ Start"; }
+      else { timer = setInterval(step, 700); $("run").textContent = "⏸ Pause"; }
+    };
+    const toggle = (id, label, get, set) => ($(id).onclick = () => { set(!get()); $(id).textContent = `${label}: ${get() ? "on" : "off"}`; });
+    toggle("slow", "Payments slow", () => slow, (v) => (slow = v));
+    toggle("cb", "Circuit breaker", () => cb, (v) => { cb = v; open = 0; });
+    toggle("jit", "Backoff + jitter", () => jit, (v) => (jit = v));
+  </script>
+</body>
+</html>
