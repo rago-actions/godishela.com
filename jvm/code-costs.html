@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/jvm/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What everyday code costs · JVM Kitchen · Ramesh Godishela</title>
+  <meta name="description" content="The code that shows up in every flame graph: strings, logging, exceptions, boxing, collections, JSON mappers, and JDBC round trips. What each one costs and the usual fix.">
+  <meta property="og:title" content="What everyday code costs · JVM Kitchen">
+  <meta property="og:description" content="Strings, logging, exceptions, boxing, collections, JSON, and JDBC: what each costs and the usual fix.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/jvm/code-costs.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="jvm.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">JVM Kitchen</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 19 · Performance engineering</p>
+        <h1>The habits that slow every kitchen</h1>
+        <p class="lede">Most slow Java services aren't slow because of one clever algorithm. They're slow because of a few ordinary habits repeated on every request: building strings nobody reads, throwing exceptions as if-statements, one database round trip per row. This chapter is a field guide to the ones that show up in flame graphs over and over.</p>
+
+        <div class="alert"><b>PAGE</b> biryani-express · allocation rate 1.9 GB/s · young GC every 300 ms · p99 creeping up
+          <p>No leak: old gen is flat. The service is making a lot of garbage, fast. The <a href="profiling.html">alloc flame graph</a> is wide and shallow, spread across logging, JSON, and order loading.</p>
+        </div>
+
+        <h2>Strings and logging</h2>
+        <ul>
+          <li><strong><code>s += x</code> in a loop</strong> copies the whole string every time round, so building a 10,000-line report gets quadratically slower. Use one <code>StringBuilder</code> outside the loop.</li>
+          <li><strong>Building log messages that are never logged.</strong> <code>log.debug("Order " + order)</code> calls <code>order.toString()</code> and allocates the message even when DEBUG is off. Use placeholders: <code>log.debug("Order {}", order)</code>. If an argument is expensive to compute, guard it with <code>if (log.isDebugEnabled())</code> or pass a lambda (Log4j 2 and SLF4J 2 both support suppliers).</li>
+          <li><strong>Strings are smaller since JDK 9.</strong> Compact strings store Latin-1 text in one byte per character. If heap dumps show many identical strings, <code>-XX:+UseStringDeduplication</code> lets the GC share their contents (G1 since JDK 8, all collectors since JDK 18).</li>
+        </ul>
+
+        <h2>Exceptions</h2>
+        <ul>
+          <li><strong>Creating an exception records the stack trace</strong>, and the cost grows with stack depth. A Spring request can easily be 100+ frames deep. Throwing and catching <code>NumberFormatException</code> to validate every input is expensive. Check first, or validate with a regex you compiled once.</li>
+          <li><strong>The JVM hides repeated stack traces.</strong> After an implicit exception (NPE, <code>ArrayIndexOutOfBounds</code>, <code>ClassCast</code>) is thrown many times from the same place, C2 switches to a preallocated exception with <em>no stack trace</em>. Your logs suddenly show a bare <code>java.lang.NullPointerException</code> with nothing under it. Add <code>-XX:-OmitStackTraceInFastThrow</code> while you debug, or look for the first occurrence earlier in the log.</li>
+        </ul>
+
+        <h2>Collections and boxing</h2>
+        <ul>
+          <li><strong>Boxing.</strong> A <code>Map&lt;Long, Integer&gt;</code> of counters allocates a <code>Long</code>, an <code>Integer</code>, and a map node per entry, roughly 50–70 bytes to store 12 bytes of data. For large hot maps, primitive collections (fastutil, Eclipse Collections) or plain arrays use a fraction of the memory and GC work.</li>
+          <li><strong>Resizing.</strong> A <code>HashMap</code> or <code>ArrayList</code> that grows from empty copies itself each time it doubles. If you know the size, say so. For maps, <code>new HashMap&lt;&gt;(n)</code> still resizes because of the 0.75 load factor. JDK 19+ has <code>HashMap.newHashMap(n)</code>, which sizes it correctly.</li>
+        </ul>
+
+        <h2>Expensive objects</h2>
+        <p>Some objects are expensive to build and safe to share. Build them once and keep them in a <code>static final</code> field or a singleton bean:</p>
+        <ul>
+          <li><code>Pattern</code> (the <a href="profiling.html">profiling</a> and <a href="benchmarking.html">benchmarking</a> chapters).</li>
+          <li>Jackson's <code>ObjectMapper</code>. Building one sets up a lot of introspection and caching. It's thread-safe once configured.</li>
+          <li>HTTP clients (<code>HttpClient</code>, OkHttp, Apache). Each one owns a connection pool. A new client per request means a new TCP and TLS handshake per request, and often leaked sockets (<a href="file-descriptors.html">FD chapter</a>).</li>
+          <li><code>DateTimeFormatter</code> is thread-safe and reusable. The old <code>SimpleDateFormat</code> is <em>not</em> thread-safe, so never share one between threads.</li>
+        </ul>
+        <div class="kitchen">
+          <p>Nobody buys a new knife for every onion, or phones the supplier separately for each tomato. Each habit looks harmless once. Repeated a few thousand times a second, it's most of what the kitchen does all day.</p>
+        </div>
+
+        <h2>JDBC round trips</h2>
+        <ul>
+          <li><strong>One statement per row.</strong> Inserting 1,000 rows with 1,000 <code>executeUpdate</code> calls is 1,000 network round trips. Use <code>addBatch()</code> and <code>executeBatch()</code>, and turn on the driver's rewrite option so the batch becomes one multi-row insert: <code>reWriteBatchedInserts=true</code> for PostgreSQL, <code>rewriteBatchedStatements=true</code> for MySQL.</li>
+          <li><strong>N+1 queries.</strong> Loading 50 orders, then lazily loading each order's items in a loop, is 51 queries. In JPA use a join fetch, an entity graph, or batch fetching.</li>
+          <li><strong>Fetch size.</strong> The PostgreSQL driver reads the <em>whole</em> result set into memory unless autocommit is off and <code>setFetchSize</code> is set. A report query that returns 5 million rows becomes a heap problem (<a href="heap-dumps.html">heap chapter</a>), not a database problem.</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: code review</h3>
+          <p>Six snippets from biryani-express pull requests. For each one, pick the real cost.</p>
+
+          <pre class="term">for (OrderLine line : lines) {
+    log.debug("Pricing line " + line + " for " + order.getCustomer());
+    total = total.add(price(line));
+}</pre>
+          <div class="choices" data-answer="1">
+            <button type="button"><code>BigDecimal.add</code> allocates.</button>
+            <button type="button">The log message is built every iteration, even with DEBUG off.</button>
+            <button type="button">The for-each loop allocates an iterator.</button>
+            <button type="button">Nothing, logging is async.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> String concatenation happens before <code>debug()</code> is even called, so <code>line.toString()</code> and <code>getCustomer()</code> run every time. Use <code>log.debug("Pricing line {} for {}", line, order.getCustomer())</code>. Async appenders only help once a message is actually logged.</p>
+
+          <pre class="term">int qty;
+try { qty = Integer.parseInt(param); }
+catch (NumberFormatException e) { qty = 1; }   // runs for ~40% of requests</pre>
+          <div class="choices" data-answer="3">
+            <button type="button"><code>parseInt</code> is slow.</button>
+            <button type="button">Boxing <code>qty</code>.</button>
+            <button type="button">The try block stops C2 from compiling the method.</button>
+            <button type="button">Creating the exception captures a deep stack trace on 40% of requests.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> try blocks cost nothing when no exception is thrown. Throwing one fills in the stack trace, which can be 100+ frames in a web request. Check the input first (blank, all digits, length) and only parse when it can succeed.</p>
+
+          <pre class="term">public String toJson(Order o) throws IOException {
+    return new ObjectMapper().writeValueAsString(o);
+}</pre>
+          <div class="choices" data-answer="0">
+            <button type="button">A new <code>ObjectMapper</code> per call rebuilds its serializer caches every time.</button>
+            <button type="button"><code>writeValueAsString</code> is slower than <code>writeValueAsBytes</code>.</button>
+            <button type="button">Checked exceptions are slow.</button>
+            <button type="button">Nothing, the JIT will reuse the object.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> The mapper's real cost is introspecting <code>Order</code> and building serializers, which it caches. A new mapper throws that cache away on every call. Keep one shared, configured instance.</p>
+
+          <pre class="term">for (Item item : cart.items()) {
+    jdbc.update("INSERT INTO order_items VALUES (?, ?, ?)",
+                orderId, item.sku(), item.qty());
+}</pre>
+          <div class="choices" data-answer="2">
+            <button type="button">Prepared statements are slower than plain SQL.</button>
+            <button type="button">The for-each loop.</button>
+            <button type="button">One network round trip per item. Batch it.</button>
+            <button type="button">Autoboxing <code>qty</code>.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> At 1&nbsp;ms per round trip, a 40-item cart spends 40&nbsp;ms just on network waits, while holding a pooled connection (<a href="connection-pool.html">pool chapter</a>). <code>batchUpdate</code> with the driver's rewrite option makes it one round trip.</p>
+
+          <pre class="term">Map&lt;Long, Long&gt; viewsBySku = new HashMap&lt;&gt;();
+for (Event e : events)            // ~20 million events per batch
+    viewsBySku.merge(e.sku(), 1L, Long::sum);</pre>
+          <div class="choices" data-answer="1">
+            <button type="button"><code>merge</code> is slower than <code>get</code> plus <code>put</code>.</button>
+            <button type="button">Boxing: most updates allocate a new <code>Long</code>, plus a node per new key.</button>
+            <button type="button">HashMap isn't thread-safe.</button>
+            <button type="button">Method references are slow.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> <code>Long.valueOf</code> only caches −128 to 127, so every count above that is a new object. 20 million updates make 20 million short-lived <code>Long</code>s. A primitive map such as fastutil's <code>Long2LongOpenHashMap</code> with <code>addTo</code> makes almost no garbage.</p>
+
+          <pre class="term">java.lang.NullPointerException
+2026-12-09 10:41:22 ERROR CheckoutHandler - checkout failed
+java.lang.NullPointerException
+2026-12-09 10:41:22 ERROR CheckoutHandler - checkout failed
+java.lang.NullPointerException</pre>
+          <div class="choices" data-answer="2">
+            <button type="button">The logger is truncating stack traces.</button>
+            <button type="button">The exception came from native code.</button>
+            <button type="button">C2's fast-throw optimization: after many throws, the JVM reuses an exception with no stack trace.</button>
+            <button type="button">The JDK was built without debug symbols.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> That's <code>OmitStackTraceInFastThrow</code>. Search back in the logs for the first occurrences, which still have the full trace, or restart one pod with <code>-XX:-OmitStackTraceInFastThrow</code>.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Use log placeholders. Don't build strings nobody reads.</li>
+            <li>Exceptions are for exceptional cases. Their cost is the stack trace.</li>
+            <li>Build expensive, thread-safe objects once: <code>Pattern</code>, <code>ObjectMapper</code>, HTTP clients, formatters.</li>
+            <li>Watch boxing and resizing in hot collections.</li>
+            <li>Count round trips: batch writes, kill N+1 queries, set a fetch size for big reads.</li>
+          </ul>
+        </div>
+        <p class="meta">Further reading: Scott Oaks, <em>Java Performance</em> (2nd ed., O'Reilly), and Evans, Gough &amp; Newland, <em>Optimizing Java</em> (O'Reilly). The text and sims here are original.</p>
+        <p>That's the last chapter. Now test yourself on the incidents.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← JVM Kitchen</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="jvm.js"></script>
+</body>
+</html>

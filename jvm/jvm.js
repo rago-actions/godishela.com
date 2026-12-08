@@ -16,6 +16,10 @@ const CHAPTERS = [
   ["use-method.html", "The USE method"],
   ["perf.html", "perf & flame graphs"],
   ["ebpf.html", "eBPF & BCC tools"],
+  ["jit.html", "The JIT compiler"],
+  ["benchmarking.html", "Benchmarking with JMH"],
+  ["load-testing.html", "Load testing & percentiles"],
+  ["code-costs.html", "What everyday code costs"],
 ];
 const KEY = "jvm-kitchen-visited";
 const visited = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));

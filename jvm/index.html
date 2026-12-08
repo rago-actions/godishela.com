@@ -7,7 +7,7 @@
   <title>JVM Kitchen: learn Java production debugging by running a kitchen · Ramesh Godishela</title>
   <meta name="description" content="Free, hands-on guide to debugging Java in production: threads, thread dumps, CPU, heap dumps, GC, JFR, file descriptors, Jetty, connection pools, and kubectl. Each chapter starts with a page and ends with a sim you can break.">
   <meta property="og:title" content="JVM Kitchen">
-  <meta property="og:description" content="Learn Java production debugging by running a kitchen. 16 chapters, 8 incidents, sims you can break.">
+  <meta property="og:description" content="Learn Java production debugging by running a kitchen. 20 chapters, 8 incidents, sims you can break.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://godishela.com/jvm/">
   <meta property="og:image" content="https://godishela.com/og.png">
@@ -57,6 +57,15 @@
           <li><a href="use-method.html"><span class="num">13</span><h3>The USE method</h3><p>Utilization, saturation, errors. The 60-second Linux checklist and cgroup PSI.</p></a></li>
           <li><a href="perf.html"><span class="num">14</span><h3>perf &amp; flame graphs</h3><p>Whole-node CPU profiles. Why Java shows as [unknown], frame pointers, perf maps.</p></a></li>
           <li><a href="ebpf.html"><span class="num">15</span><h3>eBPF &amp; BCC tools</h3><p>execsnoop, opensnoop, tcplife, biolatency, runqlat, memleak, bpftrace.</p></a></li>
+        </ul>
+
+        <h2>Performance engineering</h2>
+        <p>From fixing incidents to preventing them. Further reading: Scott Oaks, <em>Java Performance</em> (O'Reilly).</p>
+        <ul class="path">
+          <li><a href="jit.html"><span class="num">16</span><h3>The JIT compiler</h3><p>Warm-up, tiers, inlining, deopts, a full code cache, starved compiler threads.</p></a></li>
+          <li><a href="benchmarking.html"><span class="num">17</span><h3>Benchmarking with JMH</h3><p>Why nanoTime loops lie. Warm-up, dead code, forks, -prof gc.</p></a></li>
+          <li><a href="load-testing.html"><span class="num">18</span><h3>Load testing &amp; percentiles</h3><p>p99 traps, fan-out, coordinated omission, finding the knee.</p></a></li>
+          <li><a href="code-costs.html"><span class="num">19</span><h3>What everyday code costs</h3><p>Logging, exceptions, boxing, ObjectMapper, JDBC batching, N+1.</p></a></li>
         </ul>
         <p>When you're done, test yourself on <a href="incidents.html"><strong>8 incidents</strong></a>. Each one gives you a page and the evidence, and you pick the root cause.</p>
 
