@@ -88,6 +88,18 @@
           <dt>OOMKilled</dt><dd>The kernel killed the container for exceeding its memory limit. This is not the same as Java's <code>OutOfMemoryError</code>.</dd>
           <dt>Pool exhaustion</dt><dd>Every connection or worker is checked out, so new requests wait until they time out.</dd>
         </dl>
+        <h2 id="versions">Versions</h2>
+        <p>What these chapters were written and checked against. Last reviewed <strong>2026-12-10</strong>. When one of these moves, recheck the chapters listed next to it.</p>
+        <dl class="jargon">
+          <dt>JDK</dt><dd>17 and 21 (LTS), with notes on 24 and 25. Recheck <a href="threads.html">threads</a> (virtual-thread pinning), <a href="gc.html">GC</a>, <a href="jfr.html">JFR</a>, <a href="native-memory.html">native memory</a>, <a href="jit.html">JIT</a> (Leyden), <a href="perf.html">perf</a> (<code>Compiler.perfmap</code>). JDK 25 is an LTS and hasn't been reviewed across every chapter yet.</dd>
+          <dt>Jetty</dt><dd>12, with notes on 10. Recheck <a href="jetty.html">Jetty</a>.</dd>
+          <dt>HikariCP</dt><dd>Default settings as documented by the project. Recheck <a href="connection-pool.html">connection pools</a> if defaults change.</dd>
+          <dt>async-profiler</dt><dd>3.x. Recheck <a href="profiling.html">profiling</a> (flags and output names).</dd>
+          <dt>JMH</dt><dd>1.x, the archetype from <code>org.openjdk.jmh</code>. Recheck <a href="benchmarking.html">benchmarking</a>.</dd>
+          <dt>Logging</dt><dd>Log4j 2 and SLF4J 2. Recheck <a href="code-costs.html">code costs</a>.</dd>
+          <dt>Linux</dt><dd>Kernel 5.8+ with cgroup v2 (PSI needs 4.20+). Recheck <a href="cpu.html">CPU</a>, <a href="use-method.html">USE method</a>, <a href="perf.html">perf</a>, <a href="ebpf.html">eBPF</a>.</dd>
+          <dt>Kubernetes</dt><dd>cgroup v2 nodes, <code>kubectl debug</code> available. Recheck <a href="kubectl.html">kubectl</a>. The cluster side is covered in <a href="/eks/#versions">EKS Food Court</a>.</dd>
+        </dl>
       </article>
     </main>
     <footer>

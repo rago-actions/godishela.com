@@ -71,6 +71,21 @@
           <dt>Karpenter</dt><dd>An open-source node autoscaler that launches right-sized EC2 instances for pending pods, and removes nodes it doesn't need.</dd>
           <dt>Add-on</dt><dd>A cluster component AWS can install and version for you: VPC CNI, CoreDNS, kube-proxy, the EBS CSI driver, Pod Identity agent.</dd>
         </dl>
+        <h2 id="versions">Versions</h2>
+        <p>What these chapters were written and checked against. Last reviewed <strong>2026-12-10</strong>. EKS ships a new Kubernetes minor version about three times a year, so check this list each time one lands.</p>
+        <dl class="jargon">
+          <dt>Kubernetes / EKS</dt><dd>Examples use 1.31 to 1.33. The concepts apply to 1.30 and later. Recheck <a href="upgrades.html">upgrades</a> (support windows, removed APIs, skew rules), <a href="nodes.html">nodes</a>, and incident 8 on the <a href="incidents.html">incidents</a> page.</dd>
+          <dt>kubectl</dt><dd>Within one minor version of the cluster. Recheck <a href="kubectl.html">kubectl</a>.</dd>
+          <dt>Cluster access</dt><dd>Access entries, with authentication mode <code>API</code> or <code>API_AND_CONFIG_MAP</code>. Recheck <a href="kubectl.html">kubectl</a> (access policy names).</dd>
+          <dt>Karpenter</dt><dd>v1 API (<code>karpenter.sh/v1</code> NodePool, <code>EC2NodeClass</code>). Recheck <a href="nodes.html">nodes</a>.</dd>
+          <dt>Amazon VPC CNI</dt><dd>EKS add-on, with prefix delegation available. Recheck <a href="vpc-cni.html">VPC CNI</a> (max-pods rules, env vars).</dd>
+          <dt>CoreDNS</dt><dd>EKS add-on, optionally with NodeLocal DNSCache. Recheck <a href="dns.html">DNS</a>.</dd>
+          <dt>AWS Load Balancer Controller</dt><dd>v2.x. Recheck <a href="load-balancers.html">ALB &amp; NLB</a> (annotations, defaults).</dd>
+          <dt>Pod IAM</dt><dd>IRSA and the EKS Pod Identity agent add-on. Recheck <a href="iam.html">IAM</a>.</dd>
+          <dt>Amazon EBS CSI driver</dt><dd>EKS add-on, gp3 StorageClass. Recheck <a href="storage.html">storage</a>.</dd>
+          <dt>Observability</dt><dd>Amazon CloudWatch Observability add-on (Container Insights) and control-plane logging. Recheck <a href="observability.html">observability</a>.</dd>
+          <dt>Workloads</dt><dd>The Java services in the stories match <a href="/jvm/#versions">JVM Kitchen's versions</a>.</dd>
+        </dl>
       </article>
     </main>
     <footer>
