@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EKS Food Court: learn Kubernetes on AWS by running a food court · Ramesh Godishela</title>
+  <meta name="description" content="Free, hands-on guide to running and debugging Amazon EKS in production: kubectl access, pod lifecycle, scheduling, probes, resources, autoscaling, Karpenter, VPC CNI, CoreDNS, load balancers, IAM, storage, observability, and upgrades. Each chapter starts with a page and ends with a sim you can break.">
+  <meta property="og:title" content="EKS Food Court">
+  <meta property="og:description" content="Learn Kubernetes on AWS by running a food court. 14 chapters, 8 incidents, sims you can break.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://godishela.com/eks/">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html" aria-current="page">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Free · hands-on · basic Kubernetes vocabulary helps</p>
+        <h1>EKS Food Court</h1>
+        <p class="lede">Learn to run and debug Kubernetes on AWS by running a food court. In <a href="/jvm/">JVM Kitchen</a> you were on call for one kitchen, <strong>biryani-express</strong>. Now you're on the platform team: you run the whole Amazon EKS cluster it lives in, along with every other stall. Every chapter starts with a page you'd actually get, and ends with a sim you can break.</p>
+
+        <div class="kitchen">
+          <p>The <strong>cluster</strong> is a mall food court, and <strong>AWS</strong> is the landlord who owns the building. <strong>Nodes</strong> are kitchen stalls, and <strong>pods</strong> are cooking stations inside them. The <strong>scheduler</strong> is the mall manager who decides which stall gets each new station. <strong>Requests and limits</strong> are the counter space a station books and the most it may use. <strong>VPC IP addresses</strong> are numbered parking spots: every station needs one, and the lot can fill up. <strong>Services</strong> and <strong>CoreDNS</strong> are the directory board, the <strong>load balancer</strong> is the mall entrance, <strong>IAM</strong> is the keycard system, and <strong>EBS volumes</strong> are walk-in fridges bolted to one floor. <strong>kubectl</strong> is your radio to the mall office.</p>
+        </div>
+
+        <h2>The path</h2>
+        <ul class="path">
+          <li><a href="kubectl.html"><span class="num">00</span><h3>kubectl &amp; cluster access</h3><p>Contexts, kubeconfig, EKS access entries, and "You must be logged in to the server."</p></a></li>
+          <li><a href="pods.html"><span class="num">01</span><h3>Pod lifecycle</h3><p>Pending, ContainerCreating, CrashLoopBackOff, ImagePullBackOff. Reading events.</p></a></li>
+          <li><a href="scheduling.html"><span class="num">02</span><h3>Scheduling</h3><p>Why a pod is Pending: requests, taints and tolerations, affinity, topology spread.</p></a></li>
+          <li><a href="probes.html"><span class="num">03</span><h3>Probes &amp; rollouts</h3><p>Liveness vs readiness vs startup, rolling updates, PodDisruptionBudgets.</p></a></li>
+          <li><a href="resources.html"><span class="num">04</span><h3>Requests, limits &amp; QoS</h3><p>OOMKilled, CPU throttling, QoS classes, and node-pressure eviction.</p></a></li>
+          <li><a href="hpa.html"><span class="num">05</span><h3>Pod autoscaling</h3><p>HPA math, metrics-server, scaling on the wrong metric, KEDA.</p></a></li>
+          <li><a href="nodes.html"><span class="num">06</span><h3>Nodes, Karpenter &amp; Spot</h3><p>Managed node groups vs Karpenter, consolidation, Spot interruptions.</p></a></li>
+          <li><a href="vpc-cni.html"><span class="num">07</span><h3>VPC CNI &amp; pod IPs</h3><p>Every pod gets a VPC IP. ENI limits, subnet exhaustion, prefix delegation.</p></a></li>
+          <li><a href="dns.html"><span class="num">08</span><h3>Services &amp; CoreDNS</h3><p>ClusterIP, kube-proxy, endpoints, and the ndots:5 tax on every lookup.</p></a></li>
+          <li><a href="load-balancers.html"><span class="num">09</span><h3>ALB &amp; NLB</h3><p>AWS Load Balancer Controller, target types, 502s and 504s during deploys.</p></a></li>
+          <li><a href="iam.html"><span class="num">10</span><h3>IAM for pods</h3><p>IRSA, EKS Pod Identity, and why the pod is using the node's role.</p></a></li>
+          <li><a href="storage.html"><span class="num">11</span><h3>EBS &amp; EFS storage</h3><p>EBS CSI, volumes stuck in one AZ, WaitForFirstConsumer, EFS.</p></a></li>
+          <li><a href="observability.html"><span class="num">12</span><h3>Observability</h3><p>Container Insights, control-plane logs, events, and what to alert on.</p></a></li>
+          <li><a href="upgrades.html"><span class="num">13</span><h3>Cluster upgrades</h3><p>Version skew, add-ons, removed APIs, and the order to do it in.</p></a></li>
+        </ul>
+        <p>When you're done, test yourself on <a href="incidents.html"><strong>8 incidents</strong></a>. Each one gives you a page and the evidence, and you pick the root cause.</p>
+
+        <h2>Jargon decoder</h2>
+        <p>Fourteen words you'll hear in every EKS incident channel.</p>
+        <dl class="jargon">
+          <dt>Control plane</dt><dd>The API server, etcd, scheduler, and controllers. On EKS, AWS runs it for you in its own account. You never see those machines.</dd>
+          <dt>Data plane</dt><dd>The nodes that run your pods. You own them, even when AWS launches them for you.</dd>
+          <dt>kubeconfig</dt><dd>The file (<code>~/.kube/config</code>) that tells kubectl which clusters exist, how to log in, and which one is current.</dd>
+          <dt>Access entry</dt><dd>The EKS API's way of mapping an IAM role or user to Kubernetes permissions. It replaces the old <code>aws-auth</code> ConfigMap.</dd>
+          <dt>Requests</dt><dd>The CPU and memory a pod books. The scheduler uses them to pick a node. They're a reservation, not a cap.</dd>
+          <dt>Limits</dt><dd>The most a container may use. Over the memory limit it's OOMKilled. Over the CPU limit it's throttled.</dd>
+          <dt>Taint / toleration</dt><dd>A taint on a node keeps pods away. A toleration on a pod lets it ignore that taint.</dd>
+          <dt>ENI</dt><dd>Elastic Network Interface. A virtual network card on an EC2 instance. Each type has a limit on ENIs and IPs per ENI, and that caps pods per node.</dd>
+          <dt>Prefix delegation</dt><dd>A VPC CNI mode that gives each ENI slot a /28 block of 16 IPs instead of one, so a node can run many more pods.</dd>
+          <dt>IRSA</dt><dd>IAM Roles for Service Accounts. A pod's service account maps to an IAM role through an OIDC provider.</dd>
+          <dt>Pod Identity</dt><dd>EKS Pod Identity. The newer, simpler way to give a pod an IAM role, using an agent on each node and no OIDC setup.</dd>
+          <dt>PDB</dt><dd>PodDisruptionBudget. "Never voluntarily evict so many of these pods that fewer than N are left."</dd>
+          <dt>Karpenter</dt><dd>An open-source node autoscaler that launches right-sized EC2 instances for pending pods, and removes nodes it doesn't need.</dd>
+          <dt>Add-on</dt><dd>A cluster component AWS can install and version for you: VPC CNI, CoreDNS, kube-proxy, the EBS CSI driver, Pod Identity agent.</dd>
+        </dl>
+      </article>
+    </main>
+    <footer>
+      <span>A teaching model. Commands assume a recent EKS version (1.30+) and kubectl.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+</body>
+</html>

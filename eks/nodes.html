@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nodes, Karpenter &amp; Spot · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="Where EKS nodes come from: managed node groups and Cluster Autoscaler, Karpenter NodePools and EC2NodeClasses, consolidation and disruption budgets, and surviving Spot interruptions.">
+  <meta property="og:title" content="Nodes, Karpenter &amp; Spot · EKS Food Court">
+  <meta property="og:description" content="Managed node groups vs Karpenter, consolidation, disruption budgets, and the 2-minute Spot interruption notice.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/nodes.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 6 · The building</p>
+        <h1>Renting stalls by the hour</h1>
+        <p class="lede">Pods need nodes, and on EKS nodes are EC2 instances you pay for by the second. Something has to add them when pods are Pending and remove them when they're empty, without taking down what's running. This chapter compares the two common ways to do that, managed node groups and Karpenter, and covers Spot instances: up to about 90% cheaper, and AWS can take them back with two minutes' notice.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · 9 nodes terminated in 2 min · biryani-express 5xx 30% · 11 pods Pending
+          <p>All the lost nodes were <code>m5.xlarge</code> Spot instances. The NodePool only allows that one type. New nodes are coming up, slowly.</p>
+        </div>
+
+        <h2>Managed node groups</h2>
+        <p>A managed node group is an EC2 Auto Scaling group that EKS creates and maintains. You choose the instance types, AMI type, and min/max size. EKS handles rolling AMI updates by draining nodes one batch at a time. The group doesn't scale by itself based on pods. That's the job of <strong>Cluster Autoscaler</strong>, which watches for Pending pods and raises the group's desired count, and lowers it when nodes sit underused.</p>
+        <p>Cluster Autoscaler assumes every node in a group is the same shape, so you end up with one group per shape: a general group, a memory-heavy group, a GPU group, each per AZ for some workloads. Scaling goes through the Auto Scaling group, which adds a step and some delay.</p>
+
+        <h2>Karpenter</h2>
+        <p>Karpenter skips the Auto Scaling group. It watches for Pending pods, works out what instance would fit them, and launches it directly through the EC2 API, usually within a minute or so. You describe the <em>rules</em>, not the groups:</p>
+        <pre class="term">apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata: { name: general }
+spec:
+  template:
+    spec:
+      nodeClassRef: { group: karpenter.k8s.aws, kind: EC2NodeClass, name: default }
+      requirements:
+      - { key: karpenter.sh/capacity-type, operator: In, values: [spot, on-demand] }
+      - { key: karpenter.k8s.aws/instance-category, operator: In, values: [c, m, r] }
+      - { key: karpenter.k8s.aws/instance-generation, operator: Gt, values: ["5"] }
+      expireAfter: 720h                          <span class="note"># replace every node after 30 days</span>
+  limits: { cpu: "400" }                         <span class="note"># never more than 400 vCPU in this pool</span>
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 1m
+    budgets:
+    - nodes: "10%"                               <span class="note"># disrupt at most 10% of nodes at once</span></pre>
+        <ol class="notes">
+          <li>A <strong>NodePool</strong> says what nodes Karpenter may create: capacity type, instance families, architectures, zones, taints, and limits.</li>
+          <li>An <strong>EC2NodeClass</strong> says how to launch them on AWS: AMI, subnets, security groups, the node IAM role, disk size.</li>
+          <li>Each node Karpenter launches is tracked as a <code>NodeClaim</code>. <code>kubectl get nodeclaims</code> shows them with their type, zone, and capacity type.</li>
+          <li><strong>EKS Auto Mode</strong> runs a Karpenter-based node manager for you, along with core add-ons, so you don't install or upgrade Karpenter yourself.</li>
+        </ol>
+        <div class="kitchen">
+          <p>A managed node group is a block of identical stalls leased in advance, and Cluster Autoscaler asks the landlord to open or close stalls in that block. Karpenter is a manager who looks at the queue of stations waiting for space and rents exactly the stall that fits them, any size the landlord has, then hands back stalls that are mostly empty. Spot stalls are cheap because the landlord can reclaim them with two minutes' warning.</p>
+        </div>
+
+        <h2>Consolidation and disruption</h2>
+        <p>Karpenter also removes nodes. <strong>Consolidation</strong> deletes empty nodes, and with <code>WhenEmptyOrUnderutilized</code> it moves pods off underused nodes so it can delete them or swap them for a cheaper instance. Nodes are also replaced when they <strong>expire</strong> or <strong>drift</strong> (the NodePool or EC2NodeClass changed, for example to a new AMI). All of that is voluntary disruption, and Karpenter is careful about it:</p>
+        <ul>
+          <li>It drains nodes through the eviction API, so <strong>PodDisruptionBudgets</strong> are respected (<a href="probes.html">probes chapter</a>). A PDB that allows zero disruptions blocks the node forever.</li>
+          <li><strong>Disruption budgets</strong> on the NodePool cap how many nodes may be disrupted at once, and can be scheduled (for example, none during business hours).</li>
+          <li>The pod annotation <code>karpenter.sh/do-not-disrupt: "true"</code> keeps Karpenter from voluntarily moving that pod, for long batch jobs or anything that can't restart cleanly.</li>
+        </ul>
+        <pre class="term">$ kubectl get nodes -L karpenter.sh/capacity-type,node.kubernetes.io/instance-type,topology.kubernetes.io/zone
+NAME                          STATUS   ROLES    AGE   VERSION   CAPACITY-TYPE   INSTANCE-TYPE   ZONE
+ip-10-4-7-21.ec2.internal     Ready    &lt;none&gt;   3d    v1.31.x   spot            m6i.xlarge      us-east-1a
+ip-10-4-9-140.ec2.internal    Ready    &lt;none&gt;   41m   v1.31.x   spot            c7i.2xlarge     us-east-1b
+ip-10-4-12-8.ec2.internal     Ready    &lt;none&gt;   6h    v1.31.x   on-demand       m7i.xlarge      us-east-1c
+
+$ kubectl get events -A --field-selector involvedObject.kind=Node | grep -i disrupt
+...  DisruptionBlocked  ...  <span class="note"># e.g. a PDB or do-not-disrupt pod is stopping consolidation</span></pre>
+
+        <h2>Spot</h2>
+        <p>Spot instances use EC2's spare capacity at a steep discount. When AWS needs the capacity back, it sends an <strong>interruption notice two minutes</strong> before terminating the instance. Two minutes is enough to drain a node gracefully, but only if something is listening:</p>
+        <ul>
+          <li><strong>Handle the notice.</strong> Karpenter can read interruption events from an SQS queue fed by EventBridge. When a notice arrives it taints and drains the node and starts a replacement right away. Without it, the instance just disappears and every pod on it dies mid-request. With managed node groups, enable capacity rebalancing or run the AWS Node Termination Handler.</li>
+          <li><strong>Diversify.</strong> Interruptions happen per capacity pool, meaning one instance type in one AZ. If you allow only one type, one reclaim can take most of your nodes at once. Allowing many types and sizes across several AZs spreads the risk, and lets EC2 choose pools that are less likely to be interrupted.</li>
+          <li><strong>Keep a fallback.</strong> Allow both <code>spot</code> and <code>on-demand</code> in the NodePool. When Spot capacity isn't available, Karpenter launches on-demand instead.</li>
+          <li><strong>Spread replicas</strong> across nodes and zones (<a href="scheduling.html">scheduling chapter</a>), so losing one node never takes all copies of a service.</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: AWS wants its stalls back</h3>
+          <p>Nine Spot nodes run 9 replicas of biryani-express, one per node. AWS reclaims all <code>m5.xlarge</code> Spot capacity in your AZ. Change how the NodePool is set up and see what that costs you. Teaching model.</p>
+          <div class="controls">
+            <button class="btn ghost" id="div" type="button">Diversified instance types: off</button>
+            <button class="btn ghost" id="q" type="button">Interruption queue: off</button>
+            <button class="btn ghost" id="od" type="button">On-demand fallback: off</button>
+          </div>
+          <div class="controls">
+            <button class="btn danger" id="go" type="button">Reclaim m5.xlarge Spot</button>
+          </div>
+          <div class="readout" id="out" aria-live="polite">Press Reclaim.</div>
+
+          <p><strong>Karpenter hasn't removed a nearly empty node for days. Its events say disruption is blocked. Most likely cause?</strong></p>
+          <div class="choices" data-answer="0">
+            <button type="button">A pod on it has a PDB that allows 0 disruptions, or the <code>do-not-disrupt</code> annotation.</button>
+            <button type="button">Spot capacity isn't available.</button>
+            <button type="button">The node's AMI is too new.</button>
+            <button type="button">The HPA is at max replicas.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> Consolidation is voluntary, so Karpenter won't evict a pod its PDB protects, or one marked <code>karpenter.sh/do-not-disrupt</code>. A PDB with <code>maxUnavailable: 0</code>, or <code>minAvailable</code> equal to the replica count, pins the node. Spot interruptions are different: AWS terminates the instance after two minutes no matter what.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Managed node groups plus Cluster Autoscaler scale fixed-shape groups. Karpenter launches whatever instance fits the Pending pods.</li>
+            <li>NodePool is what nodes are allowed, EC2NodeClass is how to launch them on AWS.</li>
+            <li>Consolidation, expiry, and drift are voluntary disruption, limited by PDBs, NodePool budgets, and <code>do-not-disrupt</code>.</li>
+            <li>Spot gives two minutes' notice. Handle it, diversify instance types and zones, and allow an on-demand fallback.</li>
+          </ul>
+        </div>
+        <p>Next: new nodes came up, but the pods still can't start. They've run out of IP addresses.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const MIXED = ["m5.xlarge", "m6i.xlarge", "c6i.2xlarge", "m5a.xlarge", "m7i.xlarge", "r6i.xlarge", "c7i.2xlarge", "m6a.xlarge", "m5.xlarge"];
+    let div = false, q = false, od = false;
+    function go() {
+      const types = div ? MIXED : Array(9).fill("m5.xlarge");
+      const hit = types.filter((x) => x === "m5.xlarge").length, left = 9 - hit;
+      const nodes = types.map((x, i) => `node-${i + 1}  spot  ${x.padEnd(12)} ${x === "m5.xlarge" ? "INTERRUPTED" : "ok"}`).join("\n");
+      let out = nodes + `\n\nLost ${hit} of 9 nodes, ${hit} of 9 biryani-express replicas. ${left} still serving.\n`;
+      out += q ? "Interruption queue: Karpenter saw the notice, tainted and drained the nodes, and launched replacements during the 2 minutes. Pods finished in-flight requests and moved.\n"
+               : "No interruption handling: the instances vanished after 2 minutes with no drain. In-flight requests on those pods failed, and replacements only started once the pods showed up as gone.\n";
+      if (div) out += "Diversified: replacements came from other Spot pools that weren't affected.\n";
+      else out += od ? "Only m5.xlarge is allowed and that Spot pool is empty, so Karpenter fell back to on-demand m5.xlarge.\n"
+                     : "Only m5.xlarge Spot is allowed, and AWS has none. Replacements can't launch: pods stay Pending until capacity returns.\n";
+      const bad = (!q ? 1 : 0) + (!div && !od ? 2 : 0) + (hit > 3 ? 1 : 0);
+      out += "\n" + (bad === 0 ? "Verdict: a non-event. A few pods moved and nobody got paged." :
+        bad >= 3 ? "Verdict: outage. This is the page at the top of the chapter." : "Verdict: a bad few minutes. Turn on the other settings.");
+      $("out").textContent = out;
+    }
+    const toggle = (id, label, set) => ($(id).onclick = () => { const v = set(); $(id).textContent = `${label}: ${v ? "on" : "off"}`; $(id).classList.toggle("ghost", !v); });
+    toggle("div", "Diversified instance types", () => (div = !div));
+    toggle("q", "Interruption queue", () => (q = !q));
+    toggle("od", "On-demand fallback", () => (od = !od));
+    $("go").onclick = go;
+  </script>
+</body>
+</html>

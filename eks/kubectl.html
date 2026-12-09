@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kubectl &amp; cluster access · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="How kubectl logs in to Amazon EKS: kubeconfig, contexts, aws eks get-token, access entries and access policies, and the difference between Unauthorized and Forbidden.">
+  <meta property="og:title" content="kubectl &amp; cluster access · EKS Food Court">
+  <meta property="og:description" content="How kubectl logs in to EKS: kubeconfig, contexts, access entries, and Unauthorized vs Forbidden.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/kubectl.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 0 · Getting in</p>
+        <h1>Your radio to the mall office</h1>
+        <p class="lede">Before you can debug anything you have to reach the cluster, as the right person, on the right cluster. On EKS that means three separate systems agreeing: your AWS credentials, your kubeconfig, and the cluster's list of who is allowed in. When one of them is wrong, kubectl's error messages are short and easy to misread. This chapter covers how the login works and what each error actually means.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · biryani-express 5xx 12% · you're on call
+          <p>You open a terminal and run <code>kubectl get pods -n orders</code>. It says <code>error: You must be logged in to the server (Unauthorized)</code>. Yesterday it worked, on staging.</p>
+        </div>
+
+        <h2>How kubectl logs in to EKS</h2>
+        <p>The EKS API server doesn't have usernames or passwords. It trusts AWS IAM. Every time kubectl talks to the cluster, it runs a small helper to prove which IAM identity you are:</p>
+        <pre class="term">$ aws eks update-kubeconfig --region us-east-1 --name food-court-prod
+Added new context arn:aws:eks:us-east-1:111122223333:cluster/food-court-prod to ~/.kube/config
+
+$ grep -A8 'user:' ~/.kube/config
+  user:
+    exec:
+      command: aws
+      args: [--region, us-east-1, eks, get-token, --cluster-name, food-court-prod, --output, json]</pre>
+        <ol class="notes">
+          <li><code>update-kubeconfig</code> adds three entries: the <strong>cluster</strong> (API endpoint and CA certificate), the <strong>user</strong> (the helper command above), and a <strong>context</strong> that ties them together and becomes current.</li>
+          <li>On every request, kubectl runs <code>aws eks get-token</code>. That signs a short-lived token (about 15 minutes) with whatever AWS credentials your shell has right now: your SSO session, <code>AWS_PROFILE</code>, or environment variables.</li>
+          <li>EKS checks the signature with AWS STS, so it learns the IAM role or user behind the token. Then it looks that identity up in the cluster's <strong>access entries</strong>.</li>
+        </ol>
+        <div class="kitchen">
+          <p>Your AWS credentials are your staff badge from the landlord. The kubeconfig is the list of mall offices programmed into your radio, and the current context is the channel it's tuned to. The access entries are the guest list at each office's door. A valid badge gets you nowhere if your name isn't on that mall's list, and the list says what you may touch once you're in.</p>
+        </div>
+
+        <h2>Contexts: which cluster am I talking to?</h2>
+        <pre class="term">$ kubectl config get-contexts
+CURRENT   NAME                                                         CLUSTER   AUTHINFO
+          arn:aws:eks:us-east-1:111122223333:cluster/food-court-staging   ...
+<span class="hl">*</span>         arn:aws:eks:us-east-1:111122223333:cluster/food-court-prod      ...
+
+$ kubectl config use-context arn:aws:eks:us-east-1:111122223333:cluster/food-court-staging
+$ kubectl --context food-court-prod get pods -n orders     <span class="note"># one command, without switching</span></pre>
+        <ol class="notes">
+          <li>The current context is global to your kubeconfig file. Switch it in one terminal and every other terminal switches too. That's how people delete things in prod they meant to delete in staging.</li>
+          <li><code>aws eks update-kubeconfig --alias food-court-prod</code> gives the context a short name. Showing the current context in your shell prompt is cheap insurance.</li>
+        </ol>
+
+        <h2>Who am I, and what am I allowed to do?</h2>
+        <pre class="term">$ aws sts get-caller-identity --query Arn
+"arn:aws:sts::111122223333:assumed-role/developer/asha"      <span class="note"># the role your shell is using</span>
+
+$ kubectl auth whoami
+ATTRIBUTE   VALUE
+Username    arn:aws:sts::111122223333:assumed-role/developer/asha
+Groups      [system:authenticated]
+
+$ kubectl auth can-i delete pods -n orders
+no</pre>
+        <p>Access entries live in the EKS API, not inside the cluster, so you manage them with the AWS CLI, Terraform, or CloudFormation. Each entry names an IAM principal and attaches one or more <strong>access policies</strong> at cluster or namespace scope:</p>
+        <pre class="term">$ aws eks list-access-entries --cluster-name food-court-prod
+$ aws eks create-access-entry --cluster-name food-court-prod \
+    --principal-arn arn:aws:iam::111122223333:role/platform-oncall
+$ aws eks associate-access-policy --cluster-name food-court-prod \
+    --principal-arn arn:aws:iam::111122223333:role/platform-oncall \
+    --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy \
+    --access-scope type=namespace,namespaces=orders</pre>
+        <ol class="notes">
+          <li>The built-in policies map to the familiar Kubernetes roles: <code>AmazonEKSClusterAdminPolicy</code> (cluster-admin), <code>AmazonEKSAdminPolicy</code>, <code>AmazonEKSEditPolicy</code>, and <code>AmazonEKSViewPolicy</code>. You can also skip policies and bind the entry's Kubernetes groups with your own RBAC.</li>
+          <li>The entry uses the IAM <strong>role</strong> ARN (<code>arn:aws:iam::…:role/…</code>), not the <code>sts … assumed-role</code> ARN your shell prints.</li>
+          <li>Older clusters used the <code>aws-auth</code> ConfigMap in <code>kube-system</code> for the same mapping. One bad edit to that ConfigMap could lock everyone out. The cluster's authentication mode (<code>CONFIG_MAP</code>, <code>API_AND_CONFIG_MAP</code>, or <code>API</code>) says which one EKS reads. Move to access entries.</li>
+          <li>Whoever created the cluster gets admin by default. If that was a CI role that no longer exists, nobody may be able to get in.</li>
+        </ol>
+
+        <h2>Reading the errors</h2>
+        <ul>
+          <li><strong><code>Unable to connect to the server: getting credentials: exec: executable aws failed</code></strong>: kubectl never reached EKS. The helper failed, usually because your SSO session expired. Run <code>aws sso login</code>.</li>
+          <li><strong><code>dial tcp 10.20.0.15:443: i/o timeout</code></strong>: the cluster endpoint is private and you're not on the VPN or in the VPC.</li>
+          <li><strong><code>You must be logged in to the server (Unauthorized)</code></strong>: EKS checked your token and doesn't recognize the identity. There's no access entry for this role on this cluster, or your shell is using a different role than you think.</li>
+          <li><strong><code>Error from server (Forbidden): … cannot delete resource "pods"</code></strong>: EKS knows exactly who you are. Your access policy or RBAC just doesn't allow that verb in that namespace.</li>
+        </ul>
+        <p>Unauthorized is about <em>who you are</em>. Forbidden is about <em>what you may do</em>. Check <code>aws sts get-caller-identity</code> first for the first one, and <code>kubectl auth can-i</code> for the second. The pod-level commands you'll run once you're in (exec, logs, cp, port-forward, debug) are in <a href="/jvm/kubectl.html">JVM Kitchen's kubectl chapter</a>.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: get into the cluster</h3>
+          <p>Two clusters. On <strong>staging</strong>, <code>developer</code> has Edit, and nobody ever added <code>platform-oncall</code>. On <strong>prod</strong>, <code>developer</code> has View and <code>platform-oncall</code> has Edit. Pick your credentials and context, then run a command.</p>
+          <div class="controls">
+            <label>AWS credentials <select id="cred"><option value="expired">SSO session expired</option><option value="developer" selected>role/developer</option><option value="platform-oncall">role/platform-oncall</option></select></label>
+            <label>Context <select id="ctx"><option value="staging">food-court-staging</option><option value="prod" selected>food-court-prod</option></select></label>
+          </div>
+          <div class="controls">
+            <button class="btn" data-verb="get" type="button">kubectl get pods -n orders</button>
+            <button class="btn danger" data-verb="delete" type="button">kubectl delete pod biryani-express-7d9f-x2k -n orders</button>
+          </div>
+          <div class="readout" id="out" aria-live="polite">Pick credentials and a context, then run a command.</div>
+
+          <p><strong>You get <code>(Unauthorized)</code> on prod. What do you check first?</strong></p>
+          <div class="choices" data-answer="1">
+            <button type="button">Your RBAC RoleBindings in the <code>orders</code> namespace.</button>
+            <button type="button"><code>aws sts get-caller-identity</code>, then whether that role has an access entry on this cluster.</button>
+            <button type="button">Whether the API server is down.</button>
+            <button type="button">Whether the pods are running.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> Unauthorized means EKS doesn't recognize the identity at all, so RBAC never runs. Most often your shell is on a different role than you expected, or the role was only ever added to staging.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>kubectl logs in to EKS with your current AWS credentials, through <code>aws eks get-token</code>, on every request.</li>
+            <li>Access entries map IAM roles to Kubernetes permissions. They replace the <code>aws-auth</code> ConfigMap.</li>
+            <li>Unauthorized: EKS doesn't know this identity. Forbidden: it does, and the answer is no.</li>
+            <li>The current context is shared by every terminal. Know which cluster you're on before you delete anything.</li>
+          </ul>
+        </div>
+        <p>Next: you're in. Now find out why the pods aren't.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ACCT = "111122223333";
+    const ENTRIES = { staging: { developer: "Edit" }, prod: { developer: "View", "platform-oncall": "Edit" } };
+    function run(verb) {
+      const cred = $("cred").value, ctx = $("ctx").value, cluster = "food-court-" + ctx;
+      const who = `arn:aws:sts::${ACCT}:assumed-role/${cred}/asha`;
+      const pod = "biryani-express-7d9f-x2k";
+      let out = `$ kubectl --context ${cluster} ${verb === "get" ? "get pods -n orders" : `delete pod ${pod} -n orders`}\n`;
+      if (cred === "expired") {
+        out += "Error when retrieving token from sso: Token has expired and refresh failed\nUnable to connect to the server: getting credentials: exec: executable aws failed with exit code 255\n\n" +
+          "kubectl never reached EKS. The token helper failed on your machine. Run aws sso login.";
+      } else {
+        const policy = ENTRIES[ctx][cred];
+        if (!policy) {
+          out += "error: You must be logged in to the server (Unauthorized)\n\n" +
+            `Your token is valid, but ${cluster} has no access entry for role/${cred}. EKS doesn't know who you are, so it never gets as far as checking permissions.`;
+        } else if (verb === "delete" && policy === "View") {
+          out += `Error from server (Forbidden): pods "${pod}" is forbidden: User "${who}" cannot delete resource "pods" in API group "" in the namespace "orders"\n\n` +
+            `EKS knows you: role/${cred} has AmazonEKSViewPolicy here. View can read but not change anything.`;
+        } else if (verb === "get") {
+          out += `NAME                       READY   STATUS    RESTARTS   AGE\n${pod}   1/1     Running   0          3h\nbiryani-express-7d9f-m4q   1/1     Running   0          3h\n\n` +
+            `In as role/${cred} with AmazonEKS${policy}Policy.`;
+        } else {
+          out += `pod "${pod}" deleted\n\nAmazonEKS${policy}Policy allows it. The Deployment will start a replacement.`;
+        }
+      }
+      $("out").textContent = out;
+    }
+    document.querySelectorAll("[data-verb]").forEach((b) => (b.onclick = () => run(b.dataset.verb)));
+  </script>
+</body>
+</html>

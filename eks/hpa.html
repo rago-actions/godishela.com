@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pod autoscaling · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="How the Horizontal Pod Autoscaler decides how many pods to run: the formula, why utilization is relative to requests, metrics-server, unknown targets, scale-down delays, scaling on the wrong metric, and KEDA.">
+  <meta property="og:title" content="Pod autoscaling · EKS Food Court">
+  <meta property="og:description" content="The HPA formula, why it's relative to requests, and why CPU is the wrong metric for an I/O-bound service.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/hpa.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 5 · Running pods</p>
+        <h1>Opening more counters at lunchtime</h1>
+        <p class="lede">The Horizontal Pod Autoscaler (HPA) adds and removes replicas of a Deployment to keep one metric near a target. It's a simple formula run every 15 seconds. It works well when the metric actually tracks load, and does nothing useful when it doesn't. This chapter covers the formula, the usual reasons an HPA won't scale, and how to pick a better metric.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · biryani-express p99 2.4s · 3 replicas · HPA max is 20
+          <p>Friday lunch, traffic is 3× normal. The HPA hasn't added a single pod. <code>kubectl get hpa</code> says CPU is at 41% of a 70% target.</p>
+        </div>
+
+        <h2>The formula</h2>
+        <pre class="term">desiredReplicas = ceil( currentReplicas × currentMetric / targetMetric )
+
+  3 pods at 140% CPU, target 70%   →  ceil(3 × 140 / 70) = 6
+  6 pods at  35% CPU, target 70%   →  ceil(6 × 35 / 70)  = 3</pre>
+        <ol class="notes">
+          <li>The controller recalculates every 15 seconds by default, then clamps the answer between <code>minReplicas</code> and <code>maxReplicas</code>.</li>
+          <li>If the ratio is within 10% of 1.0 (the default tolerance), it does nothing. That stops it from flapping between 5 and 6.</li>
+          <li><strong>CPU utilization is a percentage of the pod's CPU request</strong>, not of the node or the limit. A pod requesting 500m and using 350m is at 70%. Change the request and the same load reads as a different utilization.</li>
+        </ol>
+        <pre class="term">apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: biryani-express, namespace: orders }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: biryani-express }
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+  - type: Resource
+    resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300    <span class="note"># the default for scale-down</span></pre>
+        <div class="kitchen">
+          <p>The HPA is the floor supervisor with a clicker. Every 15 seconds they look at one gauge and open or close counters to bring it back to the target. If the gauge is the wrong one, say how hot the stoves are when the real problem is the queue at the till, they'll stand there watching a long line with the clicker in their pocket.</p>
+        </div>
+
+        <h2>Where the numbers come from</h2>
+        <p>CPU and memory metrics come from <strong>metrics-server</strong>, which scrapes every kubelet and serves the Resource Metrics API. It's the same thing <code>kubectl top</code> uses. On EKS you install it yourself or as a community add-on. If it's missing or broken, every HPA in the cluster stops scaling.</p>
+        <pre class="term">$ kubectl get hpa -n orders
+NAME              REFERENCE                    TARGETS              MINPODS   MAXPODS   REPLICAS
+biryani-express   Deployment/biryani-express   cpu: <span class="hl">&lt;unknown&gt;</span>/70%   3         20        3
+
+$ kubectl describe hpa biryani-express -n orders
+  Warning  FailedGetResourceMetric  ...  failed to get cpu utilization: missing request for cpu in container biryani-express of Pod biryani-express-7d9f-x2k</pre>
+        <ol class="notes">
+          <li><code>&lt;unknown&gt;</code> means the HPA can't compute the metric, so it holds the current replica count. Check the events.</li>
+          <li>"missing request for cpu" means a container has no CPU request, so there's nothing to compute a percentage of. Every container in the pod needs one, sidecars included.</li>
+          <li>If the events say no metrics were returned, check that metrics-server is running: <code>kubectl top pods -n orders</code> fails the same way.</li>
+        </ol>
+
+        <h2>Scale-up fast, scale-down slow</h2>
+        <p>By default the HPA scales up as soon as the formula says so, but for scale-down it uses the <em>highest</em> recommendation from the last 5 minutes. A traffic dip of a minute doesn't remove pods you'll need again. You can tune both directions with <code>behavior</code>: stabilization windows, and policies like "add at most 4 pods or 100% per minute." A JVM's first minute is CPU-heavy (JIT compiling, see <a href="/jvm/jit.html">JVM Kitchen</a>), so newly started pods can push CPU up and make the HPA add even more. A short scale-up stabilization window or a startup ramp helps.</p>
+
+        <h2>The wrong metric</h2>
+        <p>CPU works for services that spend their time computing. biryani-express spends most of each request waiting for the payments service and the database. When load triples, threads pile up waiting, the request queue grows, and latency climbs, but CPU barely moves. The HPA sees 41% and is satisfied.</p>
+        <p>Better metrics for that kind of service track the queue, not the stove: requests in flight per pod, request rate per pod, busy worker threads, or the depth of the queue the service reads from. These are <strong>custom</strong> or <strong>external</strong> metrics. The HPA needs an adapter to read them, such as the Prometheus adapter, or a tool like KEDA.</p>
+        <p><strong>KEDA</strong> (Kubernetes Event-Driven Autoscaling) lets you scale on dozens of sources directly: SQS queue length, Kafka consumer lag, Prometheus queries, CloudWatch metrics. You write a <code>ScaledObject</code>, and KEDA creates and feeds an HPA for you. It can also scale to zero when the queue is empty, which a plain HPA can't.</p>
+        <p>One more trap: don't run the HPA and the Vertical Pod Autoscaler on the same CPU or memory metric for the same workload. VPA changes the requests, which changes the utilization the HPA sees, and the two fight.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: Friday lunch</h3>
+          <p>biryani-express needs about 0.5&nbsp;ms of CPU per request and spends 200&nbsp;ms per request waiting on payments. Each pod has 50 worker threads and requests 500m CPU. Set the traffic, pick a metric, and run the HPA's 15-second loop. Teaching model.</p>
+          <div class="controls">
+            <label>Traffic <select id="rps"><option value="400">400 req/s (normal)</option><option value="1200" selected>1,200 req/s (lunch)</option><option value="2400">2,400 req/s (festival)</option></select></label>
+            <label>Metric <select id="metric"><option value="cpu">CPU, target 70%</option><option value="inflight">In-flight requests per pod, target 30</option></select></label>
+            <button class="btn ghost" id="noreq" type="button">CPU request missing: off</button>
+          </div>
+          <div class="controls">
+            <button class="btn" id="tick" type="button">▶ Run one HPA loop (15 s)</button>
+            <button class="btn" id="tick8" type="button">▶▶ Run 2 minutes</button>
+            <button class="btn ghost" id="reset" type="button">Reset to 3 pods</button>
+          </div>
+          <p><strong>Worker threads busy per pod</strong> <span id="busyTxt"></span></p>
+          <div class="meter"><i id="busy" style="width:0%"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite"></div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>The HPA computes <code>ceil(replicas × current / target)</code> every 15 s, with a 10% tolerance and min/max clamps.</li>
+            <li>CPU utilization is relative to the CPU request. No request, no utilization: <code>&lt;unknown&gt;</code>.</li>
+            <li>Scale-down waits 5 minutes by default. Tune with <code>behavior</code>.</li>
+            <li>For services that mostly wait, scale on in-flight requests or queue depth, not CPU. KEDA makes that easy.</li>
+          </ul>
+        </div>
+        <p>Next: twenty pods need somewhere to run. Where do new nodes come from?</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    // CPU per pod = 100m baseline + 0.5m per req/s. In-flight per pod = rps × 0.2 s / replicas (Little's Law).
+    // Latency = 200 ms while in-flight <= 50 threads, then grows with the queue. Scale-down uses the max of the last 20 loops (5 min).
+    const $ = (id) => document.getElementById(id);
+    const MIN = 3, MAX = 20, THREADS = 50, REQ = 500;
+    let reps, t, hist, noReq = false;
+    const reset = () => { reps = 3; t = 0; hist = []; show(""); };
+    function state() {
+      const rps = Number($("rps").value), per = rps / reps;
+      const cpu = 100 + per * 0.5, inflight = per * 0.2;
+      const lat = inflight <= THREADS ? 200 : 200 * inflight / THREADS;
+      return { rps, cpu, inflight, lat };
+    }
+    function loop() {
+      t += 15;
+      const s = state(), m = $("metric").value;
+      let cur, target, label;
+      if (m === "cpu") {
+        if (noReq) return `t=${t}s  cpu: <unknown>/70%  FailedGetResourceMetric: missing request for cpu. Holding at ${reps}.`;
+        cur = (s.cpu / REQ) * 100; target = 70; label = `cpu: ${cur.toFixed(0)}%/70%`;
+      } else { cur = s.inflight; target = 30; label = `inflight: ${cur.toFixed(0)}/30`; }
+      const ratio = cur / target;
+      let rec = Math.abs(ratio - 1) <= 0.1 ? reps : Math.ceil(reps * ratio);
+      rec = Math.max(MIN, Math.min(MAX, rec));
+      hist.push(rec); if (hist.length > 20) hist.shift();
+      const next = rec >= reps ? rec : Math.min(reps, Math.max(...hist));
+      const msg = `t=${t}s  ${label}  ratio ${ratio.toFixed(2)}  → recommend ${rec}` +
+        (next !== rec ? `, but scale-down waits (max of last 5 min is ${next})` : "") + (next !== reps ? `  scaled ${reps} → ${next}` : "  no change");
+      reps = next;
+      return msg;
+    }
+    function show(lines) {
+      const s = state();
+      $("busy").style.width = Math.min(100, (s.inflight / THREADS) * 100) + "%";
+      $("busyTxt").textContent = `${Math.min(s.inflight, THREADS).toFixed(0)} / ${THREADS}` + (s.inflight > THREADS ? `, ${(s.inflight - THREADS).toFixed(0)} queued` : "");
+      $("out").textContent =
+        `replicas ${reps}   traffic ${s.rps} req/s   CPU per pod ${s.cpu.toFixed(0)}m of ${REQ}m request   p50 latency ${s.lat.toFixed(0)} ms\n\n` +
+        (lines || "Press Run one HPA loop.") + "\n\n" +
+        (s.inflight > THREADS && $("metric").value === "cpu" && !noReq && (s.cpu / REQ) * 100 < 77 ?
+          "Threads are full and requests are queueing, but CPU is under target, so the HPA sees nothing wrong. Try the in-flight metric." :
+         s.inflight <= THREADS ? "Every request gets a thread right away." : "Still queueing. Keep running the loop.");
+    }
+    $("tick").onclick = () => show(loop());
+    $("tick8").onclick = () => show(Array.from({ length: 8 }, loop).join("\n"));
+    $("reset").onclick = reset;
+    $("noreq").onclick = () => { noReq = !noReq; $("noreq").textContent = `CPU request missing: ${noReq ? "on" : "off"}`; $("noreq").classList.toggle("ghost", !noReq); show(""); };
+    $("rps").onchange = $("metric").onchange = () => show("");
+    reset();
+  </script>
+</body>
+</html>

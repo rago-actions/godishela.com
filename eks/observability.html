@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observability · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="Observability on Amazon EKS: events and kubectl top, Container Insights and Prometheus, EKS control plane logs and the audit log, and what to alert on.">
+  <meta property="og:title" content="Observability · EKS Food Court">
+  <meta property="og:description" content="Events, Container Insights, control plane audit logs, and what to alert on.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/observability.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 12 · Operations</p>
+        <h1>The security office and the cameras</h1>
+        <p class="lede">Most of an EKS incident is spent answering two questions: what is happening right now, and what happened before anyone noticed. Kubernetes answers the first one well and the second one badly, because much of its evidence disappears within an hour. This chapter covers where each kind of evidence lives, what you have to turn on in advance, and what's worth an alert.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · biryani-express CreateContainerConfigError · all new pods failing
+          <p>Events say <code>Error: configmap "biryani-config" not found</code>. The ConfigMap existed this morning. Nobody in the channel says they deleted it.</p>
+        </div>
+
+        <h2>Right now: events and top</h2>
+        <pre class="term">$ kubectl get events -n orders --sort-by=.lastTimestamp | tail -4
+LAST SEEN   TYPE      REASON              OBJECT                          MESSAGE
+2m          Warning   Failed              pod/biryani-express-5b8c-q7w    Error: configmap "biryani-config" not found
+3m          Normal    ScalingReplicaSet   deployment/biryani-express      Scaled up replica set biryani-express-5b8c to 1
+9m          Warning   BackOff             pod/biryani-express-5b8c-zz1    Back-off restarting failed container
+
+$ kubectl top pods -n orders --sort-by=memory     <span class="note"># needs metrics-server</span>
+$ kubectl get events -A --field-selector type=Warning</pre>
+        <ol class="notes">
+          <li><strong>Events</strong> are the cluster's own log of what controllers and the kubelet did: scheduling failures, image pulls, probe failures, evictions, OOM kills. They're the fastest way to see why something isn't running.</li>
+          <li>They're short-lived. The API server deletes events after about an hour by default. If you weren't looking, they're gone. Ship them somewhere if you want history.</li>
+          <li>Events say <em>what</em> happened, not <em>who</em> asked for it. A deleted ConfigMap leaves no event at all.</li>
+          <li><code>kubectl top</code> is current usage only, with no history. For trends you need a metrics backend.</li>
+        </ol>
+
+        <h2>History: metrics and logs</h2>
+        <ul>
+          <li><strong>Container Insights.</strong> The <code>amazon-cloudwatch-observability</code> add-on runs the CloudWatch agent and Fluent Bit on every node. It sends node, pod, and container metrics (CPU, memory, restarts, network) to CloudWatch, and container logs to CloudWatch Logs.</li>
+          <li><strong>Prometheus.</strong> Many teams run Prometheus instead, or send to Amazon Managed Service for Prometheus and look at it in Grafana. kube-state-metrics adds object state: desired vs available replicas, pod phase, PVC status.</li>
+          <li><strong>Application logs.</strong> <code>kubectl logs</code> only reaches the current container and the one before it (<code>--previous</code>). Once a pod is deleted, its logs are gone unless something shipped them.</li>
+        </ul>
+
+        <h2>The control plane logs</h2>
+        <p>AWS runs the control plane, so you can't log in to the API server. Instead, EKS can send its logs to CloudWatch Logs, in the log group <code>/aws/eks/&lt;cluster&gt;/cluster</code>. There are five types, and <strong>all of them are off by default</strong>:</p>
+        <ul>
+          <li><strong>api</strong>: API server logs.</li>
+          <li><strong>audit</strong>: every request to the API: who, what verb, which object, when. This is how you find out who deleted the ConfigMap.</li>
+          <li><strong>authenticator</strong>: which IAM identity each token mapped to. Useful for the Unauthorized errors in <a href="kubectl.html">chapter 0</a>.</li>
+          <li><strong>controllerManager</strong> and <strong>scheduler</strong>: why controllers and the scheduler did what they did.</li>
+        </ul>
+        <pre class="term">$ aws eks update-cluster-config --name food-court-prod \
+    --logging '{"clusterLogging":[{"types":["api","audit","authenticator","controllerManager","scheduler"],"enabled":true}]}'
+
+<span class="note"># CloudWatch Logs Insights, log group /aws/eks/food-court-prod/cluster</span>
+fields @timestamp, user.username, verb, objectRef.namespace, objectRef.name
+| filter verb = "delete" and objectRef.resource = "configmaps"
+| sort @timestamp desc</pre>
+        <ol class="notes">
+          <li>Logging only covers what happens after you turn it on. Turn it on when you build the cluster, not during the incident.</li>
+          <li>Audit logs are large on a busy cluster, and CloudWatch charges by volume. Many teams keep audit and authenticator on everywhere and the rest only when they need them, with a retention policy on the log group.</li>
+          <li>CloudTrail records calls to the <em>EKS API</em> (creating clusters, node groups, access entries). It doesn't record Kubernetes API calls like deleting a ConfigMap. That's the audit log.</li>
+        </ol>
+        <div class="kitchen">
+          <p>Events are the whiteboard in the mall office: busy, useful, and wiped every hour. Metrics are the footfall counters. The audit log is the security camera on every door, and the landlord leaves it switched off until you ask. Nobody can replay a camera that wasn't recording.</p>
+        </div>
+
+        <h2>What to alert on</h2>
+        <p>Alert on symptoms that need a human, not on every number that moves.</p>
+        <ul>
+          <li><strong>Pods Pending</strong> for more than a few minutes. Something can't be scheduled: no capacity, no IPs, a volume in the wrong zone.</li>
+          <li><strong>Restarts and CrashLoopBackOff</strong>, as a rate. One restart a week is noise. Ten an hour is a bug.</li>
+          <li><strong>Deployments below desired replicas</strong> for longer than a rollout should take.</li>
+          <li><strong>Nodes NotReady</strong>, and node conditions like <code>MemoryPressure</code> and <code>DiskPressure</code>.</li>
+          <li><strong>CPU throttling</strong> on latency-sensitive services, and <strong>OOMKilled</strong> containers (<a href="resources.html">resources chapter</a>).</li>
+          <li><strong>PVCs nearly full</strong> (<a href="storage.html">storage chapter</a>), and free IPs per subnet (<a href="vpc-cni.html">VPC CNI chapter</a>).</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: who deleted biryani-config?</h3>
+          <p>Someone deleted the ConfigMap. Pick when you start looking and whether audit logging was already on, then check each source.</p>
+          <div class="controls">
+            <label>You start looking <select id="when"><option value="20">20 min after the delete</option><option value="180">3 hours after</option></select></label>
+            <button class="btn ghost" id="audit" type="button">Audit log enabled last month: off</button>
+          </div>
+          <div class="controls">
+            <button class="btn ghost" data-src="events" type="button">kubectl get events</button>
+            <button class="btn ghost" data-src="top" type="button">kubectl top pods</button>
+            <button class="btn ghost" data-src="ci" type="button">Container Insights</button>
+            <button class="btn ghost" data-src="trail" type="button">CloudTrail</button>
+            <button class="btn ghost" data-src="audit" type="button">Audit log query</button>
+          </div>
+          <div class="readout" id="out" aria-live="polite">Pick a source.</div>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Events explain what happened, for about an hour, and never say who.</li>
+            <li>Ship metrics and logs off the cluster: Container Insights, or Prometheus and a log pipeline.</li>
+            <li>EKS control plane logs are off by default. Turn on at least audit and authenticator before you need them.</li>
+            <li>The audit log answers "who did this." CloudTrail covers the EKS API, not Kubernetes objects.</li>
+            <li>Alert on Pending pods, restart rates, missing replicas, NotReady nodes, throttling, OOM kills, and full disks.</li>
+          </ul>
+        </div>
+        <p>Next: keeping the whole food court current without closing it.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let audit = false;
+    function show(src) {
+      const late = $("when").value === "180";
+      const T = {
+        events: late ? "$ kubectl get events -n orders\nNo resources found in orders namespace.\n\nThe events from the outage have already aged out. Even when they were there, they only said the ConfigMap was missing, not who removed it." :
+          "Warning  Failed  pod/biryani-express-5b8c-q7w  Error: configmap \"biryani-config\" not found\n\nUseful for what's broken. But a delete creates no event, so nothing here says who did it.",
+        top: "NAME                         CPU(cores)   MEMORY(bytes)\nbiryani-express-7d9f-x2k     212m         610Mi\n\nCurrent usage of the pods that are still running. No history, and nothing about who changed what.",
+        ci: "Graph: pod restarts in orders rise from 0 to 14 at 10:42.\n\nGood for when it started, and that it was only new pods. Metrics don't record who made an API call.",
+        trail: "CloudTrail, eventSource eks.amazonaws.com: DescribeCluster, ListNodegroups, AccessKubernetesApi …\n\nCloudTrail logs calls to the EKS API. Deleting a ConfigMap is a Kubernetes API call, so it isn't here.",
+        audit: audit ? "@timestamp            user.username                                              verb    objectRef.name\n2026-12-09 10:41:57   arn:aws:sts::111122223333:assumed-role/github-actions-deployer/run-88412   delete  biryani-config\n\nFound it. A CI pipeline run deleted it, probably a cleanup step that pruned anything not in its manifest. Check that run's logs next." :
+          "Log group /aws/eks/food-court-prod/cluster: no audit log streams.\n\nControl plane logging was off. Turning it on now only records from now on. There's no way to get this answer back.",
+      };
+      $("out").textContent = T[src];
+    }
+    document.querySelectorAll("[data-src]").forEach((b) => (b.onclick = () => show(b.dataset.src)));
+    $("audit").onclick = () => { audit = !audit; $("audit").textContent = `Audit log enabled last month: ${audit ? "on" : "off"}`; $("audit").classList.toggle("ghost", !audit); };
+  </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EBS &amp; EFS storage · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="Persistent storage on Amazon EKS: the EBS CSI driver, StorageClasses, zonal EBS volumes and volume node affinity conflicts, WaitForFirstConsumer, StatefulSets, Multi-Attach errors, and EFS.">
+  <meta property="og:title" content="EBS &amp; EFS storage · EKS Food Court">
+  <meta property="og:description" content="EBS CSI, zonal volumes, WaitForFirstConsumer, Multi-Attach errors, and EFS.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/storage.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 11 · Storage</p>
+        <h1>The walk-in fridge is bolted to the floor</h1>
+        <p class="lede">Most stalls in the food court are stateless: kill a pod, start another anywhere. A few keep data on disk: a queue, a cache with a warm-up cost, a small database. Those pods drag a volume around with them, and on AWS that volume lives in exactly one Availability Zone. This chapter covers how EKS provisions storage and the ways a pod ends up stuck next to a disk it can't reach.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · chai-corner-ledger-0 Pending for 25 min after a node rotation
+          <p><code>kubectl describe pod</code> says <code>0/9 nodes are available: 3 Insufficient memory, 6 node(s) had volume node affinity conflict.</code> The other replicas are fine.</p>
+        </div>
+
+        <h2>PVC, PV, StorageClass</h2>
+        <p>A pod asks for storage with a <strong>PersistentVolumeClaim</strong> ("20 GiB, ReadWriteOnce, class gp3"). A <strong>StorageClass</strong> says how to make one, and a provisioner creates the real disk and a <strong>PersistentVolume</strong> object that points at it. On EKS the provisioner for EBS is the <strong>EBS CSI driver</strong>.</p>
+        <pre class="term">apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+provisioner: ebs.csi.aws.com
+volumeBindingMode: <span class="hl">WaitForFirstConsumer</span>
+allowVolumeExpansion: true
+reclaimPolicy: Delete            <span class="note"># Retain keeps the EBS volume when the PVC is deleted</span>
+parameters:
+  type: gp3
+  encrypted: "true"</pre>
+        <ol class="notes">
+          <li>The EBS CSI driver is an add-on, not something every cluster has. Install <code>aws-ebs-csi-driver</code>, and give its controller service account an IAM role with the <code>AmazonEBSCSIDriverPolicy</code> managed policy (<a href="iam.html">IAM chapter</a>). Without a working driver, PVCs sit at Pending with an event saying they're waiting for the external provisioner <code>ebs.csi.aws.com</code>.</li>
+          <li>The old in-tree <code>kubernetes.io/aws-ebs</code> provisioner is gone: requests for it are redirected to the CSI driver, so a cluster without the driver can't create EBS volumes at all, even for old gp2 StorageClasses.</li>
+          <li><code>reclaimPolicy: Delete</code> deletes the disk with the PVC. For anything you can't rebuild, use <code>Retain</code> and take snapshots.</li>
+        </ol>
+
+        <h2>EBS is zonal</h2>
+        <p>An EBS volume exists in one Availability Zone and can only attach to an instance in that zone. So once a pod's volume is in <code>us-east-1a</code>, that pod can only ever run on nodes in <code>us-east-1a</code>. The PV carries that rule as a node affinity, and the scheduler obeys it.</p>
+        <ul>
+          <li><strong>Immediate binding</strong> creates the volume as soon as the PVC exists, in whatever zone the driver picks, before the scheduler has chosen a node. If that zone has no room for the pod, the pod is Pending forever.</li>
+          <li><strong>WaitForFirstConsumer</strong> waits until the scheduler picks a node for the pod, then creates the volume in that node's zone. Use it for every EBS StorageClass.</li>
+          <li>After that, the pod is pinned. If its node goes away and the zone has no spare node, you get <code>volume node affinity conflict</code>, like the page. Fix it by adding capacity in that zone: a node group per AZ, or a Karpenter NodePool that is allowed to launch there (<a href="nodes.html">nodes chapter</a>).</li>
+        </ul>
+        <div class="kitchen">
+          <p>An EBS volume is a walk-in fridge bolted to one floor of the mall. A cooking station that stores its stock in it can only be set up in a stall on that floor. Close the stall, and the station has to wait for another stall to open on the same floor. The mall manager won't seat it upstairs, because the fridge doesn't move.</p>
+        </div>
+
+        <h2>StatefulSets and ReadWriteOnce</h2>
+        <pre class="term">$ kubectl get pvc -n orders
+NAME                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS
+ledger-chai-corner-ledger-0 Bound    pvc-3f1c…                                  20Gi       RWO            gp3
+ledger-chai-corner-ledger-1 Bound    pvc-9a07…                                  20Gi       RWO            gp3
+
+$ kubectl describe pod biryani-cache-6c9d-k2p -n orders | tail -3
+  Warning  FailedAttachVolume  attachdetach-controller
+  <span class="hl">Multi-Attach error for volume "pvc-51e2…" Volume is already exclusively attached to one node and can't be attached to another</span></pre>
+        <ol class="notes">
+          <li>A <strong>StatefulSet</strong> with <code>volumeClaimTemplates</code> gives each replica its own PVC, with a stable name. Replica 0 always gets <code>…-0</code> back, wherever it restarts in the same zone.</li>
+          <li><strong>ReadWriteOnce</strong> means one node at a time. A Deployment with 2 replicas sharing one EBS PVC works only while both pods land on the same node. The moment one lands elsewhere, it hits Multi-Attach. The same error shows up during a rolling update when the new pod starts on another node before the old one has let go.</li>
+          <li>Need the same files on many pods in many zones? That's <strong>EFS</strong> (<code>efs.csi.aws.com</code>), a managed NFS file system with <code>ReadWriteMany</code>. It's multi-AZ and grows by itself, but every read is a network call. Good for shared uploads and config, a poor fit for a database.</li>
+        </ol>
+
+        <h2>Two more limits</h2>
+        <ul>
+          <li><strong>Attach limits.</strong> Each instance type can attach only so many EBS volumes, and on many Nitro types that budget is shared with network interfaces. A node packed with small stateful pods can run out of attachment slots while it still has CPU and memory. The scheduler knows the CSI driver's limit and stops placing volume pods on a full node.</li>
+          <li><strong>Full disks.</strong> A full volume looks like an application bug: writes fail, the database goes read-only. Alert on PVC usage (<code>kubelet_volume_stats_used_bytes</code> over capacity), and use <code>allowVolumeExpansion</code> so you can grow the PVC in place.</li>
+        </ul>
+
+        <div class="sim" id="sim">
+          <h3>Sim: keep the fridge and the station on the same floor</h3>
+          <p>Three zones. Right now only <strong>1a</strong> and <strong>1b</strong> have room for this pod. Pick a binding mode, create the StatefulSet replica, then try to break it.</p>
+          <div class="controls">
+            <label>volumeBindingMode <select id="mode"><option value="Immediate">Immediate</option><option value="WaitForFirstConsumer">WaitForFirstConsumer</option></select></label>
+            <button class="btn ghost" id="spare" type="button">Spare node in the pod's zone: off</button>
+          </div>
+          <div class="controls">
+            <button class="btn" id="create" type="button">Create PVC + pod</button>
+            <button class="btn danger" id="drain" type="button">Drain the pod's node</button>
+            <button class="btn danger" id="scale" type="button">Second pod, same RWO PVC, other node</button>
+          </div>
+          <div class="readout" id="out" aria-live="polite">Pick a binding mode and create the pod.</div>
+
+          <p><strong>The page: Pending, "volume node affinity conflict," right after a node rotation. What's the fix?</strong></p>
+          <div class="choices" data-answer="0">
+            <button type="button">Make sure a node with room can launch in the volume's zone, then let the pod schedule there.</button>
+            <button type="button">Delete the PVC so a new volume is created.</button>
+            <button type="button">Change the StorageClass to WaitForFirstConsumer.</button>
+            <button type="button">Raise the pod's memory request.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> The volume is in one zone and can't move, so the pod needs a node there. Deleting the PVC deletes the data. Changing the StorageClass only affects new volumes.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>EBS on EKS needs the EBS CSI driver add-on, with an IAM role.</li>
+            <li>EBS volumes live in one zone, and pods that use them are pinned there.</li>
+            <li>Use <code>WaitForFirstConsumer</code>, and keep spare capacity in every zone that has volumes.</li>
+            <li>ReadWriteOnce is one node at a time. Use StatefulSets for per-replica disks, and EFS for shared files.</li>
+            <li>Watch attach limits and PVC usage.</li>
+          </ul>
+        </div>
+        <p>Next: how you'd have seen all of this coming, and how to find out who did it afterwards.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ROOM = ["1a", "1b"];
+    let spare = false, pod = null;
+    const say = (t) => ($("out").textContent = t);
+    $("create").onclick = () => {
+      const mode = $("mode").value;
+      if (mode === "Immediate") {
+        pod = { zone: "1c", state: "Pending" };
+        say("PVC created → driver creates the EBS volume right away, in us-east-1c (it doesn't know where the pod will go).\n" +
+          "Scheduler: only 1a and 1b have room, but the volume can only attach in 1c.\n\n" +
+          "STATUS  Pending\n0/9 nodes are available: 3 Insufficient memory, 6 node(s) had volume node affinity conflict.\n\n" +
+          "Stuck. The volume was placed before the pod. Try WaitForFirstConsumer.");
+      } else {
+        pod = { zone: ROOM[0], state: "Running" };
+        say("PVC created → Pending (WaitForFirstConsumer), no volume yet.\nScheduler picks a node in us-east-1a.\n" +
+          "Driver creates the EBS volume in us-east-1a and attaches it.\n\nSTATUS  Running   node ip-10-0-1-17 (us-east-1a)\n\n" +
+          "The volume followed the pod's placement. From now on the pod is pinned to us-east-1a.");
+      }
+    };
+    $("drain").onclick = () => {
+      if (!pod || pod.state !== "Running") return say("Create a Running pod first.");
+      say(`kubectl drain ip-10-0-1-17 → pod evicted, volume detached.\nThe PV's node affinity says: us-east-1${pod.zone.slice(1)} only.\n\n` +
+        (spare ? "STATUS  Running   node ip-10-0-1-88 (us-east-1a)\n\nA spare node in the same zone took it. The volume reattached there with the data intact." :
+          "STATUS  Pending\n0/8 nodes are available: 2 Insufficient memory, 6 node(s) had volume node affinity conflict.\n\n" +
+          "The only nodes with room are in other zones. Add capacity in us-east-1a (turn on the spare node) and it schedules."));
+    };
+    $("scale").onclick = () => {
+      if (!pod || pod.state !== "Running") return say("Create a Running pod first.");
+      say("Second pod scheduled to ip-10-0-1-42, a different node.\n\n" +
+        "Warning  FailedAttachVolume  Multi-Attach error for volume \"pvc-51e2…\" Volume is already exclusively attached to one node and can't be attached to another\n\n" +
+        "ReadWriteOnce means one node at a time. Give each replica its own PVC (StatefulSet), or use EFS if they really need the same files.");
+    };
+    $("spare").onclick = () => { spare = !spare; $("spare").textContent = `Spare node in the pod's zone: ${spare ? "on" : "off"}`; $("spare").classList.toggle("ghost", !spare); };
+  </script>
+</body>
+</html>

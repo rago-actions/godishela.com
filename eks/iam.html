@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IAM for pods · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="How pods on Amazon EKS get AWS credentials: the SDK credential chain, falling back to the node role through IMDS, IRSA, EKS Pod Identity, and debugging AccessDenied.">
+  <meta property="og:title" content="IAM for pods · EKS Food Court">
+  <meta property="og:description" content="How pods get AWS credentials: the credential chain, IMDS fall-back, IRSA, and EKS Pod Identity.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/iam.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 10 · Security</p>
+        <h1>Keycards for every cooking station</h1>
+        <p class="lede">Your pods call AWS all day: S3 for menus, SQS for orders, Secrets Manager for the database password. Each call needs AWS credentials, and the question "whose credentials?" has three possible answers on EKS. Two of them are right. The third is the node's own role, and it's either too powerful or doesn't work at all. This chapter covers how a pod gets an IAM role and how to debug it when it gets the wrong one.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · biryani-express · menu sync failing since the 14:00 deploy
+          <p>The log says <code>AccessDenied: User: arn:aws:sts::111122223333:assumed-role/food-court-node-role/i-0a1b2c3d4e5f is not authorized to perform: s3:GetObject on resource: arn:aws:s3:::biryani-menus/today.json</code>. Nobody gave the node role S3 access, and nobody should.</p>
+        </div>
+
+        <h2>The credential chain</h2>
+        <p>AWS SDKs don't take a single source of credentials. They walk a <strong>chain</strong> and use the first one that answers. Simplified, for a pod:</p>
+        <ol>
+          <li>Access keys in environment variables. Don't do this in a pod.</li>
+          <li>A web identity token file (<code>AWS_WEB_IDENTITY_TOKEN_FILE</code> plus <code>AWS_ROLE_ARN</code>). That's <strong>IRSA</strong>.</li>
+          <li>A container credentials endpoint (<code>AWS_CONTAINER_CREDENTIALS_FULL_URI</code>). That's <strong>EKS Pod Identity</strong>.</li>
+          <li>The EC2 instance metadata service (IMDS) at <code>169.254.169.254</code>, which hands out the <strong>node's</strong> instance role.</li>
+        </ol>
+        <p>If the pod isn't set up for 2 or 3, the SDK quietly falls through to 4. Then every pod on the node shares one role, so it has to allow everything any pod needs. That's why the page above names the node role: the new deploy lost its pod role, and the SDK fell back.</p>
+        <div class="kitchen">
+          <p>The landlord issues keycards. Each stall has a master card taped under the counter (the node role). A cooking station is supposed to get its own card that opens only its own pantry. If nobody hands the station a card, the cook reaches under the counter and uses the master. Either the master opens everything, which is a security hole, or it opens nothing useful, which is this page.</p>
+        </div>
+        <p>Most teams close the fall-through on purpose: require IMDSv2 and set the instance metadata <strong>hop limit to 1</strong> in the node launch template. IMDSv2 tokens can't travel through the extra network hop between the pod and the node, so pods can't reach IMDS at all, and a misconfigured pod fails loudly with "Unable to locate credentials" instead of borrowing the node role. Pods using <code>hostNetwork</code> are on the node's network and can still reach it.</p>
+
+        <h2>IRSA: IAM Roles for Service Accounts</h2>
+        <p>IRSA ties an IAM role to a Kubernetes service account through the cluster's OIDC provider. Kubernetes issues the pod a signed token that says "I am service account <code>orders/biryani-express</code>," and IAM trusts that token.</p>
+        <pre class="term">$ eksctl utils associate-iam-oidc-provider --cluster food-court-prod --approve   <span class="note"># once per cluster</span>
+
+$ kubectl -n orders annotate serviceaccount biryani-express \
+    eks.amazonaws.com/role-arn=arn:aws:iam::111122223333:role/biryani-menus-reader
+
+<span class="note"># trust policy on the role</span>
+"Principal": { "Federated": "arn:aws:iam::111122223333:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE" },
+"Action": "sts:AssumeRoleWithWebIdentity",
+"Condition": { "StringEquals": {
+  "oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE:sub": "<span class="hl">system:serviceaccount:orders:biryani-express</span>",
+  "oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE:aud": "sts.amazonaws.com" } }</pre>
+        <ol class="notes">
+          <li>An EKS webhook sees the annotation when a pod is <strong>created</strong> and injects <code>AWS_ROLE_ARN</code>, <code>AWS_WEB_IDENTITY_TOKEN_FILE</code>, and a projected token volume. Pods that were already running don't change. Annotate, then restart the Deployment.</li>
+          <li>The <code>sub</code> condition must name the exact namespace and service account. A typo there, or a pod running as the <code>default</code> service account, gives <code>Not authorized to perform sts:AssumeRoleWithWebIdentity</code>.</li>
+          <li>Each cluster has its own OIDC provider URL. Moving a workload to a new cluster means updating every trust policy that names the old one.</li>
+        </ol>
+
+        <h2>EKS Pod Identity</h2>
+        <p>Pod Identity does the same job with less setup. You install the <strong>EKS Pod Identity Agent</strong> add-on (it runs on each node), and create an <strong>association</strong> in the EKS API between a service account and a role. No OIDC provider, no annotation, and the trust policy is the same for every cluster:</p>
+        <pre class="term">$ aws eks create-pod-identity-association --cluster-name food-court-prod \
+    --namespace orders --service-account biryani-express \
+    --role-arn arn:aws:iam::111122223333:role/biryani-menus-reader
+
+<span class="note"># trust policy: one service principal, reusable across clusters</span>
+"Principal": { "Service": "pods.eks.amazonaws.com" },
+"Action": [ "sts:AssumeRole", "sts:TagSession" ]</pre>
+        <ol class="notes">
+          <li>Like IRSA, the environment variables are injected when the pod is created. Restart after adding the association.</li>
+          <li>The SDK reads credentials from the agent through <code>AWS_CONTAINER_CREDENTIALS_FULL_URI</code>. Old SDK versions don't know that provider, skip it, and fall through to IMDS. Check the minimum SDK versions in the EKS docs before you migrate an old service.</li>
+          <li>For new workloads, prefer Pod Identity. IRSA still works and is still common, and it's needed in places Pod Identity doesn't reach, like some Fargate setups.</li>
+        </ol>
+
+        <h2>Debugging AccessDenied</h2>
+        <pre class="term">$ kubectl -n orders exec deploy/biryani-express -- env | grep AWS_
+AWS_ROLE_ARN=arn:aws:iam::111122223333:role/biryani-menus-reader
+AWS_WEB_IDENTITY_TOKEN_FILE=/var/run/secrets/eks.amazonaws.com/serviceaccount/token
+
+$ kubectl -n orders exec deploy/biryani-express -- aws sts get-caller-identity
+"Arn": "arn:aws:sts::111122223333:assumed-role/<span class="hl">biryani-menus-reader</span>/botocore-session-1733750000"</pre>
+        <ol class="notes">
+          <li>Ask the pod who it is. If the ARN names the node role, the pod has no role of its own: missing annotation or association, the wrong service account in the pod spec, a pod that predates the change, or an SDK too old for the provider.</li>
+          <li>If it names the right role and you still get AccessDenied, it's an ordinary IAM problem: the role's permission policy, a bucket policy, a KMS key policy, or an SCP.</li>
+          <li>No <code>aws</code> CLI in the image? Use a debug container with one (<a href="/jvm/kubectl.html">JVM Kitchen's kubectl chapter</a> covers <code>kubectl debug</code>). It shares the pod's network, but not its environment variables or mounted token, so copy those in or check the pod spec instead.</li>
+        </ol>
+
+        <div class="sim" id="sim">
+          <h3>Sim: which keycard does the pod get?</h3>
+          <p>A pod runs <code>aws s3 cp s3://biryani-menus/today.json -</code>. The role <code>biryani-menus-reader</code> can read the bucket. The node role can't. Set the pod up, then run it.</p>
+          <div class="controls">
+            <label>Pod role setup <select id="mode"><option value="none">nothing</option><option value="irsa">IRSA annotation</option><option value="podid" selected>Pod Identity association</option></select></label>
+            <button class="btn ghost" id="sub" type="button">Trust policy sub typo: off</button>
+            <button class="btn ghost" id="old" type="button">Old SDK (pre Pod Identity): off</button>
+            <button class="btn ghost" id="hop" type="button">IMDS reachable from pods: off</button>
+            <button class="btn ghost" id="fresh" type="button">Pod restarted after setup: on</button>
+          </div>
+          <div class="controls"><button class="btn" id="go" type="button">▶ Run in the pod</button></div>
+          <div class="readout" id="out" aria-live="polite">Pick a setup, then run.</div>
+
+          <p><strong>Inside the pod, <code>aws sts get-caller-identity</code> shows <code>assumed-role/food-court-node-role/i-0a1b…</code>. The service account was annotated an hour ago. What's the most likely cause?</strong></p>
+          <div class="choices" data-answer="2">
+            <button type="button">The IAM role needs more permissions.</button>
+            <button type="button">The OIDC provider is down.</button>
+            <button type="button">The pod was created before the annotation, so the webhook never injected the IRSA settings. Restart it.</button>
+            <button type="button">The node role is missing <code>sts:AssumeRole</code>.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> Injection only happens at pod creation. <code>kubectl rollout restart deploy/biryani-express</code> and check the env again. The node role showing up at all also tells you IMDS is reachable from pods, which is worth fixing separately.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>SDKs walk a credential chain. Without a pod role, they fall back to the node's role through IMDS.</li>
+            <li>Block that fall-back: IMDSv2 with hop limit 1, so a misconfigured pod fails loudly.</li>
+            <li>IRSA: OIDC provider, service account annotation, and a trust policy that names the exact service account.</li>
+            <li>Pod Identity: agent add-on plus an association. Simpler, and the trust policy is reusable across clusters.</li>
+            <li>Both inject settings at pod creation, so restart after changes. Debug with <code>get-caller-identity</code> from inside the pod.</li>
+          </ul>
+        </div>
+        <p>Next: the walk-in fridges, and why they won't follow a pod to another floor.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ACCT = "111122223333";
+    let sub = false, old = false, hop = false, fresh = true;
+    function run() {
+      const mode = $("mode").value;
+      let out = "$ aws s3 cp s3://biryani-menus/today.json -\n";
+      const node = () => hop
+        ? `An error occurred (AccessDenied) when calling the GetObject operation: User: arn:aws:sts::${ACCT}:assumed-role/food-court-node-role/i-0a1b2c3d4e5f is not authorized to perform: s3:GetObject\n\n`
+        : "Unable to locate credentials. You can configure credentials by running \"aws configure\".\n\n";
+      const why = hop ? "The SDK fell all the way through the chain to IMDS and borrowed the node's role, which can't read the bucket. Every pod on this node can use that role." :
+        "The SDK fell through to IMDS, but hop limit 1 blocks pods from reaching it. A loud failure, which is what you want from a misconfigured pod.";
+      if (mode !== "none" && !fresh) {
+        out += node() + "The setup exists, but this pod was created before it. Nothing was injected into its environment. " + why;
+      } else if (mode === "none") {
+        out += node() + "No pod role configured. " + why;
+      } else if (mode === "irsa" && sub) {
+        out += "An error occurred (AccessDenied) when calling the AssumeRoleWithWebIdentity operation: Not authorized to perform sts:AssumeRoleWithWebIdentity\n\n" +
+          "IRSA was injected and the SDK tried it, but the role's trust policy names system:serviceaccount:orders:biryani-expres. IAM rejects the token.";
+      } else if (mode === "podid" && old) {
+        out += node() + "The agent injected AWS_CONTAINER_CREDENTIALS_FULL_URI, but this SDK version doesn't know that provider, so it skipped it. " + why;
+      } else {
+        out += `{"date":"2026-12-09","dishes":["chicken dum biryani","mirchi ka salan", ...]}\n\n` +
+          `Credentials from ${mode === "irsa" ? "IRSA (web identity token)" : "EKS Pod Identity (agent)"}: assumed-role/biryani-menus-reader.` +
+          (mode === "podid" && sub ? " (Pod Identity doesn't use the OIDC sub condition, so the typo doesn't matter here.)" : "");
+      }
+      $("out").textContent = out;
+    }
+    const toggle = (id, label, set) => ($(id).onclick = () => { const v = set(); $(id).textContent = `${label}: ${v ? "on" : "off"}`; $(id).classList.toggle("ghost", !v); });
+    toggle("sub", "Trust policy sub typo", () => (sub = !sub));
+    toggle("old", "Old SDK (pre Pod Identity)", () => (old = !old));
+    toggle("hop", "IMDS reachable from pods", () => (hop = !hop));
+    toggle("fresh", "Pod restarted after setup", () => (fresh = !fresh));
+    $("fresh").classList.remove("ghost");
+    $("go").onclick = run;
+  </script>
+</body>
+</html>

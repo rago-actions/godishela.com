@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/eks/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests, limits &amp; QoS · EKS Food Court · Ramesh Godishela</title>
+  <meta name="description" content="What Kubernetes requests and limits really do: OOMKilled and exit code 137, CPU throttling, QoS classes, node-pressure eviction, overcommit, and LimitRange defaults.">
+  <meta property="og:title" content="Requests, limits &amp; QoS · EKS Food Court">
+  <meta property="og:description" content="OOMKilled, CPU throttling, QoS classes, and which pod the kubelet evicts first when a node runs out of memory.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/eks/resources.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="eks.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">EKS Food Court</a><a href="incidents.html">Incidents</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 4 · Running pods</p>
+        <h1>Booked counter space and the hard edge</h1>
+        <p class="lede">Every container can say two things about CPU and memory: how much it needs (the <strong>request</strong>) and the most it may ever use (the <strong>limit</strong>). They sound similar and do completely different jobs. Requests decide where a pod lands and who gets evicted first. Limits decide when the kernel kills or slows it. Most "random" restarts and slowdowns on a cluster come from mixing the two up.</p>
+
+        <div class="alert"><b>PAGE</b> food-court-prod · biryani-express restarts 14 in 1h · p99 1.8s between restarts
+          <p><code>kubectl get pods</code> shows the restarts climbing on every replica. The JVM heap graph looks healthy, and there's no <code>OutOfMemoryError</code> in the logs.</p>
+        </div>
+
+        <h2>Requests and limits</h2>
+        <pre class="term">resources:
+  requests:
+    cpu: 500m          <span class="note"># half a core, booked for scheduling</span>
+    memory: 1536Mi
+  limits:
+    memory: 2Gi        <span class="note"># hard cap: above this, the kernel kills the container</span>
+                       <span class="note"># no CPU limit on purpose (see below)</span></pre>
+        <ul>
+          <li><strong>Requests</strong> are a reservation. The scheduler only puts a pod on a node whose unreserved capacity covers its requests (<a href="scheduling.html">scheduling chapter</a>). At run time, CPU requests also set the container's share of CPU when the node is busy.</li>
+          <li><strong>Limits</strong> are a ceiling the kernel enforces through cgroups. Memory and CPU behave very differently when you hit one.</li>
+        </ul>
+        <div class="kitchen">
+          <p>The request is the counter space a station books with the mall manager. The manager only seats a new station in a stall that still has that much unbooked counter. The limit is the edge of the counter. Spill over it with CPU and the station is made to wait its turn. Spill over it with memory and security removes the station on the spot.</p>
+        </div>
+
+        <h2>Memory limit: OOMKilled</h2>
+        <pre class="term">$ kubectl describe pod biryani-express-7d9f-x2k -n orders
+    State:          Running
+      Started:      Wed, 09 Dec 2026 10:42:07 +0000
+    Last State:     Terminated
+      Reason:       <span class="hl">OOMKilled</span>
+      Exit Code:    <span class="hl">137</span>
+    Restart Count:  14
+    Limits:
+      memory:  2Gi</pre>
+        <ol class="notes">
+          <li>When a container's memory goes over its limit, the Linux kernel's OOM killer kills a process in it, usually the main one. Kubernetes reports <code>OOMKilled</code>, and exit code 137 means "killed by signal 9" (128 + 9).</li>
+          <li>This is not Java's <code>OutOfMemoryError</code>. The heap can be fine while heap plus metaspace, thread stacks, direct buffers, and the code cache go over the limit. That's the whole <a href="/jvm/native-memory.html">native memory chapter</a> in JVM Kitchen. Keep <code>-Xmx</code> (or <code>MaxRAMPercentage</code>) well under the limit, often around 70–75%.</li>
+          <li>Memory can't be throttled, only taken away. That's why the limit is a hard kill and not a slowdown.</li>
+        </ol>
+
+        <h2>CPU limit: throttling</h2>
+        <p>A CPU limit is enforced as a quota per 100&nbsp;ms period. A container with <code>limits.cpu: 1</code> may use 100&nbsp;ms of CPU time per period, spread across any number of threads. A JVM with 20 busy threads can burn that in 5&nbsp;ms of wall time, then sits frozen for the other 95&nbsp;ms. Nothing is killed. Requests just get slow, and the CPU graph looks like it's "only" at 60%. JVM Kitchen's <a href="/jvm/cpu.html">CPU chapter</a> shows how to read <code>nr_throttled</code> and <code>throttled_usec</code> in <code>cpu.stat</code>.</p>
+        <p>A common pattern: always set a CPU request, set a memory limit, and leave out the CPU limit, or set it well above the request. The request already protects neighbours when the node is busy, because CPU is shared in proportion to requests. Some teams still set CPU limits for predictable billing or noisy multi-tenant clusters. If you do, watch the throttling metric (<code>container_cpu_cfs_throttled_periods_total</code> in cAdvisor).</p>
+
+        <h2>QoS classes</h2>
+        <p>Kubernetes sorts every pod into one of three Quality of Service classes, purely from its requests and limits:</p>
+        <ul>
+          <li><strong>Guaranteed</strong>: every container has CPU and memory limits, and requests equal to them. Last to be evicted. The kernel OOM killer also avoids it.</li>
+          <li><strong>Burstable</strong>: at least one container has a request or limit, but it's not Guaranteed. Most pods are this.</li>
+          <li><strong>BestEffort</strong>: no requests or limits at all. It gets whatever is left over and is first to go when the node runs short.</li>
+        </ul>
+        <pre class="term">$ kubectl get pod biryani-express-7d9f-x2k -n orders -o jsonpath='{.status.qosClass}'
+Burstable</pre>
+
+        <h2>Node pressure: eviction</h2>
+        <p>Limits protect a node from one container. They don't stop the node itself from running out, because Kubernetes lets the sum of <em>limits</em> exceed the node's capacity. Only the sum of <em>requests</em> must fit. That's <strong>overcommit</strong>: it's normal, and it means several Burstable pods growing at once can fill the node.</p>
+        <p>When free memory on the node drops below the kubelet's eviction threshold (by default around <code>memory.available&lt;100Mi</code>, and similar thresholds exist for disk and inodes), the kubelet starts evicting pods to save the node. It picks roughly in this order:</p>
+        <ol>
+          <li>Pods using more memory than they requested, before pods within their request. BestEffort pods requested nothing, so all their usage counts as "over."</li>
+          <li>Among those, lower <code>priorityClassName</code> first.</li>
+          <li>Then the pod furthest over its request.</li>
+        </ol>
+        <pre class="term">$ kubectl get events -n orders --field-selector reason=Evicted
+LAST SEEN   TYPE      REASON    OBJECT                        MESSAGE
+2m          Warning   Evicted   pod/chai-stall-5b8c-q9z       The node was low on resource: memory. Threshold quantity: 100Mi, available: 84Mi. Container chai was using 1536Mi, request is 0, has larger consumption of memory.</pre>
+        <ol class="notes">
+          <li>An evicted pod is not restarted in place. Its controller creates a replacement, which goes back through the scheduler, maybe to another node.</li>
+          <li>If memory fills faster than the kubelet can react, the kernel OOM killer gets there first and kills a process directly. It prefers BestEffort and avoids Guaranteed too.</li>
+          <li>The easiest way to stay out of this: set memory requests close to real usage. A request far below what the pod actually uses makes it a prime eviction candidate and lets the scheduler overpack the node.</li>
+        </ol>
+
+        <h2>Namespace defaults: LimitRange and ResourceQuota</h2>
+        <p>A <code>LimitRange</code> fills in default requests and limits for containers that don't set them, and can enforce minimums and maximums. A <code>ResourceQuota</code> caps the total requests and limits of a namespace. Once a quota covers memory or CPU, pods without those values are rejected, so the two are usually used together. If a pod suddenly has limits nobody wrote in its YAML, check <code>kubectl get limitrange -n orders</code>.</p>
+
+        <div class="sim" id="sim">
+          <h3>Sim: a stall runs out of memory</h3>
+          <p>One node with 8&nbsp;GiB for pods, and four stations on it. The kubelet evicts when less than 0.5&nbsp;GiB is free (a teaching threshold). Feed biryani-express more traffic and watch which station goes first, then turn on a memory limit for it. Teaching numbers.</p>
+          <div class="controls">
+            <button class="btn danger" id="grow" type="button">Lunch rush: biryani +0.5 GiB</button>
+            <button class="btn ghost" id="limit" type="button">biryani memory limit 3 GiB: off</button>
+            <button class="btn ghost" id="reset" type="button">Reset node</button>
+          </div>
+          <p><strong>Node memory used</strong> <span id="memTxt"></span></p>
+          <div class="meter"><i id="mem" style="width:0%"></i></div>
+          <p></p>
+          <div class="readout" id="out" aria-live="polite"></div>
+
+          <p><strong>A pod shows <code>Reason: OOMKilled</code>, <code>Exit Code: 137</code>, and no eviction event. What happened?</strong></p>
+          <div class="choices" data-answer="2">
+            <button type="button">The kubelet evicted it because the node was low on memory.</button>
+            <button type="button">The JVM threw <code>OutOfMemoryError</code> and exited.</button>
+            <button type="button">The container went over its own memory limit and the kernel killed it.</button>
+            <button type="button">The CPU limit was too low.</button>
+          </div>
+          <p class="verdict" hidden><strong>Right.</strong> OOMKilled with exit 137 is the kernel enforcing the container's memory limit. It restarts in place, which bumps the restart count. Eviction is different: the kubelet removes the whole pod, records an <code>Evicted</code> event, and the controller creates a new one.</p>
+        </div>
+
+        <div class="takeaways">
+          <h2>What you just saw</h2>
+          <ul>
+            <li>Requests are for scheduling and sharing. Limits are a hard ceiling the kernel enforces.</li>
+            <li>Over the memory limit: OOMKilled, exit 137, restart in place. Over the CPU limit: throttled, never killed.</li>
+            <li>QoS class comes from requests and limits. BestEffort goes first, Guaranteed goes last.</li>
+            <li>Under node pressure, the kubelet evicts pods using the most memory above their request. Honest memory requests keep you off that list.</li>
+          </ul>
+        </div>
+        <p>Next: one pod has the right size. Now how many pods should there be?</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← EKS Food Court</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="eks.js"></script>
+  <script>
+    // Node has 8 GiB for pods; kubelet evicts when free < 0.5 GiB. Ranking: usage above request first, then most above request.
+    const $ = (id) => document.getElementById(id);
+    const CAP = 8, THRESH = 0.5;
+    let pods, limitOn = false, log;
+    const reset = () => {
+      pods = [
+        { name: "chai-stall", qos: "BestEffort", req: 0, use: 1.5, alive: true, restarts: 0 },
+        { name: "biryani-express", qos: "Burstable", req: 1.5, use: 2.0, alive: true, restarts: 0 },
+        { name: "payments", qos: "Guaranteed", req: 2, use: 2, alive: true, restarts: 0 },
+        { name: "dosa-corner", qos: "Burstable", req: 2, use: 1.5, alive: true, restarts: 0 },
+      ];
+      log = "Node is fine. Press Lunch rush.";
+      draw();
+    };
+    const used = () => pods.filter((p) => p.alive).reduce((a, p) => a + p.use, 0);
+    function grow() {
+      const b = pods[1];
+      if (!b.alive) { log = "biryani-express was evicted. Its replacement is Pending on another node. Reset to try again."; return draw(); }
+      b.use += 0.5;
+      log = `biryani-express now uses ${b.use.toFixed(1)} GiB.`;
+      if (limitOn && b.use > 3) {
+        b.restarts++; b.use = 2.0;
+        log += `\nbiryani-express: OOMKilled, exit code 137 (over its 3 GiB limit). Restarted in place, restart #${b.restarts}. Nothing else on the node noticed.`;
+        return draw();
+      }
+      const free = CAP - used();
+      if (free < THRESH) {
+        const cands = pods.filter((p) => p.alive && p.use > p.req).sort((x, y) => (y.use - y.req) - (x.use - x.req));
+        const v = cands[0];
+        v.alive = false;
+        log += `\nNode free memory ${free.toFixed(1)} GiB < ${THRESH} GiB. Kubelet evicts ${v.name} (${v.qos}): using ${v.use.toFixed(1)} GiB, request ${v.req} GiB, ${(v.use - v.req).toFixed(1)} GiB over.` +
+          (v.name === "chai-stall" ? "\nchai-stall did nothing wrong. It requested nothing, so all of its memory counts as over-request." :
+           "\nNow biryani-express itself is furthest over its request. payments (Guaranteed) and dosa-corner (under its request) are safe.");
+      }
+      draw();
+    }
+    function draw() {
+      const u = used();
+      $("mem").style.width = Math.min(100, (u / CAP) * 100) + "%";
+      $("memTxt").textContent = `${u.toFixed(1)} / ${CAP} GiB`;
+      const rows = pods.map((p) => `${p.name.padEnd(16)} ${p.qos.padEnd(11)} req ${p.req.toFixed(1)}  use ${p.alive ? p.use.toFixed(1) : " - "}  ${p.alive ? "Running" : "Evicted"}${p.restarts ? `  restarts ${p.restarts}` : ""}`);
+      $("out").textContent = "STATION          QOS         GiB\n" + rows.join("\n") + "\n\n" + log;
+    }
+    $("grow").onclick = grow;
+    $("limit").onclick = () => { limitOn = !limitOn; $("limit").textContent = `biryani memory limit 3 GiB: ${limitOn ? "on" : "off"}`; $("limit").classList.toggle("ghost", !limitOn); };
+    $("reset").onclick = reset;
+    reset();
+  </script>
+</body>
+</html>
