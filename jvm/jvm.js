@@ -51,3 +51,13 @@ document.querySelectorAll(".choices").forEach((box) => {
     if (n === answer && verdict) verdict.hidden = false;
   }));
 });
+
+// Page-turn direction: going to an earlier chapter (or the hub) turns the page back.
+window.addEventListener("pagereveal", (e) => {
+  if (!e.viewTransition || !document.referrer) return;
+  const order = (url) => {
+    const f = new URL(url).pathname.split("/").pop() || "index.html";
+    return f === "incidents.html" ? CHAPTERS.length : CHAPTERS.findIndex(([c]) => c === f);
+  };
+  if (order(location.href) < order(document.referrer)) e.viewTransition.types.add("back");
+});
