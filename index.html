@@ -14,23 +14,23 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ramesh Godishela, Lead Software Engineer, App Performance at Salesforce">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
-      --bg: #faf8f2;
-      --card: #fff;
+      --bg: #f3ecdf;
+      --card: #fbf7ef;
       --fg: #000;
       --muted: #3f3f46;
       --line: #000;
-      --accent: #fe308a;
-      --accent2: #febf03;
-      --sun: #febf03;
-      --sun-pale: #feefc0;
-      --berry-pale: #fecbe1;
+      --accent: #ff6347;
+      --accent2: #228b22;
+      --sun: #228b22;
+      --sun-pale: #dcebd5;
+      --berry-pale: #e8dcc4;
       --serif: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --sans: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --arcade: "Press Start 2P", monospace;
@@ -274,12 +274,12 @@
 
     :is(.project, .card, .quote):nth-child(5n+1) { --tint: var(--sun-pale); }
     :is(.project, .card, .quote):nth-child(5n+2) { --tint: var(--berry-pale); }
-    :is(.project, .card, .quote):nth-child(5n+3) { --tint: #cefafe; }
-    :is(.project, .card, .quote):nth-child(5n+4) { --tint: #fff; }
+    :is(.project, .card, .quote):nth-child(5n+3) { --tint: #c9dcc1; }
+    :is(.project, .card, .quote):nth-child(5n+4) { --tint: var(--card); }
     :is(.project, .card, .quote):nth-child(5n+5) { --tint: #fef5e6; }
-    .project, .face, .quote, .feature { background: var(--tint, #fff); border: 2px solid #000; box-shadow: 6px 6px 0 #000; }
+    .project, .face, .quote, .feature { background: var(--tint, var(--card)); border: 2px solid #000; box-shadow: 6px 6px 0 #000; }
     .feature { --tint: var(--sun-pale); }
-    .project:hover, .project:focus-visible { background: var(--tint, #fff); transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000; }
+    .project:hover, .project:focus-visible { background: var(--tint, var(--card)); transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #000; }
     .project h3, .feature h3, .face h3, .timeline h3, .stats b { font-weight: 800; }
     .stats b { color: #000; }
     .stats div:nth-child(even) b { color: #000; }
@@ -289,11 +289,11 @@
 
     .btn { background: var(--sun); color: #000; border: 2px solid #000; box-shadow: 3px 3px 0 #000; font-weight: 700; border-radius: 12px; }
     .btn:hover, .btn:focus-visible { filter: none; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
-    .btn.ghost { background: #fff; color: #000; border-color: #000; }
+    .btn.ghost { background: var(--card); color: #000; border-color: #000; }
     .btn.ghost:hover, .btn.ghost:focus-visible { background: var(--berry-pale); color: #000; border-color: #000; }
-    .flip, .arrow { background: #fff; color: #000; border: 2px solid #000; font-weight: 700; }
+    .flip, .arrow { background: var(--card); color: #000; border: 2px solid #000; font-weight: 700; }
     .flip:hover, .flip:focus-visible, .arrow:hover, .arrow:focus-visible { background: var(--sun); color: #000; border-color: #000; }
-    .arrow:disabled { background: #fff; color: #000; border-color: #000; }
+    .arrow:disabled { background: var(--card); color: #000; border-color: #000; }
     .dots button::before { background: #00000033; }
     .dots button[aria-current="true"]::before { background: #000; }
     .socials a:hover, .socials a:focus-visible, .quote-nav .more:hover, .quote-nav .more:focus-visible { color: #000; text-decoration: underline 3px var(--accent); }
@@ -301,12 +301,12 @@
 
     /* Metric tiles + cluster bars */
     .stats { gap: 0; border: 2px solid #000; border-radius: 12px; overflow: hidden; }
-    .stats > div { display: flex; flex-direction: column; padding: 1rem 1.1rem 1.1rem; border-right: 2px solid #000; background: #fff; }
+    .stats > div { display: flex; flex-direction: column; padding: 1rem 1.1rem 1.1rem; border-right: 2px solid #000; background: var(--card); }
     .stats > div:last-child { border-right: 0; }
     .stats > div:nth-child(1) { background: var(--sun); }
     .stats > div:nth-child(2) { background: var(--berry-pale); }
-    .stats > div:nth-child(3) { background: #cefafe; }
-    .stats > div:nth-child(4) { background: #fff; }
+    .stats > div:nth-child(3) { background: #c9dcc1; }
+    .stats > div:nth-child(4) { background: var(--card); }
     .stats small { font: 700 0.7rem var(--arcade); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1.25rem; }
     .stats b { font-size: 2.75rem; font-weight: 900; margin-bottom: 0.4rem; }
     .stats span { color: #000; }
@@ -314,8 +314,8 @@
     .fleet-title { margin: 0 0 0.75rem; font-weight: 800; font-size: 1.15rem; }
     .fleet-title span { font: 400 0.7rem var(--arcade); color: var(--muted); margin-left: 0.5rem; }
     .bar-row { display: grid; grid-template-columns: 6.5rem 1fr 2.5rem; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; font-weight: 700; }
-    .bar { height: 1.6rem; border: 2px solid #000; border-radius: 8px; background: #fff; overflow: hidden; }
-    .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--sun)); border-right: 2px solid #000; }
+    .bar { height: 1.6rem; border: 2px solid #000; border-radius: 8px; background: var(--card); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--sun); border-right: 2px solid #000; }
     .bar-row b { text-align: right; font-size: 1.15rem; }
     @media (max-width: 860px) {
       .stats > div:nth-child(2) { border-right: 0; }
@@ -334,10 +334,10 @@
 
     /* Top-of-page metrics dashboard */
     .dash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 0 0 3rem; border: 2px solid #000; border-radius: 12px; overflow: hidden; background: #000; }
-    .dash a { display: flex; flex-direction: column; padding: 1rem 1.1rem 1.1rem; color: #000; text-decoration: none; background: #fff; }
+    .dash a { display: flex; flex-direction: column; padding: 1rem 1.1rem 1.1rem; color: #000; text-decoration: none; background: var(--card); }
     .dash a:nth-child(4n+1) { background: var(--sun); }
     .dash a:nth-child(4n+2) { background: var(--berry-pale); }
-    .dash a:nth-child(4n+3) { background: #cefafe; }
+    .dash a:nth-child(4n+3) { background: #c9dcc1; }
     .dash a:hover, .dash a:focus-visible { background: #000; color: #fff; }
     .dash a:hover :is(b, span), .dash a:focus-visible :is(b, span) { color: #fff; }
     .dash small { font: 700 0.7rem var(--arcade); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1rem; }

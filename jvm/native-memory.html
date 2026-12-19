@@ -12,11 +12,11 @@
   <meta property="og:url" content="https://godishela.com/jvm/native-memory.html">
   <meta property="og:image" content="https://godishela.com/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23febf03' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
   <link rel="stylesheet" href="../writing/style.css">
   <link rel="stylesheet" href="jvm.css">
   <style>
-    .stack { display: flex; height: 2.2rem; border: 2px solid #000; border-radius: 6px; overflow: hidden; background: #fff; position: relative; }
+    .stack { display: flex; height: 2.2rem; border: 2px solid #000; border-radius: 6px; overflow: hidden; background: var(--card); position: relative; }
     .stack i { height: 100%; transition: width 0.3s; border-right: 1px solid #000; }
     .stack .limit { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--bad); border: 0; }
     .legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem; margin: 0.5rem 0; }
@@ -145,8 +145,8 @@ Total: reserved=3489201KB <span class="hl">+142310KB</span>, committed=1873420KB
   <script>
     // MB per area. One tick = 10 simulated minutes. "malloc" is invisible to NMT.
     const LIMIT = 2048, $ = (id) => document.getElementById(id);
-    const AREAS = [["heap", "Java Heap", "#fe308a"], ["meta", "Metaspace", "#a78bfa"], ["thread", "Thread", "#60a5fa"],
-      ["other", "Other (direct)", "#febf03"], ["code", "Code", "#34d399"], ["gc", "GC", "#94a3b8"], ["malloc", "glibc malloc (not in NMT)", "#111214"]];
+    const AREAS = [["heap", "Java Heap", "#ff6347"], ["meta", "Metaspace", "#a78bfa"], ["thread", "Thread", "#60a5fa"],
+      ["other", "Other (direct)", "#228b22"], ["code", "Code", "#34d399"], ["gc", "GC", "#94a3b8"], ["malloc", "glibc malloc (not in NMT)", "#111214"]];
     const leak = { lDirect: false, lClass: false, lThread: false, lMalloc: false, arena: false };
     let m, base, threads, t, timer = null, dead = false;
     function reset() {
