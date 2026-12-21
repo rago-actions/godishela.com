@@ -99,7 +99,7 @@ html:active-view-transition-type(back)::view-transition-new(root) { z-index: 1; 
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* Soft theme palette */
-:root { --s-bg: #efe8de; --s-hi: #fffaf2; --s-lo: #cfc4b4; --s-fg: #2b211a; --s-muted: #6a5d52; --s-accent: #9c3d07; --s-tint: #f7d9bf; --s-tint2: #f3e3c9; }
+:root { --s-bg: #f6eee2; --s-hi: #fffaf3; --s-lo: #d9cbb8; --s-fg: #2a1610; --s-muted: #6b4f43; --s-accent: #b52b0c; --s-tint: #ffd9c9; --s-tint2: #ffe7a8; }
 
 /* Soft (neumorphic) theme, matching the home page. Palette comes from --s-* variables set above. */
 :root {

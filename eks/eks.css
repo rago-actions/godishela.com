@@ -82,7 +82,7 @@ details.incident summary { cursor: pointer; font-weight: 800; }
 .verdict { font-size: 0.95rem; }
 
 /* Soft theme palette */
-:root { --s-bg: #e4e9f0; --s-hi: #ffffff; --s-lo: #bfc9d6; --s-fg: #142033; --s-muted: #536175; --s-accent: #0a5fb4; --s-tint: #cfe0f5; --s-tint2: #fbe7c2; }
+:root { --s-bg: #ebe8f4; --s-hi: #ffffff; --s-lo: #c9c3dc; --s-fg: #1c1433; --s-muted: #5a5275; --s-accent: #5b21b6; --s-tint: #e0d4ff; --s-tint2: #d3f1ec; }
 
 /* Soft (neumorphic) theme, matching the home page. Palette comes from --s-* variables set above. */
 :root {
