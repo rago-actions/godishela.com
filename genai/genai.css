@@ -16,7 +16,7 @@ header nav a:hover, header nav a:focus-visible, header nav a[aria-current="page"
 
 /* Kitchen analogy box */
 .kitchen { border: 2px solid #000; border-radius: 12px; background: var(--berry-pale); padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
-.kitchen::before { content: "🧪 In plain words"; display: block; font-weight: 800; margin-bottom: 0.35rem; }
+.kitchen::before { content: "🧪 In the lab"; display: block; font-weight: 800; margin-bottom: 0.35rem; }
 .kitchen p:last-child { margin-bottom: 0; }
 
 /* Annotated terminal output */

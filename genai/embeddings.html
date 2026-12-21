@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/genai/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings &amp; vector stores · GenAI Lab · Ramesh Godishela</title>
+  <meta name="description" content="Embeddings and vector databases: embedding methods, contrastive training, ANN search with HNSW, IVF and ScaNN, RAG, and the tradeoffs.">
+  <meta property="og:title" content="Embeddings &amp; vector stores · GenAI Lab">
+  <meta property="og:description" content="Embedding methods, vector search algorithms, RAG, and their tradeoffs.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/genai/embeddings.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="genai.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">GenAI Lab</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 1 · Embeddings &amp; vector stores</p>
+        <h1>Coordinates for meaning</h1>
+        <p class="lede">Keyword search finds the words you typed. Embedding search finds what you meant. This chapter covers how text becomes vectors, how a vector index finds the nearest ones among millions in milliseconds, and how that powers retrieval-augmented generation.</p>
+
+        <div class="alert"><b>TASK</b> Runbook search returns nothing for "pods keep restarting"
+          <p>The right runbook is titled "CrashLoopBackOff remediation". Not one word overlaps, so keyword search misses it.</p>
+        </div>
+
+        <h2>What an embedding is</h2>
+        <p>An <strong>embedding</strong> is a list of numbers (a vector) that captures what a piece of text, an image or a product means. Similar things get nearby vectors. Distance is usually <strong>cosine similarity</strong> or dot product. "pods keep restarting" and "CrashLoopBackOff remediation" land close together.</p>
+
+        <h2>Embedding methods</h2>
+        <ul>
+          <li><strong>Word vectors</strong> (word2vec, GloVe): one vector per word, no context.</li>
+          <li><strong>Sentence encoders</strong> (Sentence-BERT and successors): one vector per sentence or passage, context-aware.</li>
+          <li><strong>LLM-based embedders</strong>: today's top models on benchmarks like MTEB.</li>
+          <li><strong>Multimodal</strong>: text and images in one shared space, so a text query can find a photo.</li>
+        </ul>
+        <p>Most text embedders are trained with <strong>contrastive learning</strong>: pull matching pairs (question and answer) together, push random pairs apart.</p>
+
+        <h2>Vector search</h2>
+        <p>Comparing a query with every vector is exact but slow at scale. <strong>Approximate nearest neighbour</strong> (ANN) indexes trade a little recall for a lot of speed.</p>
+        <ul>
+          <li><strong>HNSW</strong>: a layered graph. Start at the top, hop toward the query, drop a layer, repeat. Fast and accurate, memory-hungry.</li>
+          <li><strong>IVF</strong>: cluster the vectors, only search the few clusters nearest the query.</li>
+          <li><strong>Product quantization</strong> and <strong>ScaNN</strong>: compress vectors so more fit in memory and distances are cheaper.</li>
+        </ul>
+        <p><strong>Vector databases</strong> add what an index lacks: storage, metadata filters, updates, replication, access control. Options range from a library (FAISS) to a Postgres extension (pgvector) to managed services (Vertex AI Vector Search and others).</p>
+
+        <h2>RAG</h2>
+        <p><strong>Retrieval-augmented generation</strong>: embed the question, fetch the closest chunks, paste them into the prompt, and ask the model to answer only from them. It grounds answers in your data, keeps them current without retraining, and lets you cite sources.</p>
+
+        <h2>Tradeoffs</h2>
+        <ul>
+          <li><strong>Recall vs latency vs memory</strong>: every ANN index sits on this triangle. Measure recall on your own queries.</li>
+          <li><strong>Chunk size</strong>: small chunks match precisely but lose context; big chunks keep context but dilute the match.</li>
+          <li><strong>Hybrid search</strong>: vectors miss exact tokens like error codes and part numbers. Combine with keyword search (BM25) and re-rank.</li>
+          <li><strong>Long context isn't free</strong>: models use the start and end of a long prompt better than the middle. Retrieval still matters.</li>
+        </ul>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://www.kaggle.com/whitepaper-embeddings-and-vector-stores"><strong>Whitepaper: Embeddings &amp; Vector Stores</strong></a> (Google)</li>
+          <li><a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a> (Reimers &amp; Gurevych, 2019)</li>
+          <li><a href="https://arxiv.org/abs/2210.07316">MTEB: Massive Text Embedding Benchmark</a> (2022)</li>
+          <li><a href="https://arxiv.org/abs/1603.09320">HNSW: Hierarchical Navigable Small World graphs</a> (Malkov &amp; Yashunin, 2016)</li>
+          <li><a href="https://arxiv.org/abs/1908.10396">ScaNN: Anisotropic Vector Quantization</a> (Guo et al., 2019)</li>
+          <li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation</a> (Lewis et al., 2020)</li>
+          <li><a href="https://arxiv.org/abs/2212.10496">HyDE: Precise Zero-Shot Dense Retrieval</a> (Gao et al., 2022)</li>
+          <li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a> (Liu et al., 2023)</li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>Embeddings turn meaning into vectors; nearby vectors mean similar things.</li>
+            <li>ANN indexes (HNSW, IVF, ScaNN) trade a little recall for big speed. Measure it.</li>
+            <li>RAG grounds the model in your data and lets it cite sources.</li>
+            <li>Use hybrid search for exact terms, and tune chunk size on real queries.</li>
+          </ul>
+        </div>
+        <p>Next: the model can read your data. Agents let it act on it.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← GenAI Lab</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="genai.js"></script>
+</body>
+</html>

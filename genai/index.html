@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <base href="/genai/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GenAI Lab: foundation models, embeddings, agents and MLOps · Ramesh Godishela</title>
-  <meta name="description" content="A free study guide to generative AI: how LLMs work, prompt engineering, embeddings and vector databases, AI agents, domain-specific LLMs, and MLOps for GenAI, with the whitepapers and papers worth reading.">
+  <meta name="description" content="Learn generative AI in six chapters: how LLMs work, prompt engineering, embeddings and vector databases, AI agents, domain-specific LLMs, and MLOps for GenAI, with the whitepapers worth reading.">
   <meta property="og:title" content="GenAI Lab">
-  <meta property="og:description" content="Foundation models, prompting, embeddings, agents, domain LLMs and MLOps. Six modules, a capstone, and the whitepapers to read.">
+  <meta property="og:description" content="Foundation models, prompting, embeddings, agents, domain LLMs and MLOps. Six chapters, a capstone, and the whitepapers to read.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://godishela.com/genai/">
   <meta property="og:image" content="https://godishela.com/og.png">
@@ -21,203 +22,65 @@
   <div class="wrap wide">
     <header>
       <a class="logo" href="/" aria-label="Home">RG</a>
-      <nav><a href="#path" aria-current="page">GenAI Lab</a><a href="#capstone">Capstone</a><a href="#reading">Reading list</a></nav>
+      <nav><a href="index.html" aria-current="page">GenAI Lab</a><a href="index.html#reading">Reading list</a></nav>
     </header>
     <main>
       <article>
-        <p class="meta">Free · self-paced · six modules and a capstone</p>
+        <p class="meta">Free · self-paced · no ML background needed</p>
         <h1>GenAI Lab</h1>
-        <p class="lede">A study guide to generative AI for engineers. It starts with how a large language model turns text into text and ends with running GenAI in production. Each module explains the idea in plain words, lists the terms you need, and points to the <strong>whitepaper</strong> and papers worth reading.</p>
+        <p class="lede">Learn generative AI by hiring a very well-read intern. You start with how a large language model turns text into text, teach it to find your data and use tools, send it to specialist school, and end by keeping it reliable in production. Every chapter opens with a real task and ends with the <strong>whitepaper</strong> to read next.</p>
 
         <div class="kitchen">
-          <p>An <strong>LLM</strong> is a very well-read intern who guesses the next word. A <strong>prompt</strong> is the brief you hand them. <strong>Embeddings</strong> turn meaning into coordinates, so "car" lands near "automobile". A <strong>vector database</strong> is the library index that finds the nearest coordinates fast. An <strong>agent</strong> is the intern with a phone, a browser and a to-do list. A <strong>domain LLM</strong> is the intern after medical or security school. <strong>MLOps</strong> is everything that keeps them reliable once real customers are watching.</p>
+          <p>An <strong>LLM</strong> is an intern who has read everything and guesses the next word. A <strong>prompt</strong> is the brief you hand them. <strong>Embeddings</strong> turn meaning into coordinates, so "car" lands near "automobile". A <strong>vector database</strong> is the library index that finds the nearest coordinates fast. An <strong>agent</strong> is the intern with a phone, a browser and a to-do list. A <strong>domain LLM</strong> is the intern after medical or security school. <strong>MLOps</strong> is everything that keeps them reliable once real customers are watching.</p>
         </div>
 
-        <p>The modules follow the structure of Google and Kaggle's <a href="https://www.kaggle.com/learn-guide/5-day-genai">5-Day Gen AI Intensive</a>. The seven whitepapers are written by Google and hosted free on Kaggle. The summaries here are my own.</p>
-
-        <h2 id="path">The path</h2>
+        <h2>The path</h2>
         <ul class="path">
-          <li><a href="#foundations"><span class="num">01</span><h3>Foundation models &amp; prompting</h3><p>Transformers, fine-tuning, faster inference, reasoning models, and how to write prompts that work.</p></a></li>
-          <li><a href="#embeddings"><span class="num">02</span><h3>Embeddings &amp; vector stores</h3><p>How meaning becomes vectors, how vector search finds neighbours, and RAG.</p></a></li>
-          <li><a href="#agents"><span class="num">03</span><h3>Generative AI agents</h3><p>Models, tools and orchestration. Building, evaluating and running agents.</p></a></li>
-          <li><a href="#domain"><span class="num">04</span><h3>Domain-specific LLMs</h3><p>SecLM and Med-PaLM: what it takes to make a model an expert in one field.</p></a></li>
-          <li><a href="#mlops"><span class="num">05</span><h3>MLOps for generative AI</h3><p>Evaluation, versioning, monitoring and governance, with Vertex AI as the example.</p></a></li>
-          <li><a href="#capstone"><span class="num">06</span><h3>Capstone project</h3><p>Build one small, real GenAI app end to end and write it up.</p></a></li>
+          <li><a href="foundations.html"><span class="num">00</span><h3>Foundation models &amp; prompting</h3><p>Transformers, fine-tuning, faster inference, reasoning models, and prompts that work.</p></a></li>
+          <li><a href="embeddings.html"><span class="num">01</span><h3>Embeddings &amp; vector stores</h3><p>How meaning becomes vectors, how vector search finds neighbours, and RAG.</p></a></li>
+          <li><a href="agents.html"><span class="num">02</span><h3>Generative AI agents</h3><p>Model, tools, orchestration, memory. Building and evaluating agents. Agentspace.</p></a></li>
+          <li><a href="domain.html"><span class="num">03</span><h3>Domain-specific LLMs</h3><p>SecLM and Med-PaLM: what it takes to make a model an expert in one field.</p></a></li>
+          <li><a href="mlops.html"><span class="num">04</span><h3>MLOps for generative AI</h3><p>What to version, evaluate and monitor, with Vertex AI as the example.</p></a></li>
+          <li><a href="capstone.html"><span class="num">05</span><h3>Capstone project</h3><p>Build one small, real GenAI app end to end and write it up.</p></a></li>
         </ul>
+        <p>Chapters follow the structure of Google and Kaggle's <a href="https://www.kaggle.com/learn-guide/5-day-genai">5-Day Gen AI Intensive</a>. The whitepapers are by Google and free on Kaggle. Summaries here are my own.</p>
 
-        <h2 id="foundations">01 · Foundation models &amp; prompt engineering</h2>
-        <p>Every modern LLM is a <strong>transformer</strong>: a stack of layers where each token looks at every other token (<strong>attention</strong>) and decides what matters. It is pre-trained on a huge amount of text to predict the next token. That alone gives a model that can continue text, but not one that follows instructions. Two more steps fix that: <strong>supervised fine-tuning</strong> on example conversations, and <strong>preference tuning</strong> (RLHF or similar) so answers match what people actually want.</p>
-        <ul>
-          <li><strong>Fine-tuning</strong> changes the weights. Full fine-tuning is expensive. <strong>Parameter-efficient</strong> methods like LoRA train a small add-on and freeze the rest, so one base model can carry many cheap adapters.</li>
-          <li><strong>Inference acceleration</strong> makes the same model answer faster or cheaper: quantization (smaller numbers), distillation (a small student copies a big teacher), KV caching, FlashAttention, and speculative decoding (a small model drafts, the big one checks).</li>
-          <li><strong>Reasoning models</strong> are trained to think in steps before answering, often with reinforcement learning on problems that have checkable answers. They spend more compute at answer time to get hard problems right.</li>
-        </ul>
-        <h3>Prompt engineering</h3>
-        <p>A prompt is a program written in English. The model can only use what you give it, so be specific about the task, the context, and the shape of the answer.</p>
-        <ul>
-          <li><strong>Zero-shot</strong>: just the instruction. <strong>Few-shot</strong>: add two to five worked examples. Examples beat descriptions.</li>
-          <li><strong>System prompts and roles</strong> set tone and rules once for the whole conversation.</li>
-          <li><strong>Chain of thought</strong>: ask the model to reason step by step before answering. <strong>Self-consistency</strong>: sample several reasoning paths and take the majority answer. <strong>Tree of thoughts</strong>: explore and prune several paths on purpose.</li>
-          <li><strong>Structured output</strong>: ask for JSON with a schema, then validate it in code.</li>
-          <li><strong>Sampling settings</strong>: temperature, top-k and top-p trade creativity against consistency. Use low temperature for extraction and classification.</li>
-          <li>Treat prompts like code: version them, test them on a fixed set of inputs, and change one thing at a time.</li>
-        </ul>
-        <div class="takeaways">
-          <h2>Read</h2>
-          <ul>
-            <li><a href="https://www.kaggle.com/whitepaper-foundational-llm-and-text-generation"><strong>Whitepaper: Foundational Large Language Models &amp; Text Generation</strong></a> (Google)</li>
-            <li><a href="https://www.kaggle.com/whitepaper-prompt-engineering"><strong>Whitepaper: Prompt Engineering</strong></a> (Google)</li>
-            <li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> (Vaswani et al., 2017): the transformer</li>
-            <li><a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a> (Ouyang et al., 2022): InstructGPT and RLHF</li>
-            <li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a> (Hu et al., 2021)</li>
-            <li><a href="https://arxiv.org/abs/2205.14135">FlashAttention</a> (Dao et al., 2022) and <a href="https://arxiv.org/abs/2211.17192">Speculative Decoding</a> (Leviathan et al., 2022)</li>
-            <li><a href="https://arxiv.org/abs/2201.11903">Chain-of-Thought Prompting</a>, <a href="https://arxiv.org/abs/2205.11916">Zero-Shot Reasoners</a>, <a href="https://arxiv.org/abs/2203.11171">Self-Consistency</a> and <a href="https://arxiv.org/abs/2305.10601">Tree of Thoughts</a></li>
-            <li><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> (2025): reasoning learned through reinforcement learning</li>
-          </ul>
-        </div>
-
-        <h2 id="embeddings">02 · Embeddings &amp; vector stores</h2>
-        <p>An <strong>embedding</strong> is a list of numbers (a vector) that captures what a piece of text, an image or a product means. Similar things get nearby vectors. Distance is usually <strong>cosine similarity</strong> or dot product. This is what lets you search by meaning instead of by keyword.</p>
-        <ul>
-          <li><strong>Embedding methods</strong>: from word2vec and GloVe (one vector per word) to sentence encoders like Sentence-BERT and modern LLM-based embedders. Text, image and multimodal models can share one vector space.</li>
-          <li><strong>Training</strong>: most text embedders use <strong>contrastive learning</strong>. Pull matching pairs (question and answer) together, push random pairs apart.</li>
-          <li><strong>Vector search</strong>: comparing a query with every vector is exact but slow. <strong>Approximate nearest neighbour</strong> (ANN) indexes trade a little recall for a lot of speed: <strong>HNSW</strong> (a layered graph), <strong>IVF</strong> (clusters), and <strong>ScaNN</strong> or product quantization (compressed vectors).</li>
-          <li><strong>Vector databases</strong> add what an index lacks: storage, metadata filters, updates, replication. Options range from a library (FAISS) to an extension (pgvector) to a managed service (Vertex AI Vector Search and others).</li>
-          <li><strong>RAG</strong> (retrieval-augmented generation): embed the question, fetch the closest chunks, paste them into the prompt, and ask the model to answer from them. It grounds answers in your data and lets you cite sources.</li>
-        </ul>
-        <h3>Tradeoffs to know</h3>
-        <ul>
-          <li><strong>Recall vs latency vs memory</strong>: every ANN index sits somewhere on this triangle. Measure recall on your own queries.</li>
-          <li><strong>Chunk size</strong>: small chunks match precisely but lose context; big chunks keep context but dilute the match.</li>
-          <li><strong>Hybrid search</strong>: vectors miss exact terms like error codes and part numbers. Combine with keyword search (BM25) and re-rank.</li>
-          <li><strong>Long context is not free</strong>: models use the start and end of a long prompt better than the middle. Retrieval still matters.</li>
-        </ul>
-        <div class="takeaways">
-          <h2>Read</h2>
-          <ul>
-            <li><a href="https://www.kaggle.com/whitepaper-embeddings-and-vector-stores"><strong>Whitepaper: Embeddings &amp; Vector Stores</strong></a> (Google)</li>
-            <li><a href="https://arxiv.org/abs/1908.10084">Sentence-BERT</a> (Reimers &amp; Gurevych, 2019)</li>
-            <li><a href="https://arxiv.org/abs/1603.09320">HNSW: Hierarchical Navigable Small World graphs</a> (Malkov &amp; Yashunin, 2016)</li>
-            <li><a href="https://arxiv.org/abs/1908.10396">ScaNN: Anisotropic Vector Quantization</a> (Guo et al., 2019)</li>
-            <li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation</a> (Lewis et al., 2020) and <a href="https://arxiv.org/abs/2212.10496">HyDE</a> (Gao et al., 2022)</li>
-            <li><a href="https://arxiv.org/abs/2210.07316">MTEB: Massive Text Embedding Benchmark</a> (2022): how embedders are compared</li>
-            <li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a> (Liu et al., 2023): why long context doesn't replace retrieval</li>
-          </ul>
-        </div>
-
-        <h2 id="agents">03 · Generative AI agents</h2>
-        <p>An <strong>agent</strong> is a model in a loop. It reads the goal, decides on a step, calls a tool, looks at the result, and repeats until it is done. The model supplies judgment; the code around it supplies hands and memory.</p>
+        <h2>Jargon decoder</h2>
+        <p>Twelve words you'll hear in every GenAI design review.</p>
         <dl class="jargon">
-          <dt>Model</dt><dd>The LLM that plans and decides. Better reasoning means fewer wasted steps.</dd>
-          <dt>Tools</dt><dd>Functions the model can call: APIs, search, code execution, databases. Described by name, purpose and a parameter schema.</dd>
-          <dt>Orchestration</dt><dd>The loop that runs the agent: reasoning style (ReAct, plan-and-execute), memory, retries, and when to stop.</dd>
-          <dt>Memory</dt><dd>Short-term (the conversation so far) and long-term (facts saved in a store, often retrieved with embeddings).</dd>
-          <dt>Multi-agent</dt><dd>Several specialised agents with a coordinator. Useful when one prompt can't hold all the roles.</dd>
-          <dt>Agent platforms</dt><dd>Managed places to build, connect and share agents across a company, such as Google Agentspace and Vertex AI Agent Builder.</dd>
+          <dt>Token</dt><dd>A chunk of text, roughly three-quarters of a word. Models read, write and bill by the token.</dd>
+          <dt>Transformer</dt><dd>The architecture behind every modern LLM. Layers of attention let each token weigh every other token.</dd>
+          <dt>Context window</dt><dd>How many tokens the model can see at once: prompt, retrieved documents and answer together.</dd>
+          <dt>Temperature</dt><dd>How random the next-token choice is. 0 for consistent extraction, higher for creative writing.</dd>
+          <dt>Fine-tuning</dt><dd>Further training on your examples to change the model's behaviour.</dd>
+          <dt>LoRA</dt><dd>Low-rank adaptation. Trains a small add-on instead of all the weights, so tuning is cheap.</dd>
+          <dt>Embedding</dt><dd>A vector of numbers that captures meaning. Close vectors, similar meaning.</dd>
+          <dt>ANN</dt><dd>Approximate nearest neighbour search. Finds close vectors fast by accepting slightly imperfect recall.</dd>
+          <dt>RAG</dt><dd>Retrieval-augmented generation. Fetch relevant documents and put them in the prompt so the answer is grounded.</dd>
+          <dt>Agent</dt><dd>A model in a loop that plans, calls tools, reads results and repeats until the goal is met.</dd>
+          <dt>Hallucination</dt><dd>A fluent, confident answer that isn't true. Grounding and evaluation reduce it.</dd>
+          <dt>LLM-as-judge</dt><dd>Using a model with a rubric to score another model's answers at scale.</dd>
         </dl>
-        <h3>Build it in loops</h3>
-        <ol>
-          <li>Start with one job and three tools. Write the tool descriptions as carefully as the prompt.</li>
-          <li>Collect 20 to 50 real tasks with known good outcomes. This is your <strong>evaluation set</strong>.</li>
-          <li>Check the final answer <em>and</em> the path: did it pick the right tools in a sensible order?</li>
-          <li>Read failed traces, fix the prompt or tools, rerun the set. Repeat.</li>
-          <li>Before production: limit what tools can do, ask a human before risky actions, log every step, and cap cost and steps.</li>
-        </ol>
-        <div class="takeaways">
-          <h2>Read</h2>
-          <ul>
-            <li><a href="https://www.kaggle.com/whitepaper-agents"><strong>Whitepaper: Agents</strong></a> (Google)</li>
-            <li><a href="https://www.kaggle.com/whitepaper-agent-companion"><strong>Whitepaper: Agents Companion</strong></a> (Google): evaluation, multi-agent systems, agentic RAG, Agentspace</li>
-            <li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting</a> (Yao et al., 2022)</li>
-            <li><a href="https://arxiv.org/abs/2302.04761">Toolformer</a> (Schick et al., 2023): models learning when to call tools</li>
-          </ul>
-        </div>
-
-        <h2 id="domain">04 · Domain-specific LLMs</h2>
-        <p>A general model knows a little about everything. In medicine or security, "a little" is dangerous. Domain LLMs start from a strong base model and add the field's data, vocabulary and ways of checking answers.</p>
-        <ul>
-          <li><strong>SecLM</strong>: Google's security-focused model work. Security teams drown in alerts, logs and threat reports written in many dialects. A security LLM helps summarise incidents, explain suspicious scripts, and draft detections, and it is built to combine model reasoning with live threat intelligence rather than rely on memory alone.</li>
-          <li><strong>Med-PaLM</strong> and <strong>Med-PaLM 2</strong>: PaLM models adapted for medical questions. The papers matter as much for their <strong>evaluation</strong> as for their scores: answers were rated by clinicians for accuracy, harm and bias, not just graded on multiple choice.</li>
-        </ul>
-        <h3>Lessons that carry over to any domain</h3>
-        <ul>
-          <li>Decide first whether you need a new model at all. Good prompts plus RAG over domain documents often go a long way.</li>
-          <li>Build the domain evaluation before the model, with experts writing and grading the test set.</li>
-          <li>Keep the model grounded in current sources; domain facts change.</li>
-          <li>Plan for human review where mistakes hurt people.</li>
-        </ul>
-        <div class="takeaways">
-          <h2>Read</h2>
-          <ul>
-            <li><a href="https://www.kaggle.com/whitepaper-solving-domains-specific-problems-using-llms"><strong>Whitepaper: Solving Domain-Specific Problems Using LLMs</strong></a> (Google): SecLM and Med-PaLM</li>
-            <li><a href="https://arxiv.org/abs/2212.13138">Large Language Models Encode Clinical Knowledge</a> (Singhal et al., 2022): Med-PaLM</li>
-            <li><a href="https://arxiv.org/abs/2305.09617">Towards Expert-Level Medical Question Answering</a> (Singhal et al., 2023): Med-PaLM 2</li>
-          </ul>
-        </div>
-
-        <h2 id="mlops">05 · MLOps for generative AI</h2>
-        <p>Classic MLOps is about training, deploying and monitoring models. With GenAI you mostly don't train the model; you assemble a system around one. The things you version, test and monitor change.</p>
-        <dl class="jargon">
-          <dt>What you version</dt><dd>Prompts, model name and version, tool definitions, retrieval config (chunking, embedder, index), and the evaluation set.</dd>
-          <dt>Evaluation</dt><dd>Fixed test sets, human ratings, and an LLM acting as judge with a clear rubric. Run it on every change, like unit tests.</dd>
-          <dt>Monitoring</dt><dd>Latency, tokens and cost per request, error and refusal rates, user feedback, and drift in what users ask.</dd>
-          <dt>Governance</dt><dd>Safety filters, PII handling, access control on tools and data, and an audit trail of prompts and outputs.</dd>
-          <dt>Tuning lifecycle</dt><dd>When prompts and RAG aren't enough: collect data, tune (often with adapters), evaluate against the base, deploy behind a flag.</dd>
-        </dl>
-        <h3>Vertex AI pieces, as an example</h3>
-        <ul>
-          <li><strong>Model Garden</strong> to pick a foundation model, and <strong>Vertex AI Studio</strong> to try prompts.</li>
-          <li><strong>Tuning</strong> and <strong>Model Registry</strong> to train adapters and track versions.</li>
-          <li><strong>Gen AI evaluation service</strong> for automated and model-based scoring.</li>
-          <li><strong>Vector Search</strong> and <strong>Agent Builder</strong> for retrieval and agents.</li>
-          <li><strong>Pipelines</strong> to automate the whole loop, plus monitoring and logging.</li>
-        </ul>
-        <p>The same ideas apply on any cloud or stack. The tool names change; the loop of version, evaluate, deploy, monitor does not.</p>
-        <div class="takeaways">
-          <h2>Read</h2>
-          <ul>
-            <li><a href="https://www.kaggle.com/whitepaper-operationalizing-generative-ai-on-vertex-ai-using-mlops"><strong>Whitepaper: Operationalizing Generative AI on Vertex AI using MLOps</strong></a> (Google)</li>
-            <li><a href="https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Hidden Technical Debt in Machine Learning Systems</a> (Sculley et al., 2015): still the best case for why the model is the small part</li>
-          </ul>
-        </div>
-
-        <h2 id="capstone">06 · Capstone project</h2>
-        <p>Pick one problem you actually have and build a small app that uses at least three of the ideas above. Keep the scope to a weekend. A finished small thing teaches more than a half-built big one.</p>
-        <h3>Ideas</h3>
-        <ul>
-          <li><strong>Runbook assistant</strong>: RAG over your team's runbooks and past incident notes, answering with links to the source.</li>
-          <li><strong>Log triage agent</strong>: reads an error, searches similar past errors, and drafts a ticket with the likely owner.</li>
-          <li><strong>Structured extractor</strong>: turns messy emails or PDFs into validated JSON, with few-shot prompts and a schema.</li>
-          <li><strong>Semantic search</strong> over a personal library (notes, bookmarks, papers) with hybrid search and re-ranking.</li>
-        </ul>
-        <h3>Checklist</h3>
-        <ol>
-          <li>Write the problem and what "good" looks like in two sentences.</li>
-          <li>Build an evaluation set of 20+ real examples before you write the prompt.</li>
-          <li>Start with the simplest version (one prompt), measure, then add retrieval, tools or tuning only if the numbers say so.</li>
-          <li>Return structured output and validate it in code.</li>
-          <li>Log prompts, outputs, latency and cost.</li>
-          <li>Write up what you built, what failed, and what you'd change. Publish the notebook or repo.</li>
-        </ol>
 
         <h2 id="reading">Reading list</h2>
-        <p>The seven whitepapers, in course order. Each takes an evening.</p>
-        <ol>
-          <li><a href="https://www.kaggle.com/whitepaper-foundational-llm-and-text-generation">Foundational Large Language Models &amp; Text Generation</a></li>
-          <li><a href="https://www.kaggle.com/whitepaper-prompt-engineering">Prompt Engineering</a></li>
-          <li><a href="https://www.kaggle.com/whitepaper-embeddings-and-vector-stores">Embeddings &amp; Vector Stores</a></li>
-          <li><a href="https://www.kaggle.com/whitepaper-agents">Agents</a></li>
-          <li><a href="https://www.kaggle.com/whitepaper-agent-companion">Agents Companion</a></li>
-          <li><a href="https://www.kaggle.com/whitepaper-solving-domains-specific-problems-using-llms">Solving Domain-Specific Problems Using LLMs</a></li>
-          <li><a href="https://www.kaggle.com/whitepaper-operationalizing-generative-ai-on-vertex-ai-using-mlops">Operationalizing Generative AI on Vertex AI using MLOps</a></li>
-        </ol>
-        <p>Next: if your GenAI app runs on the JVM or Kubernetes, <a href="/jvm/">JVM Kitchen</a> and <a href="/eks/">EKS Food Court</a> cover what happens when it misbehaves in production.</p>
+        <p>The seven whitepapers, in course order. Each takes an evening. Research papers are listed at the end of each chapter.</p>
+        <dl class="jargon">
+          <dt><a href="https://www.kaggle.com/whitepaper-foundational-llm-and-text-generation">Foundational Large Language Models &amp; Text Generation</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="foundations.html">chapter 0</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-prompt-engineering">Prompt Engineering</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="foundations.html">chapter 0</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-embeddings-and-vector-stores">Embeddings &amp; Vector Stores</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="embeddings.html">chapter 1</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-agents">Agents</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="agents.html">chapter 2</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-agent-companion">Agents Companion</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="agents.html">chapter 2</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-solving-domains-specific-problems-using-llms">Solving Domain-Specific Problems Using LLMs</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="domain.html">chapter 3</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-operationalizing-generative-ai-on-vertex-ai-using-mlops">Operationalizing Generative AI on Vertex AI using MLOps</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="mlops.html">chapter 4</a>.</dd>
+        </dl>
+        <p>If your GenAI app runs on the JVM or Kubernetes, <a href="/jvm/">JVM Kitchen</a> and <a href="/eks/">EKS Food Court</a> cover what happens when it misbehaves in production.</p>
       </article>
     </main>
     <footer>
-      <span>Study notes, last reviewed 2026-12-21. Whitepapers © Google, hosted on Kaggle.</span>
+      <span>Last reviewed 2026-12-21. Whitepapers © Google, hosted on Kaggle.</span>
       <a href="/">godishela.com</a>
     </footer>
   </div>
+  <script src="genai.js"></script>
 </body>
 </html>

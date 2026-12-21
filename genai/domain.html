@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/genai/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain-specific LLMs · GenAI Lab · Ramesh Godishela</title>
+  <meta name="description" content="Domain-specific LLMs: how SecLM and Med-PaLM were built and evaluated, and lessons for building a model for any specialised field.">
+  <meta property="og:title" content="Domain-specific LLMs · GenAI Lab">
+  <meta property="og:description" content="SecLM and Med-PaLM: building and evaluating LLMs for security and medicine.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/genai/domain.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="genai.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">GenAI Lab</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 3 · Domain-specific LLMs</p>
+        <h1>The intern after medical school</h1>
+        <p class="lede">In medicine or security, a fluent wrong answer is worse than no answer. Domain LLMs start from a strong base model and add the field's data, vocabulary and ways of checking work. This chapter looks at two examples and what carries over to your domain.</p>
+
+        <div class="alert"><b>TASK</b> Security team asks: can the chatbot explain this PowerShell one-liner?
+          <p>A general model says it "downloads an update". It actually decodes a base64 payload and runs it in memory.</p>
+        </div>
+
+        <h2>SecLM</h2>
+        <p>Security teams drown in alerts, logs and threat reports written in many dialects. Google's <strong>SecLM</strong> work aims at that: summarising incidents, explaining suspicious scripts, and drafting detections. It's built to combine model reasoning with live threat intelligence and tools rather than rely on what the model memorised, because attackers change tactics faster than models are retrained.</p>
+
+        <h2>Med-PaLM and Med-PaLM 2</h2>
+        <p>PaLM models adapted for medical questions. The papers matter as much for their <strong>evaluation</strong> as their scores: answers were rated by clinicians for accuracy, potential harm and bias, not just graded on multiple-choice exams. Med-PaLM 2 reached expert-level scores on US medical licensing-style questions, and the papers are clear that this is not the same as being safe for clinical use.</p>
+
+        <h2>Lessons for any domain</h2>
+        <ul>
+          <li>Decide first whether you need a new model at all. Good prompts plus RAG over domain documents often go a long way.</li>
+          <li>Build the domain evaluation before the model, with experts writing and grading the test set.</li>
+          <li>Keep the model grounded in current sources; domain facts change.</li>
+          <li>Plan for human review where mistakes hurt people.</li>
+        </ul>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://www.kaggle.com/whitepaper-solving-domains-specific-problems-using-llms"><strong>Whitepaper: Solving Domain-Specific Problems Using LLMs</strong></a> (Google): SecLM and Med-PaLM</li>
+          <li><a href="https://arxiv.org/abs/2212.13138">Large Language Models Encode Clinical Knowledge</a> (Singhal et al., 2022): Med-PaLM</li>
+          <li><a href="https://arxiv.org/abs/2305.09617">Towards Expert-Level Medical Question Answering</a> (Singhal et al., 2023): Med-PaLM 2</li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>Domain LLMs add field data, vocabulary and expert evaluation to a strong base model.</li>
+            <li>SecLM leans on live threat intelligence; Med-PaLM leans on clinician-graded evaluation.</li>
+            <li>Try prompts plus RAG before training anything.</li>
+            <li>Experts write the test set, and humans review high-stakes answers.</li>
+          </ul>
+        </div>
+        <p>Next: it works in a notebook. MLOps keeps it working in production.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← GenAI Lab</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="genai.js"></script>
+</body>
+</html>
