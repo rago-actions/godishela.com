@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/evals/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Evals: test AI agents you can trust · Ramesh Godishela</title>
+  <meta name="description" content="Learn AI evals in five chapters: pass/fail rules, realistic test environments, calibrated LLM judges, debugging failures, and shipping your own benchmark with Harbor and RewardKit.">
+  <meta property="og:title" content="AI Evals">
+  <meta property="og:description" content="Pass/fail rules, test environments, calibrated judges, failure debugging and your own benchmark, with Harbor and RewardKit.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://godishela.com/evals/">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="evals.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html" aria-current="page">AI Evals</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Free · hands-on · best after AI Agents Intensive</p>
+        <h1>AI Evals</h1>
+        <p class="lede">Learn to prove an AI agent works before customers find out it doesn't. You'll turn business goals into pass/fail rules, build safe test worlds, score with code and calibrated judges, debug failures from the traces, and package it all as a benchmark you can rerun on every new model. Every chapter opens with a real problem and ends with what to read next.</p>
+
+        <div class="kitchen">
+          <p>Think of a car maker's <strong>proving ground</strong>. The <strong>agent</strong> is the car. <strong>Pass/fail rules</strong> are the test standard written before anyone drives. The <strong>environment</strong> is the closed track, and <strong>simulated users</strong> are the crash-test dummies. <strong>Code checks</strong> are the sensors, <strong>LLM judges</strong> are the inspectors, and you <strong>calibrate</strong> inspectors against a senior engineer. The <strong>trajectory</strong> is the black-box recorder you read after a crash. Your <strong>benchmark</strong> is the safety rating any new model has to earn.</p>
+        </div>
+
+        <h2>The path</h2>
+        <ul class="path">
+          <li><a href="rules.html"><span class="num">00</span><h3>Goals to pass/fail rules</h3><p>Business goals to yes/no rules, code checks vs LLM judges, and a first isolated Harbor task.</p></a></li>
+          <li><a href="environments.html"><span class="num">01</span><h3>Environments &amp; simulations</h3><p>Real examples, synthetic cases and simulated users, in sandboxed containers with nothing real at risk.</p></a></li>
+          <li><a href="grading.html"><span class="num">02</span><h3>Graders, judges &amp; metrics</h3><p>Outcome and trajectory checks, calibrated judges, pass@k vs pass^k, and cost and latency.</p></a></li>
+          <li><a href="debugging.html"><span class="num">03</span><h3>Debugging like an FDE</h3><p>Grouping failed traces, the first bad turn, choosing the fix, and live regressions with OpenTelemetry.</p></a></li>
+          <li><a href="benchmark.html"><span class="num">04</span><h3>Ship your own benchmark</h3><p>Domain rules in RewardKit, a versioned dataset, and swapping models with one command.</p></a></li>
+          <li><a href="capstone.html"><span class="num">05</span><h3>Capstone project</h3><p>Build and publish a benchmark for one real agent.</p></a></li>
+        </ul>
+        <p>Hands-on chapters use <a href="https://github.com/laude-institute/harbor">Harbor</a>, the open-source harness behind Terminal-Bench, and its RewardKit verifiers. New to agents? Start with <a href="/agents/">AI Agents Intensive</a>. Building with coding agents? See <a href="/vibe/">Vibe Coding Workshop</a>.</p>
+
+        <h2>Jargon decoder</h2>
+        <p>Twelve words you'll hear wherever people evaluate AI.</p>
+        <dl class="jargon">
+          <dt>Eval</dt><dd>A repeatable test of an AI system: inputs, an environment, and a way to grade what happened.</dd>
+          <dt>Task</dt><dd>One test case. In Harbor: instruction, environment, reference solution and verifier.</dd>
+          <dt>Trial</dt><dd>One attempt by one agent on one task. A job is a batch of trials.</dd>
+          <dt>Oracle</dt><dd>A known-good solution that proves the task is solvable and the verifier works.</dd>
+          <dt>Verifier</dt><dd>The code that grades a trial and writes a reward.</dd>
+          <dt>Deterministic check</dt><dd>A grader written in code that gives the same answer every time.</dd>
+          <dt>LLM judge</dt><dd>A model that grades output against a rubric. Needs calibrating against human labels.</dd>
+          <dt>Trajectory</dt><dd>The full record of a trial: messages, tool calls and observations, turn by turn.</dd>
+          <dt>pass@k / pass^k</dt><dd>Passes at least once in k tries (capability) vs every time in k tries (reliability).</dd>
+          <dt>Error analysis</dt><dd>Reading failed traces, noting what went wrong, and grouping notes into counted failure modes.</dd>
+          <dt>Held-out set</dt><dd>Test cases you never tune against, so scores reflect real improvement.</dd>
+          <dt>Online eval</dt><dd>Grading live production traces, usually code checks on all and judges on a sample.</dd>
+        </dl>
+
+        <h2 id="reading">Reading list</h2>
+        <h3>Whitepapers and papers</h3>
+        <dl class="jargon">
+          <dt><a href="https://www.kaggle.com/whitepaper-agent-quality">Agent Quality</a></dt><dd>Google whitepaper on evaluating agents. Pairs with <a href="grading.html">chapter 2</a>.</dd>
+          <dt><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a></dt><dd>Anthropic. Pairs with <a href="rules.html">chapter 0</a>.</dd>
+          <dt><a href="https://arxiv.org/abs/2404.12272">Who Validates the Validators?</a></dt><dd>Aligning LLM judges with human labels. <a href="grading.html">Chapter 2</a>.</dd>
+          <dt><a href="https://arxiv.org/abs/2406.12045">τ-bench</a></dt><dd>Simulated users and pass^k. <a href="environments.html">Chapter 1</a>.</dd>
+          <dt><a href="https://arxiv.org/abs/2411.00640">Adding error bars to evals</a></dt><dd>Statistics for eval results. <a href="grading.html">Chapter 2</a>.</dd>
+          <dt><a href="https://arxiv.org/abs/2503.13657">Why Do Multi-Agent LLM Systems Fail?</a></dt><dd>A failure taxonomy from traces. <a href="debugging.html">Chapter 3</a>.</dd>
+        </dl>
+        <h3>Codelabs and tutorials</h3>
+        <dl class="jargon">
+          <dt><a href="https://harborframework.com/docs/tutorials/create-a-task">Harbor: create a task</a></dt><dd>Your first isolated task. <a href="rules.html">Chapter 0</a>.</dd>
+          <dt><a href="https://harborframework.com/docs/tutorials/create-a-verifier-with-rewardkit">Harbor: create a verifier with RewardKit</a></dt><dd><a href="benchmark.html">Chapter 4</a>.</dd>
+          <dt><a href="https://github.com/anthropics/claude-cookbooks/blob/main/misc/building_evals.ipynb">Building evals</a></dt><dd>Anthropic cookbook notebook.</dd>
+          <dt><a href="https://cookbook.openai.com/examples/evaluation/getting_started_with_openai_evals">Getting started with OpenAI Evals</a></dt><dd>OpenAI cookbook.</dd>
+          <dt><a href="https://google.github.io/adk-docs/evaluate/">Evaluating ADK agents</a></dt><dd>Google Agent Development Kit.</dd>
+          <dt><a href="https://inspect.aisi.org.uk/tutorial.html">Inspect tutorial</a></dt><dd>UK AI Security Institute's open-source eval framework.</dd>
+        </dl>
+        <h3>Case studies</h3>
+        <dl class="jargon">
+          <dt><a href="https://hamel.dev/blog/posts/evals/">Your AI product needs evals</a></dt><dd>Rechat's real-estate assistant, from vibes to an eval loop.</dd>
+          <dt><a href="https://www.linkedin.com/blog/engineering/generative-ai/musings-on-building-a-generative-ai-product">Musings on building a generative AI product</a></dt><dd>LinkedIn on evaluation and getting from 80% to 95%.</dd>
+          <dt><a href="https://github.blog/ai-and-ml/generative-ai/how-we-evaluate-models-for-github-copilot/">How we evaluate AI models for GitHub Copilot</a></dt><dd>Offline benchmarks and judges before a model ships.</dd>
+          <dt><a href="https://applied-llms.org/">What we learned from a year of building with LLMs</a></dt><dd>Practitioners on evals, judges and production.</dd>
+        </dl>
+      </article>
+    </main>
+    <footer>
+      <span>Last reviewed 2026-12-21. Harbor moves fast; check its current docs.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="evals.js"></script>
+</body>
+</html>

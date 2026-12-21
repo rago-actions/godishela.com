@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/evals/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ship your own benchmark · AI Evals · Ramesh Godishela</title>
+  <meta name="description" content="Package domain rules in Harbor RewardKit and ship a reusable benchmark so you can swap models or tools without guesswork.">
+  <meta property="og:title" content="Ship your own benchmark · AI Evals">
+  <meta property="og:description" content="Package domain rules with Harbor RewardKit and ship a reusable benchmark for swapping models and tools.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/evals/benchmark.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="evals.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">AI Evals</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 4 · Ship your own benchmark</p>
+        <h1>Your own crash-test rating</h1>
+        <p class="lede">Public benchmarks tell you which model is good at public benchmarks. Your own benchmark tells you which model, prompt or tool is good at your job. This chapter packages your rules as RewardKit verifiers, bundles tasks into a versioned dataset, and makes "should we switch models?" a one-command question.</p>
+
+        <div class="alert"><b>TASK</b> New model is out. Leadership asks: switch by Friday?
+          <p>Last time took three weeks of manual spot checks and still missed a regression in non-English tickets.</p>
+        </div>
+
+        <h2>Rules as RewardKit criteria</h2>
+        <p>RewardKit turns a task's <code>tests/</code> folder into a reward score. Each rule is a Python check or a TOML judge.</p>
+        <pre><code>tests/
+├── test.sh        # runs rewardkit
+├── checks.py      # code checks
+└── policy.toml    # LLM judge rubric</code></pre>
+        <pre><code># checks.py
+import rewardkit as rk
+rk.sqlite_query_equals(
+    "shop.db",
+    "select count(*) from refunds where order_id = 42",
+    1,
+    weight=3.0,
+)
+rk.trajectory_tool_not_used("delete_order")</code></pre>
+        <pre><code># policy.toml
+[judge]
+judge = "&lt;judge model&gt;"
+files = ["/app/reply.md"]
+
+[[criterion]]
+description = "Does the reply cite the refund policy section it relied on?"
+type = "binary"</code></pre>
+        <ul>
+          <li><strong>Weights</strong> make money and safety rules count more than style.</li>
+          <li><strong>Folders become separate rewards</strong>, so you can report correctness, safety and tone separately.</li>
+          <li><strong>Custom criteria</strong> with <code>@criterion</code> hold rules only your domain knows.</li>
+          <li><strong>Reuse</strong>: the same judge TOML works across every task that needs it.</li>
+        </ul>
+
+        <h2>Bundle and version the benchmark</h2>
+        <ul>
+          <li>A folder of tasks is already a dataset; a <code>dataset.toml</code> manifest picks subsets (smoke, full, multilingual).</li>
+          <li>A <code>metric.py</code> controls aggregation, such as treating a missing reward as a fail or reporting per-category scores.</li>
+          <li>Version it. Never edit a task in place once results exist; add a new version.</li>
+          <li><code>harbor publish</code> shares it through Harbor Hub, private by default.</li>
+        </ul>
+
+        <h2>Swap without guesswork</h2>
+        <pre><code>harbor run -p ./refund-bench -a claude-code -m &lt;current model&gt;
+harbor run -p ./refund-bench -a claude-code -m &lt;candidate model&gt;</code></pre>
+        <p>Same tasks, same verifiers, several trials each. Compare pass^k, cost and latency per category, and read the trials where they disagree. Change one thing at a time: model, agent, prompt or tool.</p>
+
+        <h2>Keep it honest</h2>
+        <ul>
+          <li>Keep the held-out split private so it never leaks into prompts or training data.</li>
+          <li>Add production failures every month and retire tasks every model now passes.</li>
+          <li>Review the benchmark like code: owners, changelog, and a passing oracle for every task.</li>
+        </ul>
+        <p>The Friday fix: one command against 220 tasks. The new model is better overall but 9 points worse on Spanish tickets. Switch for English only, and file the Spanish cases with the vendor.</p>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://harborframework.com/docs/rewardkit/quick-start">RewardKit quick start</a></li>
+          <li><a href="https://harborframework.com/docs/tutorials/create-a-verifier-with-rewardkit">Harbor tutorial: create a verifier with RewardKit</a> (codelab)</li>
+          <li><a href="https://harborframework.com/docs/rewardkit/built-in-criteria">RewardKit built-in criteria</a></li>
+          <li><a href="https://harborframework.com/docs/datasets/create-a-dataset">Harbor: create a dataset</a></li>
+          <li><a href="https://harborframework.com/docs/harbor-hub/publish">Harbor Hub: publish</a></li>
+          <li><a href="https://github.com/harbor-framework/harbor-cookbook">Harbor Cookbook</a> (end-to-end examples)</li>
+          <li><a href="https://github.blog/ai-and-ml/generative-ai/how-we-evaluate-models-for-github-copilot/">How we evaluate AI models for GitHub Copilot</a> (GitHub case study)</li>
+          <li><a href="https://arxiv.org/abs/2310.06770">SWE-bench</a> (Jimenez et al., 2023): a benchmark built from real issues</li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>Each domain rule becomes a weighted RewardKit check or judge criterion.</li>
+            <li>Separate rewards for correctness, safety and tone.</li>
+            <li>Version the dataset; never edit tasks in place.</li>
+            <li>Swapping models becomes one command and a careful read of the differences.</li>
+          </ul>
+        </div>
+        <p>Next: build one end to end.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← AI Evals</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="evals.js"></script>
+</body>
+</html>
