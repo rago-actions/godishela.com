@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 /* JVM Kitchen: components layered on ../writing/style.css */
 :root { --sun-pale: #dcebd5; --berry-pale: #e8dcc4; --ok: #16a34a; --bad: #dc2626; --term: #111214; }
 .wrap.wide { max-width: 1000px; }
@@ -79,3 +80,79 @@ details.incident summary { cursor: pointer; font-weight: 800; }
 .choices button.right { background: #bbf7d0; }
 .choices button.wrong { background: #fecaca; }
 .verdict { font-size: 0.95rem; }
+
+/* Soft theme palette */
+:root { --s-bg: #e4e9f0; --s-hi: #ffffff; --s-lo: #bfc9d6; --s-fg: #142033; --s-muted: #536175; --s-accent: #0a5fb4; --s-tint: #cfe0f5; --s-tint2: #fbe7c2; }
+
+/* Soft (neumorphic) theme, matching the home page. Palette comes from --s-* variables set above. */
+:root {
+  --bg: var(--s-bg); --card: var(--s-bg); --fg: var(--s-fg); --muted: var(--s-muted); --line: var(--s-lo);
+  --accent: var(--s-accent); --sun: var(--s-tint); --sun-pale: var(--s-tint); --berry-pale: var(--s-tint2);
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --serif: var(--sans);
+  --raised: 9px 9px 18px var(--s-lo), -9px -9px 18px var(--s-hi);
+  --raised-sm: 5px 5px 10px var(--s-lo), -5px -5px 10px var(--s-hi);
+  --inset: inset 4px 4px 8px var(--s-lo), inset -4px -4px 8px var(--s-hi);
+  --inset-sm: inset 2px 2px 4px var(--s-lo), inset -2px -2px 4px var(--s-hi);
+}
+body { background-image: none; line-height: 1.75; }
+::selection { background: var(--s-tint); color: var(--s-fg); }
+:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 3px; }
+header { border-bottom: 0; padding: 1.75rem 0; gap: 1rem; }
+.logo { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--s-bg); color: var(--s-fg); box-shadow: var(--raised-sm); font: 700 0.95rem var(--sans); }
+header nav { gap: 0.25rem; padding: 0.35rem; border-radius: 999px; box-shadow: var(--inset); }
+header nav a { padding: 0.4rem 0.95rem; border-radius: 999px; color: var(--s-muted); font-weight: 500; font-size: 0.95rem; }
+header nav a:hover, header nav a:focus-visible, header nav a[aria-current="page"] { background: var(--s-bg); color: var(--s-accent); box-shadow: var(--raised-sm); }
+.back, footer a { color: var(--s-muted); font-weight: 500; }
+.back:hover, footer a:hover, .back:focus-visible, footer a:focus-visible { background: none; color: var(--s-accent); }
+footer { border-top: 0; color: var(--s-muted); }
+
+.meta { border: 0; border-radius: 999px; padding: 0.3rem 0.9rem; background: var(--s-bg); box-shadow: var(--inset-sm); color: var(--s-accent); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; }
+h1 { font-weight: 800; letter-spacing: -0.035em; }
+h2 { font-weight: 800; letter-spacing: -0.02em; }
+h2::before { content: ""; display: inline-block; width: 20px; height: 7px; border-radius: 999px; background: var(--s-accent); margin-right: 0.6rem; vertical-align: 0.3em; }
+h3 { font-weight: 700; }
+strong { font-weight: 700; }
+article a:not([class]) { color: var(--s-accent); text-underline-offset: 3px; }
+code { border: 0; background: var(--s-tint); color: var(--s-fg); }
+pre { border: 0; border-radius: 22px; background: var(--s-bg); box-shadow: var(--inset); }
+pre code { background: none; }
+
+.alert { border: 0; border-radius: 24px; box-shadow: var(--raised); border-left: 6px solid var(--bad); }
+.alert b { border: 0; border-radius: 999px; padding: 0.05rem 0.6rem; }
+.kitchen { border: 0; border-radius: 24px; background: var(--s-tint2); box-shadow: var(--raised-sm); }
+.takeaways { border: 0; border-radius: 24px; background: var(--s-tint); box-shadow: var(--raised-sm); }
+.term { border: 0; border-radius: 22px; box-shadow: var(--raised); }
+.term .hl { background: var(--s-tint); color: var(--s-fg); }
+.notes li::before { border: 0; background: var(--s-accent); color: #fff; }
+
+.sim { border: 0; border-radius: 30px; box-shadow: var(--raised); padding: 1.5rem; }
+.sim .readout { border: 0; border-radius: 16px; background: var(--s-bg); box-shadow: var(--inset); }
+.slot { border: 0; border-radius: 12px; background: var(--s-bg); box-shadow: var(--raised-sm); }
+.slot.busy { background: var(--s-tint); }
+.slot.blocked, .slot.bad { background: var(--bad); color: #fff; }
+.slot.ok { background: #c9efd4; }
+.meter { border: 0; border-radius: 999px; background: var(--s-bg); box-shadow: var(--inset-sm); padding: 3px; }
+.meter i { border-radius: 999px; }
+.btn { border: 0; border-radius: 999px; padding: 0.6rem 1.15rem; background: var(--s-bg); color: var(--s-fg); box-shadow: var(--raised-sm); font-weight: 600; }
+.btn:hover, .btn:focus-visible { color: var(--s-accent); }
+.btn:active { transform: none; box-shadow: var(--inset-sm); }
+.btn.ghost { background: var(--s-bg); color: var(--s-muted); }
+.btn.danger { background: var(--s-bg); color: var(--bad); }
+
+.chapter-nav a { border: 0; border-radius: 22px; background: var(--s-bg); box-shadow: var(--raised-sm); font-weight: 700; padding: 1rem 1.25rem; }
+.chapter-nav a:hover, .chapter-nav a:focus-visible { background: var(--s-bg); color: var(--s-accent); }
+.path { gap: 1.5rem; }
+.path a { color: var(--s-fg); border: 0; border-radius: 26px; padding: 1.25rem 1.35rem; background: var(--s-bg); box-shadow: var(--raised); transition: transform 0.2s ease; }
+.path a:hover, .path a:focus-visible { transform: translateY(-3px); box-shadow: var(--raised); }
+.path li > a { color: var(--s-fg); }
+.path a:hover h3 { color: var(--s-accent); }
+.path .num { display: inline-block; font: 700 0.75rem var(--sans); letter-spacing: 0.08em; color: var(--s-accent); padding: 0.15rem 0.6rem; border-radius: 999px; box-shadow: var(--inset-sm); }
+.path a.done { background: var(--s-bg); }
+.path a.done .num::after { color: var(--ok); }
+
+details.incident { border: 0; border-radius: 24px; background: var(--s-bg); box-shadow: var(--raised); padding: 1.25rem 1.5rem; }
+details.incident summary:hover { color: var(--s-accent); }
+.choices button { border: 0; border-radius: 16px; background: var(--s-bg); box-shadow: var(--raised-sm); padding: 0.7rem 1rem; }
+.choices button.right { background: #c9efd4; }
+.choices button.wrong { background: #f8d0cc; }
+@media (max-width: 600px) { header { flex-wrap: wrap; } header nav { border-radius: 24px; } }
