@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/vibe/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spec-driven production · Vibe Coding Studio · Ramesh Godishela</title>
+  <meta name="description" content="Spec-driven development for AI agents: specs, plans and tasks, then deploying, observing and debugging a governed fleet of agents in production.">
+  <meta property="og:title" content="Spec-driven production · Vibe Coding Studio">
+  <meta property="og:description" content="Specs, cloud deployment, debugging, observability, and governing a fleet of agents.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/vibe/production.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="vibe.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">Vibe Coding Studio</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 4 · Spec-driven production</p>
+        <h1>From jam session to world tour</h1>
+        <p class="lede">Vibe coding is fast because it skips writing things down. Production needs those things written down. Spec-driven development keeps the agent's speed but makes the intent explicit, so the code can be checked against it. Then the agent itself has to run like any other service: deployed, observed, governed.</p>
+
+        <div class="alert"><b>PAGE</b> Support agent's cost tripled overnight and answers got slower
+          <p>No code change. Traces show it now calls search 11 times per question. A teammate edited the system prompt in the console. There's no version history.</p>
+        </div>
+
+        <h2>Spec-driven development</h2>
+        <p>Instead of prompting straight to code, write the intent down first and let the agent work from it.</p>
+        <ol>
+          <li><strong>Spec</strong>: what and why. Users, behaviour, constraints, acceptance criteria. No implementation.</li>
+          <li><strong>Plan</strong>: how. Architecture, data model, libraries, risks. Reviewed by a human.</li>
+          <li><strong>Tasks</strong>: small, ordered, testable steps the agent executes one at a time.</li>
+          <li><strong>Implement and verify</strong>: each task ends with tests that trace back to an acceptance criterion.</li>
+        </ol>
+        <p>The spec lives in the repo next to the code. When requirements change, change the spec and regenerate the plan, rather than patching code by prompt.</p>
+
+        <h2>Deploying agents</h2>
+        <ul>
+          <li><strong>Version everything together</strong>: prompts, model version (pinned), tool definitions, skills, and the eval set.</li>
+          <li><strong>CI gates</strong>: the evaluation suite runs on every change, like unit tests.</li>
+          <li><strong>Managed runtime</strong>: run agents as services with autoscaling, session storage and identity. Frameworks like ADK deploy to managed agent runtimes, containers or Kubernetes.</li>
+          <li><strong>Roll out gradually</strong>: canary a new prompt or model on a slice of traffic, compare metrics, then promote.</li>
+        </ul>
+
+        <h2>Observability and debugging</h2>
+        <p>You can't debug an agent from its final answer. You need the whole trajectory.</p>
+        <dl class="jargon">
+          <dt>Traces</dt><dd>One span per model call and tool call, with inputs, outputs, tokens and latency. OpenTelemetry has GenAI conventions for this.</dd>
+          <dt>Metrics</dt><dd>Task success, cost per task, steps per task, tool error rate, latency, human escalations.</dd>
+          <dt>Logs</dt><dd>Prompts and outputs, with PII handled, tied to prompt and model version.</dd>
+          <dt>Replay</dt><dd>Re-run a failed trace against a new prompt or model to confirm the fix.</dd>
+        </dl>
+
+        <h2>Governing the fleet</h2>
+        <ul>
+          <li><strong>Registry</strong> of every agent: owner, purpose, tools, data access, version.</li>
+          <li><strong>Identity per agent</strong>, with its own scoped permissions, not a shared admin token.</li>
+          <li><strong>Budgets</strong>: token and cost caps per agent and per task, with alerts.</li>
+          <li><strong>Policy</strong>: which agents may call which tools or other agents, enforced at a gateway.</li>
+        </ul>
+        <p>The cost fix: system prompt moves into the repo behind CI, a dashboard alerts on steps-per-task, and the bad edit is rolled back from version history.</p>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://www.kaggle.com/whitepaper-prototype-to-production"><strong>Whitepaper: Prototype to Production</strong></a> (Google)</li>
+          <li><a href="https://github.com/github/spec-kit">Spec Kit</a> (GitHub): a toolkit for spec-driven development with coding agents</li>
+          <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry semantic conventions for generative AI</a></li>
+          <li><a href="https://google.github.io/adk-docs/">Agent Development Kit (ADK) docs</a> (Google): evaluation and deployment</li>
+          <li><a href="https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html">Hidden Technical Debt in Machine Learning Systems</a> (Sculley et al., 2015)</li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>Spec, plan, tasks, verify: write the intent down so code can be checked against it.</li>
+            <li>Version prompts, models, tools and evals together; gate changes in CI.</li>
+            <li>Trace every model and tool call. Debug from the trajectory.</li>
+            <li>Each agent gets an owner, an identity, scoped permissions and a budget.</li>
+          </ul>
+        </div>
+        <p>Next: build one end to end.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← Vibe Coding Studio</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="vibe.js"></script>
+</body>
+</html>

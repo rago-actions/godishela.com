@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/vibe/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Coding Studio: AI agents and vibe coding · Ramesh Godishela</title>
+  <meta name="description" content="Learn AI agents and vibe coding in five chapters: agent loops, tools, MCP and A2A, skills and memory, security and evaluation, and spec-driven production, with the whitepapers worth reading.">
+  <meta property="og:title" content="Vibe Coding Studio">
+  <meta property="og:description" content="From chatbots to autonomous agents: vibe coding, tools, skills, security, and production. Five chapters, a capstone, and the whitepapers to read.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://godishela.com/vibe/">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="vibe.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html" aria-current="page">Vibe Coding Studio</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Free · self-paced · best after GenAI Lab</p>
+        <h1>Vibe Coding Studio</h1>
+        <p class="lede">Learn to build with AI agents by running a recording studio. You stop typing every note yourself and start directing a band in plain English. Then you hand them instruments, give them a binder of sheet music, put a limiter on the board, and take the show on tour. Every chapter opens with a real problem and ends with the <strong>whitepaper</strong> to read next.</p>
+
+        <div class="kitchen">
+          <p>You're the <strong>producer</strong>. The <strong>agent</strong> is a session musician who plays whatever you describe: "warmer, slower, more bass". That's <strong>vibe coding</strong>. <strong>Tools</strong> are the instruments, and <strong>MCP</strong> is the standard jack so any instrument plugs into any amp. <strong>A2A</strong> is band members cueing each other. <strong>Skills</strong> are the binder of sheet music they open only for the song at hand, and <strong>memory</strong> is the session notes from last week. <strong>Guardrails</strong> are the limiter that stops anything blowing the speakers, and <strong>evals</strong> are the playback before release. The <strong>spec</strong> is the score, and <strong>production</strong> is the world tour.</p>
+        </div>
+
+        <h2>The path</h2>
+        <ul class="path">
+          <li><a href="intro.html"><span class="num">00</span><h3>Agents &amp; vibe coding</h3><p>Chatbots vs agents, the agent loop, levels of autonomy, and vibe coding workflows that hold up.</p></a></li>
+          <li><a href="tools.html"><span class="num">01</span><h3>Tools &amp; interoperability</h3><p>Function calling, tool design, code execution sandboxes, MCP and A2A.</p></a></li>
+          <li><a href="skills.html"><span class="num">02</span><h3>Skills, memory &amp; context</h3><p>Sessions, state and long-term memory. Context engineering, token budgets, and agent skills.</p></a></li>
+          <li><a href="security.html"><span class="num">03</span><h3>Security &amp; evaluation</h3><p>Prompt injection, the lethal trifecta, guardrails, and evaluating agent quality.</p></a></li>
+          <li><a href="production.html"><span class="num">04</span><h3>Spec-driven production</h3><p>Spec, plan, tasks. Deploying, tracing, debugging and governing a fleet of agents.</p></a></li>
+          <li><a href="capstone.html"><span class="num">05</span><h3>Capstone project</h3><p>Ship one agent end to end, using every chapter.</p></a></li>
+        </ul>
+        <p>Chapters follow the topics of Google and Kaggle's <a href="https://www.kaggle.com/learn-guide/5-day-agents">AI Agents Intensive</a>. The whitepapers are by Google and free on Kaggle. Summaries here are my own.</p>
+
+        <h2>Jargon decoder</h2>
+        <p>Twelve words you'll hear in every agent design review.</p>
+        <dl class="jargon">
+          <dt>Agent</dt><dd>A model in a loop with tools. It plans, acts, observes and repeats until the goal is met.</dd>
+          <dt>Harness</dt><dd>The code around the model that runs the loop: tools, permissions, memory, context management.</dd>
+          <dt>Vibe coding</dt><dd>Building software by describing what you want in plain English and steering by results.</dd>
+          <dt>Tool call</dt><dd>The model asks for a function to be run with given arguments. The harness runs it and returns the result.</dd>
+          <dt>MCP</dt><dd>Model Context Protocol. An open standard for connecting agents to tools and data through MCP servers.</dd>
+          <dt>A2A</dt><dd>Agent2Agent protocol. An open standard for agents to discover each other and delegate tasks.</dd>
+          <dt>Skill</dt><dd>A packaged folder of instructions and scripts an agent loads only when a task needs it.</dd>
+          <dt>Context window</dt><dd>Everything the model sees in one call. Scarce: more tokens, more cost, worse recall.</dd>
+          <dt>Compaction</dt><dd>Summarising older turns so a long session fits in the window.</dd>
+          <dt>Prompt injection</dt><dd>Instructions hidden in content the agent reads, which it then follows.</dd>
+          <dt>Trajectory</dt><dd>The full sequence of an agent's thoughts, tool calls and results for one task.</dd>
+          <dt>Spec</dt><dd>A written description of what to build and why, used to drive and check the agent's work.</dd>
+        </dl>
+
+        <h2 id="reading">Reading list</h2>
+        <p>The five whitepapers, in course order. Each takes an evening. More papers are listed at the end of each chapter.</p>
+        <dl class="jargon">
+          <dt><a href="https://www.kaggle.com/whitepaper-introduction-to-agents">Introduction to Agents</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="intro.html">chapter 0</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-agent-tools-and-interoperability-with-mcp">Agent Tools &amp; Interoperability with MCP</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="tools.html">chapter 1</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-context-engineering-sessions-and-memory">Context Engineering: Sessions &amp; Memory</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="skills.html">chapter 2</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-agent-quality">Agent Quality</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="security.html">chapter 3</a>.</dd>
+          <dt><a href="https://www.kaggle.com/whitepaper-prototype-to-production">Prototype to Production</a></dt><dd>Google whitepaper on Kaggle. Pairs with <a href="production.html">chapter 4</a>.</dd>
+        </dl>
+        <p>New to LLMs? Start with <a href="/genai/">GenAI Lab</a>. Running agents on Kubernetes? See <a href="/eks/">EKS Food Court</a>.</p>
+      </article>
+    </main>
+    <footer>
+      <span>Last reviewed 2026-12-21. Whitepapers © Google, hosted on Kaggle.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="vibe.js"></script>
+</body>
+</html>
