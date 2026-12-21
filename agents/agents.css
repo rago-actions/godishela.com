@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
-/* Vibe Coding Studio: components layered on ../writing/style.css (copied from genai.css) */
+/* AI Agents Intensive: components layered on ../writing/style.css (copied from genai.css) */
 :root { --sun-pale: #dcebd5; --berry-pale: #e8dcc4; --ok: #16a34a; --bad: #dc2626; --term: #111214; }
 .wrap.wide { max-width: 1000px; }
 header nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }

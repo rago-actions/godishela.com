@@ -1,13 +1,13 @@
-// Vibe Coding Studio: chapter order, prev/next links, and visited tracking (localStorage only).
+// AI Agents Intensive: chapter order, prev/next links, and visited tracking (localStorage only).
 const CHAPTERS = [
-  ["intro.html", "Agents & vibe coding"],
-  ["tools.html", "Tools & interoperability"],
-  ["skills.html", "Skills, memory & context"],
-  ["security.html", "Security & evaluation"],
-  ["production.html", "Spec-driven production"],
+  ["intro.html", "Introduction to agents"],
+  ["tools.html", "Agent tools & MCP"],
+  ["memory.html", "Sessions & memory"],
+  ["quality.html", "Agent quality"],
+  ["production.html", "Prototype to production"],
   ["capstone.html", "Capstone project"],
 ];
-const KEY = "vibe-studio-visited";
+const KEY = "agents-intensive-visited";
 const visited = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
 const page = location.pathname.split("/").pop() || "index.html";
 const i = CHAPTERS.findIndex(([f]) => f === page);
