@@ -146,6 +146,7 @@
     .dash a { color: var(--fg); text-decoration: none; transition: box-shadow 0.2s ease; }
     .dash a:hover, .dash a:focus-visible { box-shadow: var(--inset-sm); }
     .dash a:hover b, .dash a:focus-visible b { color: var(--accent); }
+    .dash a:nth-child(n+5) { grid-column: span 2; }
 
     /* Bars */
     .fleet { margin-top: 2rem; }
@@ -240,6 +241,7 @@
       .timeline li { grid-template-columns: 1fr; gap: 0.25rem; }
       .cards { grid-template-columns: 1fr; }
       .stats, .dash { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      .dash a:nth-child(n+5) { grid-column: auto; }
       .stats.three { grid-template-columns: repeat(2, 1fr); }
       .stats.three > div:last-child { grid-column: 1 / -1; }
       .feature { padding: 1.75rem; border-radius: 32px; }
