@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/vibe/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spec-driven production · Vibe Coding Workshop · Ramesh Godishela</title>
+  <meta name="description" content="Spec-driven development in the age of vibe coding: spec, plan and tasks, then running coding agents in CI and the cloud as a governed, observable fleet.">
+  <meta property="og:title" content="Spec-driven production · Vibe Coding Workshop">
+  <meta property="og:description" content="Spec-driven development, then a governed, scalable, observable fleet of coding agents.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/vibe/production.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="vibe.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">Vibe Coding Workshop</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 4 · Spec-driven production</p>
+        <h1>Blueprints before the build crew</h1>
+        <p class="lede">Vibe coding is fast because it skips writing things down. Production needs those things written down. Spec-driven development keeps the speed but makes intent explicit, so the agent's work can be checked against it. Then you graduate from one agent in your terminal to many agents in the cloud, with the same controls as any other production system.</p>
+
+        <div class="alert"><b>PAGE</b> Three agent PRs for the same feature, all different, all "done"
+          <p>Three engineers each asked an agent to "add rate limiting". One limits per IP, one per user, one per API key. None matches what product meant.</p>
+        </div>
+
+        <h2>Spec-driven development</h2>
+        <ol>
+          <li><strong>Specify</strong>: what and why. Users, behaviour, constraints, acceptance criteria. No implementation detail.</li>
+          <li><strong>Plan</strong>: how. Architecture, data model, libraries, risks, written by the agent and reviewed by a human.</li>
+          <li><strong>Tasks</strong>: small, ordered, testable steps derived from the plan.</li>
+          <li><strong>Implement</strong>: the agent works task by task; each ends with tests that trace to an acceptance criterion.</li>
+        </ol>
+        <p>The spec lives in the repo next to the code and is reviewed like code. When requirements change, change the spec and regenerate the plan, rather than patching by prompt. Tools like GitHub's Spec Kit and Kiro build this flow in; a Markdown template works too.</p>
+
+        <h2>From laptop to fleet</h2>
+        <ul>
+          <li><strong>Agents in CI</strong>: run the same agent headless in GitHub Actions or your CI. Label an issue, get a PR. Mention the agent in a review, get a fix.</li>
+          <li><strong>Cloud coding agents</strong>: hosted agents (Copilot coding agent, Jules, Codex cloud and others) that take an issue, work in their own sandbox, and open a PR.</li>
+          <li><strong>Parallel work</strong>: several agents on separate branches or git worktrees, each on one task, merged through normal review.</li>
+        </ul>
+
+        <h2>Governance</h2>
+        <ul>
+          <li><strong>Identity per agent</strong>: its own bot account and scoped token. Never a person's credentials.</li>
+          <li><strong>Branch protection</strong>: agents open PRs; they don't push to main. Required checks and human approval still apply.</li>
+          <li><strong>Shared config in the repo</strong>: AGENTS.md, skills, hooks, MCP config and permission rules versioned and reviewed like code.</li>
+          <li><strong>Budgets</strong>: caps on tokens, run time and concurrent agents, with alerts.</li>
+        </ul>
+
+        <h2>Observability and debugging</h2>
+        <ul>
+          <li><strong>Session transcripts</strong> kept for every agent run, linked from the PR, so a reviewer can see why it made a change.</li>
+          <li><strong>Traces</strong> of model and tool calls, using OpenTelemetry's GenAI conventions where supported.</li>
+          <li><strong>Fleet metrics</strong>: PRs opened vs merged, review rounds, CI failure rate, cost per merged PR, reverts.</li>
+          <li><strong>Debug from the transcript</strong>: most bad agent PRs trace back to a vague spec, missing context, or a tool it didn't have.</li>
+        </ul>
+        <p>The rate-limit fix: one spec with "per API key, 100 requests per minute, 429 with Retry-After" as an acceptance criterion. One agent, one PR, one test that proves it.</p>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://www.kaggle.com/whitepaper-prototype-to-production"><strong>Whitepaper: Prototype to Production</strong></a> (Google)</li>
+          <li><a href="https://github.com/github/spec-kit">Spec Kit</a> (GitHub)</li>
+          <li><a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">Spec-driven development with AI</a> (GitHub blog)</li>
+          <li><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Understanding spec-driven development: Kiro, spec-kit and Tessl</a> (martinfowler.com)</li>
+          <li><a href="https://kiro.dev/docs/specs/">Kiro specs</a></li>
+          <li><a href="https://docs.claude.com/en/docs/claude-code/github-actions">Claude Code GitHub Actions</a></li>
+          <li><a href="https://github.com/google-github-actions/run-gemini-cli">run-gemini-cli GitHub Action</a> (Google)</li>
+          <li><a href="https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent">About Copilot coding agent</a> (GitHub docs)</li>
+          <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry semantic conventions for generative AI</a></li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>Specify, plan, tasks, implement: the spec is the source of truth.</li>
+            <li>Agents open PRs; branch protection and CI still decide.</li>
+            <li>Each agent has its own identity, scoped token and budget.</li>
+            <li>Keep transcripts. Most bad PRs trace back to the spec or missing context.</li>
+          </ul>
+        </div>
+        <p>Next: build one end to end.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← Vibe Coding Workshop</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="vibe.js"></script>
+</body>
+</html>

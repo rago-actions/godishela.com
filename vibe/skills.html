@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/vibe/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent skills · Vibe Coding Workshop · Ramesh Godishela</title>
+  <meta name="description" content="Agent skills for coding agents: project memory files like AGENTS.md and CLAUDE.md, long-term memory and state, long-context strategies, token use, and building skills with your agent.">
+  <meta property="og:title" content="Agent skills · Vibe Coding Workshop">
+  <meta property="og:description" content="Personalized coding agents with memory and state, long context, token use, and building skills.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/vibe/skills.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="vibe.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">Vibe Coding Workshop</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 2 · Agent skills</p>
+        <h1>Jigs, templates and the rules on the wall</h1>
+        <p class="lede">Every new session, your agent starts as a talented stranger. It doesn't know your build command, your naming rules, or that the payments module is off limits. This chapter covers how to give it lasting project knowledge, keep long sessions sharp, and package your workflows as skills it pulls out when needed.</p>
+
+        <div class="alert"><b>TASK</b> You explain the same three rules at the start of every session
+          <p>"Use pnpm, not npm. Run make check before saying done. Never edit generated/." Two hours in, it forgets the second one anyway.</p>
+        </div>
+
+        <h2>Project memory files</h2>
+        <p>A Markdown file in the repo that the agent reads at the start of every session. <code>AGENTS.md</code> is the cross-tool convention; Claude Code reads <code>CLAUDE.md</code>, Gemini CLI <code>GEMINI.md</code>. Put in it:</p>
+        <ul>
+          <li>Build, test and lint commands, exactly as typed.</li>
+          <li>Code style and conventions that a linter doesn't catch.</li>
+          <li>Where things live, and what not to touch.</li>
+          <li>How to verify work before saying done.</li>
+        </ul>
+        <p>Keep it short. Every line costs tokens in every session. If a rule matters, make it a check (a hook or a test) instead of a sentence.</p>
+
+        <h2>State and long-term memory</h2>
+        <ul>
+          <li><strong>In-session state</strong>: a plan or to-do list the agent maintains and re-reads as it works.</li>
+          <li><strong>Scratch notes</strong>: <code>NOTES.md</code> or <code>progress.md</code> for multi-session work, so tomorrow's session picks up where today stopped.</li>
+          <li><strong>Personal memory</strong>: user-level preferences that follow you across repos ("I prefer small commits", "explain in plain English").</li>
+        </ul>
+
+        <h2>Long context and token use</h2>
+        <ul>
+          <li><strong>Don't paste the repo.</strong> Let the agent search and read just what it needs.</li>
+          <li><strong>Clear between tasks.</strong> A fresh context for each feature beats one session that remembers everything badly.</li>
+          <li><strong>Compact deliberately</strong> when the window fills: keep decisions and open questions, drop old tool output.</li>
+          <li><strong>Delegate big reads</strong> to sub-agents so the main context gets conclusions, not file dumps.</li>
+          <li><strong>Pick the model per task.</strong> Fast, cheap models for search and boilerplate; the strongest for design and debugging.</li>
+        </ul>
+
+        <h2>Skills</h2>
+        <p>A <strong>skill</strong> is a folder with a <code>SKILL.md</code> (name, one-line description, instructions) and any scripts or templates it needs. Only the description is loaded up front; the agent opens the full skill when a task matches. So you can have dozens: "release notes", "add a DB migration", "write an incident summary".</p>
+        <ol>
+          <li>Do the task once with the agent, correcting it as you go.</li>
+          <li>Ask it to write a skill capturing what worked, including the corrections.</li>
+          <li>Move deterministic steps into scripts in the skill folder.</li>
+          <li>Sharpen the description so it fires on the right requests, and commit it to the repo so the team shares it.</li>
+        </ol>
+        <p>Skills use an open format, so the same folder can work across agent frameworks that support it.</p>
+        <p>The three-rules fix: put them in <code>AGENTS.md</code>, and turn "run make check" into a hook that runs automatically when the agent finishes.</p>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://www.kaggle.com/whitepaper-context-engineering-sessions-and-memory"><strong>Whitepaper: Context Engineering: Sessions &amp; Memory</strong></a> (Google)</li>
+          <li><a href="https://agents.md">AGENTS.md</a>: the open format for agent project instructions</li>
+          <li><a href="https://docs.claude.com/en/docs/claude-code/memory">Managing Claude's memory</a> (Claude Code docs)</li>
+          <li><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Equipping agents for the real world with Agent Skills</a> (Anthropic)</li>
+          <li><a href="https://agentskills.io">Agent Skills open format</a></li>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a> (Anthropic)</li>
+          <li><a href="https://arxiv.org/abs/2305.16291">Voyager</a> (Wang et al., 2023): an agent that builds its own skill library</li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>AGENTS.md (or CLAUDE.md) gives every session your project's rules. Keep it short.</li>
+            <li>Scratch notes carry state across sessions.</li>
+            <li>Clear between tasks, compact on purpose, delegate big reads.</li>
+            <li>Build skills by doing the task once with the agent, then asking it to write the skill.</li>
+          </ul>
+        </div>
+        <p>Next: code written this fast needs guardrails and proof.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← Vibe Coding Workshop</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="vibe.js"></script>
+</body>
+</html>

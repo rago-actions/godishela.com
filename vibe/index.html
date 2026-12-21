@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/vibe/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Coding Workshop: build software with coding agents · Ramesh Godishela</title>
+  <meta name="description" content="Learn vibe coding and AI coding agents in five chapters: vibe coding workflows, tools and MCP, agent skills and memory, security and evaluation, and spec-driven production, with the reading worth doing.">
+  <meta property="og:title" content="Vibe Coding Workshop">
+  <meta property="og:description" content="From autocomplete to coding agents: vibe coding workflows, tools, skills, security, and spec-driven production. Five chapters and a capstone.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://godishela.com/vibe/">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="vibe.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html" aria-current="page">Vibe Coding Workshop</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Free · hands-on · for anyone who writes code</p>
+        <h1>Vibe Coding Workshop</h1>
+        <p class="lede">Learn to build software with AI coding agents by running a workshop. You stop cutting every board yourself and start directing an apprentice in plain English. Then you hand them power tools, pin your shop rules on the wall, fit blade guards, and finally work from blueprints with a whole crew. Every chapter opens with a real problem and ends with what to read next.</p>
+
+        <div class="kitchen">
+          <p>You're the <strong>foreman</strong>. The <strong>coding agent</strong> is a fast, tireless apprentice who builds whatever you describe. <strong>Vibe coding</strong> is saying "make me a bookshelf" and not checking the joints. <strong>Tools</strong> are the power tools, and <strong>MCP</strong> is the standard battery that fits every tool. <strong>AGENTS.md</strong> is the shop rules on the wall, and <strong>skills</strong> are the jigs and templates for jobs you do often. <strong>Guardrails</strong> are the blade guards, and <strong>tests</strong> are measure twice, cut once. The <strong>spec</strong> is the blueprint, and <strong>production</strong> is a crew of apprentices on a real building site, with an inspector.</p>
+        </div>
+
+        <h2>The path</h2>
+        <ul class="path">
+          <li><a href="intro.html"><span class="num">00</span><h3>Agents &amp; vibe coding</h3><p>Autocomplete vs chat vs coding agents, how a coding agent works, and vibe coding workflows that hold up.</p></a></li>
+          <li><a href="tools.html"><span class="num">01</span><h3>Tools &amp; interoperability</h3><p>Built-in tools, MCP servers for browser, GitHub and databases, sandboxes, sub-agents, headless agents and A2A.</p></a></li>
+          <li><a href="skills.html"><span class="num">02</span><h3>Agent skills</h3><p>AGENTS.md project memory, state across sessions, long-context and token strategies, and building skills.</p></a></li>
+          <li><a href="security.html"><span class="num">03</span><h3>Security &amp; evaluation</h3><p>Hallucinated packages, prompt injection, hooks and sandboxes, tests first and reviewing AI-written code.</p></a></li>
+          <li><a href="production.html"><span class="num">04</span><h3>Spec-driven production</h3><p>Spec, plan, tasks. Agents in CI and the cloud, governance, and observability for an agent fleet.</p></a></li>
+          <li><a href="capstone.html"><span class="num">05</span><h3>Capstone project</h3><p>Vibe code it, then rebuild it production grade, and compare.</p></a></li>
+        </ul>
+        <p>Building agents rather than building <em>with</em> them? See <a href="/agents/">AI Agents Intensive</a>. New to LLMs? Start with <a href="/genai/">GenAI Lab</a>.</p>
+
+        <h2>Jargon decoder</h2>
+        <p>Twelve words you'll hear wherever people code with agents.</p>
+        <dl class="jargon">
+          <dt>Vibe coding</dt><dd>Building software by describing what you want and accepting what the agent writes, steering by results rather than reading the code.</dd>
+          <dt>Coding agent</dt><dd>An agent with developer tools (read, edit, shell) that works on a codebase in a loop.</dd>
+          <dt>Harness</dt><dd>The program around the model: tools, permissions, context management. Claude Code, Gemini CLI and Codex are harnesses.</dd>
+          <dt>AGENTS.md</dt><dd>A Markdown file in the repo with instructions the agent reads every session. Also CLAUDE.md, GEMINI.md.</dd>
+          <dt>Skill</dt><dd>A folder with SKILL.md and scripts that the agent loads only when a task matches its description.</dd>
+          <dt>MCP server</dt><dd>A plug-in that gives an agent tools for one system: a browser, GitHub, a database.</dd>
+          <dt>Sub-agent</dt><dd>A helper agent with its own fresh context, handed one focused job.</dd>
+          <dt>Headless</dt><dd>Running the agent non-interactively from a script or CI job.</dd>
+          <dt>Hook</dt><dd>A script that runs automatically on an agent event, such as after every edit or before a commit.</dd>
+          <dt>Compaction</dt><dd>Summarising older conversation so a long session fits in the context window.</dd>
+          <dt>Slopsquatting</dt><dd>Registering package names that models hallucinate, so agent-written code installs malware.</dd>
+          <dt>Spec</dt><dd>A written description of what to build and why, with acceptance criteria, used to drive and check the agent's work.</dd>
+        </dl>
+
+        <h2 id="reading">Reading list</h2>
+        <p>Start here. Each chapter lists more, including the Google whitepapers from the Agents Intensive.</p>
+        <dl class="jargon">
+          <dt><a href="https://www.anthropic.com/engineering/claude-code-best-practices">Claude Code: best practices for agentic coding</a></dt><dd>Pairs with <a href="intro.html">chapter 0</a>.</dd>
+          <dt><a href="https://simonwillison.net/2025/Mar/19/vibe-coding/">Not all AI-assisted programming is vibe coding</a></dt><dd>Pairs with <a href="intro.html">chapter 0</a>.</dd>
+          <dt><a href="https://modelcontextprotocol.io/specification">Model Context Protocol specification</a></dt><dd>Pairs with <a href="tools.html">chapter 1</a>.</dd>
+          <dt><a href="https://agents.md">AGENTS.md</a></dt><dd>Pairs with <a href="skills.html">chapter 2</a>.</dd>
+          <dt><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Equipping agents for the real world with Agent Skills</a></dt><dd>Pairs with <a href="skills.html">chapter 2</a>.</dd>
+          <dt><a href="https://arxiv.org/abs/2406.10279">Package hallucinations by code-generating LLMs</a></dt><dd>Pairs with <a href="security.html">chapter 3</a>.</dd>
+          <dt><a href="https://github.com/github/spec-kit">Spec Kit</a></dt><dd>Pairs with <a href="production.html">chapter 4</a>.</dd>
+        </dl>
+      </article>
+    </main>
+    <footer>
+      <span>Last reviewed 2026-12-21. Tools change fast; check each one's current docs.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="vibe.js"></script>
+</body>
+</html>
