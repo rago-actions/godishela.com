@@ -44,6 +44,7 @@
         </ol>
         <div class="kitchen">
           <p>A new cooking station gets assigned to a stall by the mall manager (scheduled). Then the stall has to fetch the station's equipment from the warehouse (image pull), give it a parking spot for deliveries (an IP), and hand over the recipe binder and the safe code (ConfigMaps and Secrets). Only then can the cook start. If the cook keeps walking out, the stall waits a little longer before calling them back each time.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/pods-m.svg"><img class="sketch" src="img/pods.svg" width="800" height="460" alt="Sketch of a pod starting: the manager assigns a stall (scheduled), a truck delivers equipment (image pull), a parking spot sign with an IP (pod IP), a binder and a safe (ConfigMap and Secret), a cook at a running stove (Running), and a cook walking out with a clock showing 10s, 20s, 40s (CrashLoopBackOff)."></picture>
         </div>
 
         <h2>The statuses</h2>

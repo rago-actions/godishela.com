@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>kubectl access: badge, radio channels, guest list</title>
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="110" y1="224" x2="110" y2="282"/>
+  <line x1="110" y1="282" x2="96" y2="332"/><line x1="110" y1="282" x2="124" y2="332"/>
+  <line x1="110" y1="240" x2="130" y2="230"/>
+  <line x1="110" y1="240" x2="96" y2="268"/>
+  <circle cx="110" cy="210" r="14" fill="#f6dcbf"/>
+  </g>
+  <rect x="99" y="244" width="22" height="15" rx="2" fill="#ffffff" stroke="#1c1433" stroke-width="2"/>
+  <g stroke="#1c1433" stroke-width="2.5"><line x1="130" y1="216" x2="130" y2="202"/><rect x="124" y="216" width="16" height="26" rx="3" fill="#5a5275"/><rect x="127" y="220" width="10" height="7" fill="#d3f1ec" stroke-width="1"/></g>
+  <path d="M150 218 q 8 8 0 16 M158 212 q 12 14 0 28" stroke="#5b21b6" stroke-width="2.5" fill="none"/>
+  <text x="110" y="255" text-anchor="middle" font-size="7" font-weight="800" fill="#5b21b6">AWS</text>
+  <rect x="170" y="120" width="130" height="84" rx="3" fill="#ffffff" stroke="#1c1433" stroke-width="2.5"/><text x="235.0" y="136" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">RADIO CHANNELS</text><text x="235.0" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#5a5275">dev</text><text x="235.0" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#5a5275">stage</text><text x="235.0" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="#1c1433">▶ prod</text>
+  <path d="M180 230 Q 330 170 480 220" stroke="#5a5275" stroke-width="2" fill="none" stroke-dasharray="4 5"/>
+  <rect x="300" y="236" width="110" height="34" rx="4" fill="#1c1433" stroke="#1c1433" stroke-width="2"/><text x="355" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#9be59b">ctx: prod</text>
+  <g stroke="#1c1433" stroke-width="3"><path d="M470 150 L 615 110 L 760 150 Z" fill="#e0d4ff"/><rect x="480" y="150" width="270" height="182" fill="#fbfaff"/></g>
+  <text x="615" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">PROD MALL OFFICE</text>
+  <g stroke="#1c1433" stroke-width="3"><rect x="540" y="236" width="44" height="96" rx="2" fill="#d3f1ec"/><circle cx="576" cy="286" r="2.5" fill="#1c1433"/></g>
+  <rect x="600" y="176" width="96" height="56" rx="3" fill="#ffffff" stroke="#1c1433" stroke-width="2.5"/><text x="648.0" y="192" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6">GUEST LIST</text><text x="648.0" y="207" text-anchor="middle" font-size="10" font-weight="800" fill="#1c1433">you: edit ✓</text><text x="648.0" y="222" text-anchor="middle" font-size="10" font-weight="800" fill="#5a5275">ci: view ✓</text>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="720" y1="224" x2="720" y2="282"/>
+  <line x1="720" y1="282" x2="706" y2="332"/><line x1="720" y1="282" x2="734" y2="332"/>
+  <line x1="720" y1="240" x2="702" y2="250"/>
+  <line x1="720" y1="240" x2="708" y2="268"/>
+  <circle cx="720" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M705 204 A 15 13 0 0 1 735 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g fill="#1c1433">
+    <text x="110" y="52" text-anchor="middle" font-weight="800">AWS credentials</text>
+    <text x="110" y="70" text-anchor="middle">= staff badge</text>
+    <line x1="110" y1="76" x2="110" y2="244" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="260" y="52" text-anchor="middle" font-weight="800">kubeconfig</text>
+    <text x="260" y="70" text-anchor="middle">= radio channels</text>
+    <line x1="260" y1="76" x2="300" y2="150" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="615" y="52" text-anchor="middle" font-weight="800">Cluster</text>
+    <text x="615" y="70" text-anchor="middle">= mall office</text>
+    <line x1="615" y1="76" x2="615" y2="110" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="355" y="425" text-anchor="middle" font-weight="800">Current context</text>
+    <text x="355" y="443" text-anchor="middle">= the channel tuned in</text>
+    <line x1="355" y1="410" x2="410" y2="253" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="560" y="425" text-anchor="middle" font-weight="800">Access entries</text>
+    <text x="560" y="443" text-anchor="middle">= guest list</text>
+    <line x1="560" y1="410" x2="600" y2="232" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="720" y="425" text-anchor="middle" font-weight="800">RBAC</text>
+    <text x="720" y="443" text-anchor="middle">= what you may touch</text>
+    <line x1="720" y1="410" x2="720" y2="300" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+  </g>
+</svg>

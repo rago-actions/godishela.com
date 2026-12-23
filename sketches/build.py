@@ -325,6 +325,64 @@ SKETCHES = {
             ('Remote call', 'the supplier', 'database or HTTP', (560, 425), [(560, 220)], 'stack'),
             ('Hot path', '× 3000 / s', 'code that runs all the time', (700, 52), [(700, 130)], 'stack'),
         ]),
+    "eks-overview": dict(
+        out="eks/img/overview", title='An EKS cluster as a mall food court',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(84, 345), size=13,
+        labels=[
+            ('kubectl', 'your radio', 'talks to the mall office', (60, 52), [(58, 214)], 'stack'),
+            ('Service / CoreDNS', 'directory board', 'find a station by name', (200, 52), [(182, 128)], 'stack'),
+            ('AWS', 'the landlord', 'owns the building', (398, 52), [(640, 92)], 'stack'),
+            ('Pod', 'cooking station', 'one cook at a counter', (560, 52), [(498, 200)], 'stack'),
+            ('VPC IPs', 'parking spots', 'every pod needs one', (720, 52), [(746, 240)], 'stack'),
+            ('Load balancer', 'entrance', 'traffic in from outside', (70, 425), [(124, 300)], 'stack'),
+            ('IAM', 'keycard reader', 'who may do what', (185, 425), [(157, 282)], 'stack'),
+            ('Node', 'kitchen stall', 'an EC2 instance', (322, 425), [(322, 300)], 'stack'),
+            ('Scheduler', 'mall manager', 'picks a stall for each station', (500, 425), [(605, 280)], 'stack'),
+            ('EBS', 'walk-in fridge', 'bolted to one floor (AZ)', (680, 425), [(664, 300)], 'stack'),
+        ]),
+    "eks-kubectl": dict(
+        out="eks/img/kubectl", title='kubectl access: badge, radio channels, guest list',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(96, 345), size=13,
+        labels=[
+            ('AWS credentials', 'staff badge', 'who you are', (110, 52), [(110, 244)], 'stack'),
+            ('kubeconfig', 'radio channels', 'every cluster you can reach', (260, 52), [(300, 150)], 'stack'),
+            ('Cluster', 'mall office', 'the Kubernetes API', (615, 52), [(615, 110)], 'stack'),
+            ('Current context', 'the channel tuned in', 'where commands go', (355, 425), [(410, 253)], 'stack'),
+            ('Access entries', 'guest list', 'your name must be on it', (560, 425), [(600, 232)], 'stack'),
+            ('RBAC', 'what you may touch', 'edit, view, or nothing', (720, 425), [(720, 300)], 'stack'),
+        ]),
+    "eks-pods": dict(
+        out="eks/img/pods", title='Pod startup: scheduled, image pull, IP, config, running, back-off',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Scheduled', 'stall assigned', 'the manager picks a node', (70, 52), [(60, 250)], 'stack'),
+            ('Image pull', 'equipment delivery', 'from the registry (ECR)', (200, 52), [(180, 276)], 'stack'),
+            ('Pod IP', 'parking spot', 'from the VPC subnet', (320, 425), [(268, 280)], 'stack'),
+            ('ConfigMap / Secret', 'binder and safe', 'settings and passwords', (400, 52), [(400, 216)], 'stack'),
+            ('Running', 'the cook starts', 'containers up', (560, 425), [(535, 262)], 'stack'),
+            ('CrashLoopBackOff', 'longer waits each time', '10 s, 20 s, 40 s… up to 5 min', (690, 52), [(712, 150)], 'stack'),
+        ]),
+    "eks-scheduling": dict(
+        out="eks/img/scheduling", title='The scheduler reads bookings (requests), not real usage',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Node capacity', 'counter space', 'allocatable CPU and memory', (150, 52), [(150, 150)], 'stack'),
+            ('Scheduler', 'mall manager', 'only reads the booking sheet', (560, 52), [(530, 150)], 'stack'),
+            ('Pending pod', 'waiting station', 'no node has unbooked space', (712, 425), [(712, 262)], 'stack'),
+            ('Requests', 'bookings', 'reserved, used or not', (120, 425), [(60, 300)], 'stack'),
+            ('Real usage', 'counters actually used', 'half the stall is idle', (380, 425), [(360, 250)], 'stack'),
+        ]),
+    "eks-probes": dict(
+        out="eks/img/probes", title='Readiness sign, liveness inspector, startup probe',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Readiness ✓', 'OPEN sign', 'the Service sends traffic', (100, 52), [(138, 129)], 'stack'),
+            ('Readiness ✗', 'sign off, cook keeps working', 'no traffic, no restart', (290, 52), [(322, 129)], 'stack'),
+            ('Startup probe', "setting up, don't check", 'holds the other probes off', (470, 52), [(518, 129)], 'stack'),
+            ('Liveness probe', 'inspector, 3 strikes', 'failureThreshold: 3', (640, 52), [(680, 138)], 'stack'),
+            ('Restart', 'cook replaced', 'the kubelet kills the container', (700, 425), [(720, 290)], 'stack'),
+            ('Endpoints', 'customers go next door', 'only ready pods get traffic', (200, 425), [(196, 300)], 'stack'),
+        ]),
 }
 
 

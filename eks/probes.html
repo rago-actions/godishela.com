@@ -42,6 +42,7 @@
         </ul>
         <div class="kitchen">
           <p>Readiness is the "open" sign over a station. Flip it off and customers go to the next station, but the cook keeps working. Liveness is an inspector who fires a cook after three bad checks in a row. The startup probe tells the inspector to leave new cooks alone until they've finished setting up. Without it, the inspector starts checking while the cook is still unpacking knives.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/probes-m.svg"><img class="sketch" src="img/probes.svg" width="800" height="460" alt="Sketch of probes: an OPEN sign over a working cook (readiness passing), a CLOSED sign while the cook keeps working and a customer walks to the next stall (readiness failing, endpoints), a cook unpacking under a SETTING UP sign (startup probe), an inspector with three crosses (liveness probe) and a cook leaving through a door (restart)."></picture>
         </div>
 
         <pre class="term">startupProbe:

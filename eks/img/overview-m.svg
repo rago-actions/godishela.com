@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1211" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>An EKS cluster as a mall food court</title>
+  <svg y="0" width="800" height="261" viewBox="0 84 800 261" overflow="hidden">
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="40" y1="224" x2="40" y2="282"/>
+  <line x1="40" y1="282" x2="26" y2="332"/><line x1="40" y1="282" x2="54" y2="332"/>
+  <line x1="40" y1="240" x2="56" y2="236"/>
+  <line x1="40" y1="240" x2="30" y2="270"/>
+  <circle cx="40" cy="210" r="14" fill="#f6dcbf"/>
+  </g>
+  <g stroke="#1c1433" stroke-width="2.5"><line x1="58" y1="222" x2="58" y2="208"/><rect x="52" y="222" width="16" height="26" rx="3" fill="#5a5275"/><rect x="55" y="226" width="10" height="7" fill="#d3f1ec" stroke-width="1"/></g>
+  <path d="M76 222 q 8 8 0 16 M84 216 q 12 14 0 28" stroke="#5b21b6" stroke-width="2.5" fill="none"/>
+  <rect x="96" y="110" width="604" height="222" fill="#fbfaff" stroke="#1c1433" stroke-width="3"/>
+  <rect x="96" y="92" width="604" height="18" fill="#5a5275" stroke="#1c1433" stroke-width="3"/>
+  <text x="398" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">AWS: THE BUILDING</text>
+  <g stroke="#1c1433" stroke-width="3"><rect x="104" y="236" width="40" height="96" rx="2" fill="#d3f1ec"/><circle cx="136" cy="286" r="2.5" fill="#1c1433"/></g>
+  <g stroke="#1c1433" stroke-width="2"><rect x="150" y="262" width="14" height="20" rx="2" fill="#1c1433"/><circle cx="157" cy="268" r="2.5" fill="#22c55e"/></g>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="150" y="128" width="64" height="62" rx="3" fill="#ffffff"/><line x1="182" y1="190" x2="182" y2="226"/></g>
+  <line x1="158" y1="144" x2="200" y2="144" stroke="#5a5275" stroke-width="3"/><line x1="158" y1="156" x2="194" y2="156" stroke="#5a5275" stroke-width="3"/><line x1="158" y1="168" x2="188" y2="168" stroke="#5a5275" stroke-width="3"/><line x1="158" y1="180" x2="182" y2="180" stroke="#5a5275" stroke-width="3"/>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="232.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="252.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="272.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="292.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="312.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="332.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="352.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="372.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="392.0" y="150" width="20.0" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="236" y1="168" x2="236" y2="332"/><line x1="408" y1="168" x2="408" y2="332"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="285" y1="224" x2="285" y2="282"/>
+  <line x1="285" y1="282" x2="271" y2="332"/><line x1="285" y1="282" x2="299" y2="332"/>
+  <line x1="285" y1="240" x2="271" y2="250"/>
+  <line x1="285" y1="240" x2="299" y2="250"/>
+  <circle cx="285" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="278" cy="184" r="7"/><circle cx="292" cy="184" r="7"/><circle cx="285" cy="180" r="8"/><rect x="275" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="360" y1="224" x2="360" y2="282"/>
+  <line x1="360" y1="282" x2="346" y2="332"/><line x1="360" y1="282" x2="374" y2="332"/>
+  <line x1="360" y1="240" x2="346" y2="250"/>
+  <line x1="360" y1="240" x2="374" y2="250"/>
+  <circle cx="360" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="353" cy="184" r="7"/><circle cx="367" cy="184" r="7"/><circle cx="360" cy="180" r="8"/><rect x="350" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="240" y="262" width="164" height="70" fill="#d3f1ec"/><rect x="234" y="254" width="176" height="9" rx="2" fill="#5a5275"/></g>
+  <line x1="322" y1="262" x2="322" y2="332" stroke="#1c1433" stroke-width="2" stroke-dasharray="4 4"/>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="428.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="448.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="468.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="488.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="508.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="528.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="548.0" y="150" width="20.0" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="432" y1="168" x2="432" y2="332"/><line x1="564" y1="168" x2="564" y2="332"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="498" y1="224" x2="498" y2="282"/>
+  <line x1="498" y1="282" x2="484" y2="332"/><line x1="498" y1="282" x2="512" y2="332"/>
+  <line x1="498" y1="240" x2="484" y2="250"/>
+  <line x1="498" y1="240" x2="512" y2="250"/>
+  <circle cx="498" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="491" cy="184" r="7"/><circle cx="505" cy="184" r="7"/><circle cx="498" cy="180" r="8"/><rect x="488" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="436" y="262" width="124" height="70" fill="#d3f1ec"/><rect x="430" y="254" width="136" height="9" rx="2" fill="#5a5275"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="605" y1="224" x2="605" y2="282"/>
+  <line x1="605" y1="282" x2="591" y2="332"/><line x1="605" y1="282" x2="619" y2="332"/>
+  <line x1="605" y1="240" x2="585" y2="250"/>
+  <line x1="605" y1="240" x2="591" y2="262"/>
+  <circle cx="605" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M590 204 A 15 13 0 0 1 620 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="570" y="238" width="24" height="30" rx="2" fill="#ffffff"/><g stroke-width="1.5"><line x1="575" y1="248" x2="589" y2="248"/><line x1="575" y1="255" x2="589" y2="255"/><line x1="575" y1="262" x2="584" y2="262"/></g></g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="636" y="196" width="56" height="136" rx="3" fill="#d9ecf7"/><line x1="682" y1="240" x2="682" y2="280"/></g>
+  <text x="664" y="222" text-anchor="middle" font-size="16" fill="#5b21b6">❄</text>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="712" y="230" width="68" height="102" fill="#ece9f2"/><line x1="712" y1="255" x2="780" y2="255"/><line x1="712" y1="280" x2="780" y2="280"/><line x1="712" y1="305" x2="780" y2="305"/></g>
+  <text x="726" y="248" font-size="10" font-weight="800" fill="#5a5275">1</text><text x="726" y="273" font-size="10" font-weight="800" fill="#5a5275">2</text><text x="726" y="298" font-size="10" font-weight="800" fill="#5a5275">3</text><text x="726" y="323" font-size="10" font-weight="800" fill="#5a5275">4</text>
+  <rect x="740" y="284" width="30" height="16" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/>
+  </svg>
+  <g transform="translate(58 130)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">1</text></g>
+  <g transform="translate(182 44)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">2</text></g>
+  <g transform="translate(640 8)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text></g>
+  <g transform="translate(498 116)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">4</text></g>
+  <g transform="translate(746 156)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">5</text></g>
+  <g transform="translate(124 216)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">6</text></g>
+  <g transform="translate(157 198)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">7</text></g>
+  <g transform="translate(322 216)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">8</text></g>
+  <g transform="translate(605 196)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">9</text></g>
+  <g transform="translate(664 216)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">10</text></g>
+  <circle cx="40" cy="315" r="22" fill="#5b21b6"/><text x="40" y="324" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="80" y="325" font-size="31" fill="#1c1433"><tspan font-weight="800">kubectl</tspan> = your radio</text>
+  <text x="80" y="359" font-size="25" fill="#5a5275">talks to the mall office</text>
+  <circle cx="40" cy="407" r="22" fill="#5b21b6"/><text x="40" y="416" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="80" y="417" font-size="31" fill="#1c1433"><tspan font-weight="800">Service / CoreDNS</tspan> = directory board</text>
+  <text x="80" y="451" font-size="25" fill="#5a5275">find a station by name</text>
+  <circle cx="40" cy="499" r="22" fill="#5b21b6"/><text x="40" y="508" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">3</text>
+  <text x="80" y="509" font-size="31" fill="#1c1433"><tspan font-weight="800">AWS</tspan> = the landlord</text>
+  <text x="80" y="543" font-size="25" fill="#5a5275">owns the building</text>
+  <circle cx="40" cy="591" r="22" fill="#5b21b6"/><text x="40" y="600" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">4</text>
+  <text x="80" y="601" font-size="31" fill="#1c1433"><tspan font-weight="800">Pod</tspan> = cooking station</text>
+  <text x="80" y="635" font-size="25" fill="#5a5275">one cook at a counter</text>
+  <circle cx="40" cy="683" r="22" fill="#5b21b6"/><text x="40" y="692" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">5</text>
+  <text x="80" y="693" font-size="31" fill="#1c1433"><tspan font-weight="800">VPC IPs</tspan> = parking spots</text>
+  <text x="80" y="727" font-size="25" fill="#5a5275">every pod needs one</text>
+  <circle cx="40" cy="775" r="22" fill="#5b21b6"/><text x="40" y="784" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">6</text>
+  <text x="80" y="785" font-size="31" fill="#1c1433"><tspan font-weight="800">Load balancer</tspan> = entrance</text>
+  <text x="80" y="819" font-size="25" fill="#5a5275">traffic in from outside</text>
+  <circle cx="40" cy="867" r="22" fill="#5b21b6"/><text x="40" y="876" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">7</text>
+  <text x="80" y="877" font-size="31" fill="#1c1433"><tspan font-weight="800">IAM</tspan> = keycard reader</text>
+  <text x="80" y="911" font-size="25" fill="#5a5275">who may do what</text>
+  <circle cx="40" cy="959" r="22" fill="#5b21b6"/><text x="40" y="968" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">8</text>
+  <text x="80" y="969" font-size="31" fill="#1c1433"><tspan font-weight="800">Node</tspan> = kitchen stall</text>
+  <text x="80" y="1003" font-size="25" fill="#5a5275">an EC2 instance</text>
+  <circle cx="40" cy="1051" r="22" fill="#5b21b6"/><text x="40" y="1060" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">9</text>
+  <text x="80" y="1061" font-size="31" fill="#1c1433"><tspan font-weight="800">Scheduler</tspan> = mall manager</text>
+  <text x="80" y="1095" font-size="25" fill="#5a5275">picks a stall for each station</text>
+  <circle cx="40" cy="1143" r="22" fill="#5b21b6"/><text x="40" y="1152" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">10</text>
+  <text x="80" y="1153" font-size="31" fill="#1c1433"><tspan font-weight="800">EBS</tspan> = walk-in fridge</text>
+  <text x="80" y="1187" font-size="25" fill="#5a5275">bolted to one floor (AZ)</text>
+</svg>

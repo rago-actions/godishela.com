@@ -162,8 +162,6 @@ frags["jvm-heap-dumps"] = [
   boxes([(680,300,30,32),(714,306,26,26),(688,272,24,28)]),
 ]
 
-for k,v in frags.items():
-    open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")
 
 def plates(x, y, n, rx=22, fill=W):
     return "".join(f'<ellipse cx="{x}" cy="{y-i*7}" rx="{rx}" ry="4.5" fill="{fill}" stroke="{FG}" stroke-width="2"/>' for i in range(n))
@@ -292,8 +290,6 @@ fr += [
 ]
 frags2["jvm-connection-pool"] = fr
 
-for k,v in frags2.items():
-    open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")
 
 def on_phone(cx, music=False):
     s=[cook(cx, arms=((-18,216),(14,268))),
@@ -419,8 +415,6 @@ frags3["jvm-perf"] = [floor(),
   truck(620),
 ]
 
-for k,v in frags3.items():
-    open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")
 
 def note(x, y, w, h, lines, size=10, fill="#fff3c4"):
     s=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{fill}" stroke="{FG}" stroke-width="2.5"/>'
@@ -544,5 +538,7 @@ frags4["jvm-code-costs"] = [floor(),
   f'<text x="700" y="218" text-anchor="middle" font-size="10" font-weight="700" fill="{MU}">= most of the day</text>',
 ]
 
-for k,v in frags4.items():
-    open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")
+if __name__ == "__main__":
+    for d in (frags, frags2, frags3, frags4):
+        for k,v in d.items():
+            open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")
