@@ -1,0 +1,79 @@
+  <!-- floor -->
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#bfd1cc" stroke-width="8"/>
+
+  <!-- shelf of books: it has read everything -->
+  <g stroke="#0f2421" stroke-width="2.5">
+    <rect x="110" y="175" width="120" height="7" fill="#4d625e"/>
+    <rect x="116" y="133" width="12" height="42" fill="#0b6b62"/><rect x="130" y="125" width="12" height="50" fill="#fde0ef"/>
+    <rect x="144" y="138" width="12" height="37" fill="#c4ece2"/><rect x="158" y="128" width="12" height="47" fill="#0b6b62"/>
+    <rect x="172" y="134" width="12" height="41" fill="#fde0ef"/><rect x="186" y="124" width="12" height="51" fill="#c4ece2"/>
+    <rect x="200" y="136" width="12" height="39" fill="#0b6b62"/><rect x="214" y="130" width="12" height="45" fill="#fde0ef"/>
+  </g>
+
+  <!-- you handing over the brief (prompt) -->
+  <g stroke="#0f2421" stroke-width="3" fill="none">
+    <line x1="60" y1="204" x2="60" y2="270"/>
+    <line x1="60" y1="270" x2="46" y2="332"/><line x1="60" y1="270" x2="74" y2="332"/>
+    <line x1="60" y1="222" x2="120" y2="240"/><line x1="60" y1="222" x2="40" y2="262"/>
+    <circle cx="60" cy="190" r="14" fill="#f6dcbf"/>
+  </g>
+  <g stroke="#0f2421" stroke-width="2" transform="rotate(-10 136 243)">
+    <rect x="118" y="222" width="36" height="44" rx="2" fill="#ffffff"/>
+    <line x1="124" y1="232" x2="148" y2="232"/><line x1="124" y1="240" x2="148" y2="240"/><line x1="124" y1="248" x2="142" y2="248"/>
+  </g>
+
+  <!-- the intern (LLM) with a graduation cap (domain LLM), at a desk with phone, laptop, to-do (agent) -->
+  <g stroke="#0f2421" stroke-width="3" fill="none">
+    <line x1="300" y1="214" x2="300" y2="262"/>
+    <line x1="300" y1="230" x2="340" y2="250"/><line x1="300" y1="230" x2="270" y2="250"/>
+    <circle cx="300" cy="200" r="14" fill="#f6dcbf"/>
+  </g>
+  <path d="M280 189 L 300 180 L 320 189 L 300 197 Z" fill="#0f2421"/>
+  <path d="M318 190 L 322 204" stroke="#0b6b62" stroke-width="2.5" fill="none"/>
+  <g stroke="#0f2421" stroke-width="3">
+    <rect x="230" y="260" width="200" height="14" rx="3" fill="#c4ece2"/>
+    <line x1="242" y1="274" x2="242" y2="332"/><line x1="418" y1="274" x2="418" y2="332"/>
+    <rect x="335" y="222" width="52" height="34" rx="3" fill="#fde0ef"/>
+    <line x1="328" y1="258" x2="394" y2="258"/>
+    <rect x="402" y="238" width="13" height="21" rx="3" fill="#0f2421"/>
+    <rect x="246" y="244" width="22" height="16" fill="#ffffff" stroke-width="2"/>
+  </g>
+  <text x="361" y="243" text-anchor="middle" font-size="11" fill="#0f2421" font-family="monospace">www</text>
+  <g stroke="#0b6b62" stroke-width="1.8" fill="none"><path d="M249 249 l 2 2 l 4 -4"/><path d="M249 256 l 2 2 l 4 -4"/></g>
+
+  <!-- thought bubble: next word -->
+  <g stroke="#0f2421" stroke-width="2.5" fill="#ffffff">
+    <ellipse cx="420" cy="182" rx="58" ry="20"/>
+    <circle cx="350" cy="200" r="5"/><circle cx="338" cy="207" r="3"/>
+  </g>
+  <text x="420" y="187" text-anchor="middle" font-size="13" font-style="italic" fill="#0f2421">next word…?</text>
+
+  <!-- card catalogue (vector database) -->
+  <g stroke="#0f2421" stroke-width="3">
+    <rect x="520" y="212" width="90" height="120" rx="4" fill="#c4ece2"/>
+    <g fill="#ffffff" stroke-width="2">
+      <rect x="528" y="222" width="34" height="28"/><rect x="568" y="222" width="34" height="28"/>
+      <rect x="528" y="258" width="34" height="28"/><rect x="568" y="258" width="34" height="28"/>
+      <rect x="528" y="294" width="34" height="28"/><rect x="568" y="294" width="34" height="28"/>
+    </g>
+    <g fill="#0f2421" stroke="none"><rect x="540" y="238" width="10" height="4"/><rect x="580" y="238" width="10" height="4"/><rect x="540" y="274" width="10" height="4"/><rect x="580" y="274" width="10" height="4"/><rect x="540" y="310" width="10" height="4"/><rect x="580" y="310" width="10" height="4"/></g>
+  </g>
+
+  <!-- embeddings chart on the wall -->
+  <g stroke="#0f2421" stroke-width="2.5">
+    <rect x="630" y="100" width="150" height="110" rx="4" fill="#ffffff"/>
+    <line x1="645" y1="195" x2="768" y2="195"/><line x1="645" y1="195" x2="645" y2="112"/>
+    <g fill="#0b6b62" stroke="none"><circle cx="672" cy="134" r="5"/><circle cx="690" cy="146" r="5"/></g>
+    <circle cx="752" cy="182" r="5" fill="#fde0ef"/>
+  </g>
+  <g font-size="11" fill="#0f2421"><text x="654" y="126">car</text><text x="697" y="150">automobile</text><text x="708" y="178">banana</text></g>
+
+  <!-- dashboard (MLOps) -->
+  <g stroke="#0f2421" stroke-width="3">
+    <rect x="650" y="236" width="110" height="66" rx="4" fill="#0f2421"/>
+    <line x1="705" y1="302" x2="705" y2="314"/>
+    <rect x="640" y="314" width="130" height="7" fill="#4d625e"/>
+    <line x1="652" y1="321" x2="652" y2="332"/><line x1="758" y1="321" x2="758" y2="332"/>
+  </g>
+  <polyline points="660,288 678,276 694,282 712,262 730,268 750,250" fill="none" stroke="#c4ece2" stroke-width="2.5"/>
+  <circle cx="750" cy="250" r="4" fill="#fde0ef"/>

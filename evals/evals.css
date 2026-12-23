@@ -156,3 +156,5 @@ details.incident summary:hover { color: var(--s-accent); }
 .choices button.right { background: #c9efd4; }
 .choices button.wrong { background: #f8d0cc; }
 @media (max-width: 600px) { header { flex-wrap: wrap; } header nav { border-radius: 24px; } }
+
+.kitchen .sketch { display: block; width: 100%; height: auto; margin-top: 1rem; border-radius: 12px; background: #fff; }

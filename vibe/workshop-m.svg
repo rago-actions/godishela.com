@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1203" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>Vibe coding as a woodworking workshop</title>
+  <svg y="0" width="800" height="253" viewBox="0 92 800 253" overflow="hidden">
+  <!-- floor -->
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#dcc5d4" stroke-width="8"/>
+
+  <!-- shop rules on the wall (AGENTS.md) -->
+  <g stroke="#2a0f22" stroke-width="3">
+    <rect x="370" y="100" width="100" height="66" rx="4" fill="#ffffff"/>
+    <g stroke-width="1.5"><line x1="382" y1="132" x2="458" y2="132"/><line x1="382" y1="142" x2="450" y2="142"/><line x1="382" y1="152" x2="456" y2="152"/></g>
+  </g>
+  <text x="420" y="120" text-anchor="middle" font-size="11" font-weight="800" fill="#a3137f">SHOP RULES</text>
+
+  <!-- pegboard with jigs and templates (skills) -->
+  <g stroke="#2a0f22" stroke-width="3">
+    <rect x="500" y="100" width="120" height="66" rx="4" fill="#fbd3ee"/>
+    <g fill="#6a4a60" stroke="none"><circle cx="515" cy="112" r="2"/><circle cx="545" cy="112" r="2"/><circle cx="575" cy="112" r="2"/><circle cx="605" cy="112" r="2"/></g>
+    <path d="M512 118 L 512 154 L 536 154" fill="none" stroke-width="5" stroke="#a3137f"/>
+    <path d="M552 152 L 574 118 L 596 152 Z" fill="#ffffff"/>
+    <circle cx="608" cy="138" r="8" fill="#d7f0ff"/>
+  </g>
+
+  <!-- foreman (you) with hard hat and blueprint (spec) -->
+  <g stroke="#2a0f22" stroke-width="3" fill="none">
+    <line x1="80" y1="224" x2="80" y2="282"/>
+    <line x1="80" y1="282" x2="66" y2="332"/><line x1="80" y1="282" x2="94" y2="332"/>
+    <line x1="80" y1="240" x2="104" y2="252"/><line x1="80" y1="240" x2="60" y2="270"/>
+    <circle cx="80" cy="210" r="14" fill="#f6dcbf"/>
+    <path d="M64 206 A 16 14 0 0 1 96 206 Z" fill="#d7f0ff"/>
+  </g>
+  <g stroke="#2a0f22" stroke-width="2.5">
+    <rect x="100" y="238" width="58" height="42" rx="2" fill="#d7f0ff"/>
+    <g stroke="#ffffff" stroke-width="1.5"><line x1="106" y1="250" x2="152" y2="250"/><line x1="106" y1="262" x2="152" y2="262"/><line x1="118" y1="242" x2="118" y2="276"/><line x1="138" y1="242" x2="138" y2="276"/></g>
+  </g>
+
+  <!-- apprentice (agent) holding a drill (tool) with battery (MCP) -->
+  <g stroke="#2a0f22" stroke-width="3" fill="none">
+    <line x1="270" y1="224" x2="270" y2="282"/>
+    <line x1="270" y1="282" x2="256" y2="332"/><line x1="270" y1="282" x2="284" y2="332"/>
+    <line x1="270" y1="240" x2="312" y2="252"/><line x1="270" y1="240" x2="250" y2="270"/>
+    <circle cx="270" cy="210" r="14" fill="#f6dcbf"/>
+    <path d="M254 206 A 16 14 0 0 1 286 206 Z" fill="#fbd3ee"/>
+  </g>
+  <g stroke="#2a0f22" stroke-width="2.5">
+    <rect x="304" y="246" width="14" height="22" rx="2" fill="#6a4a60"/>
+    <rect x="298" y="230" width="46" height="17" rx="4" fill="#a3137f"/>
+    <rect x="344" y="233" width="8" height="11" fill="#6a4a60"/>
+    <line x1="352" y1="238" x2="372" y2="238" stroke-width="3"/>
+    <rect x="300" y="268" width="24" height="12" rx="2" fill="#d7f0ff"/>
+  </g>
+
+  <!-- table saw with blade guard (guardrails) and tape measure (tests) -->
+  <g stroke="#2a0f22" stroke-width="3">
+    <circle cx="480" cy="262" r="20" fill="#ffffff"/>
+    <g stroke-width="1.5" fill="none"><path d="M480 242 l 4 6 M494 248 l 0 7 M500 262 l -6 3 M466 248 l 0 7 M460 262 l 6 3"/></g>
+    <rect x="420" y="262" width="200" height="12" rx="2" fill="#fbd3ee"/>
+    <line x1="432" y1="274" x2="432" y2="332"/><line x1="608" y1="274" x2="608" y2="332"/>
+    <path d="M454 262 L 454 236 Q 480 222 506 236 L 506 262" fill="#d7f0ff" fill-opacity="0.75"/>
+    <circle cx="600" cy="252" r="10" fill="#fff0a8"/>
+    <rect x="556" y="256" width="36" height="6" fill="#fff0a8"/>
+  </g>
+  <g stroke="#2a0f22" stroke-width="1"><line x1="564" y1="256" x2="564" y2="259"/><line x1="572" y1="256" x2="572" y2="259"/><line x1="580" y1="256" x2="580" y2="259"/></g>
+
+  <!-- wobbly bookshelf (vibe coding: joints never checked) -->
+  <g stroke="#2a0f22" stroke-width="4" fill="none">
+    <path d="M652 332 L 660 188"/><path d="M760 332 L 754 182"/>
+    <path d="M659 196 L 712 186"/><path d="M718 184 L 755 186"/>
+    <path d="M656 250 L 756 240"/><path d="M654 300 L 758 306"/>
+  </g>
+  <g stroke="#2a0f22" stroke-width="2">
+    <rect x="668" y="218" width="12" height="30" fill="#a3137f" transform="rotate(-6 674 233)"/>
+    <rect x="684" y="222" width="12" height="26" fill="#d7f0ff" transform="rotate(-6 690 235)"/>
+    <rect x="726" y="252" width="12" height="28" fill="#fbd3ee" transform="rotate(38 732 266)"/>
+  </g>
+  <text x="714" y="180" text-anchor="middle" font-size="16" font-weight="800" fill="#a3137f">!</text>
+  </svg>
+  <g transform="translate(80 104)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">1</text></g>
+  <g transform="translate(270 104)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">2</text></g>
+  <g transform="translate(420 8)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text></g>
+  <g transform="translate(560 8)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">4</text></g>
+  <g transform="translate(705 94)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">5</text></g>
+  <g transform="translate(128 170)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">6</text></g>
+  <g transform="translate(312 188)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">7</text></g>
+  <g transform="translate(350 146)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">8</text></g>
+  <g transform="translate(480 146)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">9</text></g>
+  <g transform="translate(600 160)"><circle r="17" fill="#a3137f" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">10</text></g>
+  <circle cx="40" cy="307" r="22" fill="#a3137f"/><text x="40" y="316" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="80" y="317" font-size="31" fill="#2a0f22"><tspan font-weight="800">You</tspan> = foreman</text>
+  <text x="80" y="351" font-size="25" fill="#6a4a60">describe, then check</text>
+  <circle cx="40" cy="399" r="22" fill="#a3137f"/><text x="40" y="408" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="80" y="409" font-size="31" fill="#2a0f22"><tspan font-weight="800">Agent</tspan> = apprentice</text>
+  <text x="80" y="443" font-size="25" fill="#6a4a60">fast, tireless, literal</text>
+  <circle cx="40" cy="491" r="22" fill="#a3137f"/><text x="40" y="500" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">3</text>
+  <text x="80" y="501" font-size="31" fill="#2a0f22"><tspan font-weight="800">AGENTS.md</tspan> = shop rules</text>
+  <text x="80" y="535" font-size="25" fill="#6a4a60">read every shift</text>
+  <circle cx="40" cy="583" r="22" fill="#a3137f"/><text x="40" y="592" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">4</text>
+  <text x="80" y="593" font-size="31" fill="#2a0f22"><tspan font-weight="800">Skills</tspan> = jigs</text>
+  <text x="80" y="627" font-size="25" fill="#6a4a60">for jobs you repeat</text>
+  <circle cx="40" cy="675" r="22" fill="#a3137f"/><text x="40" y="684" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">5</text>
+  <text x="80" y="685" font-size="31" fill="#2a0f22"><tspan font-weight="800">Vibe coding</tspan> = no checks</text>
+  <text x="80" y="719" font-size="25" fill="#6a4a60">wobbly, unchecked joints</text>
+  <circle cx="40" cy="767" r="22" fill="#a3137f"/><text x="40" y="776" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">6</text>
+  <text x="80" y="777" font-size="31" fill="#2a0f22"><tspan font-weight="800">Spec</tspan> = blueprint</text>
+  <text x="80" y="811" font-size="25" fill="#6a4a60">agree before building</text>
+  <circle cx="40" cy="859" r="22" fill="#a3137f"/><text x="40" y="868" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">7</text>
+  <text x="80" y="869" font-size="31" fill="#2a0f22"><tspan font-weight="800">MCP</tspan> = standard battery</text>
+  <text x="80" y="903" font-size="25" fill="#6a4a60">fits every tool</text>
+  <circle cx="40" cy="951" r="22" fill="#a3137f"/><text x="40" y="960" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">8</text>
+  <text x="80" y="961" font-size="31" fill="#2a0f22"><tspan font-weight="800">Tools</tspan> = power tools</text>
+  <text x="80" y="995" font-size="25" fill="#6a4a60">what it can use</text>
+  <circle cx="40" cy="1043" r="22" fill="#a3137f"/><text x="40" y="1052" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">9</text>
+  <text x="80" y="1053" font-size="31" fill="#2a0f22"><tspan font-weight="800">Guardrails</tspan> = blade guard</text>
+  <text x="80" y="1087" font-size="25" fill="#6a4a60">can&#x27;t touch the blade</text>
+  <circle cx="40" cy="1135" r="22" fill="#a3137f"/><text x="40" y="1144" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">10</text>
+  <text x="80" y="1145" font-size="31" fill="#2a0f22"><tspan font-weight="800">Tests</tspan> = measure twice</text>
+  <text x="80" y="1179" font-size="25" fill="#6a4a60">then cut once</text>
+</svg>

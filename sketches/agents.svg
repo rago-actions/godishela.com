@@ -1,0 +1,74 @@
+  <!-- floor -->
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#c3cde0" stroke-width="8"/>
+
+  <!-- producer (you) behind mixing desk, with headphones and the brief -->
+  <g stroke="#0f1b33" stroke-width="3" fill="none">
+    <rect x="40" y="96" width="125" height="40" rx="14" fill="#ffffff"/>
+    <path d="M88 136 L 96 152 L 104 136" fill="#ffffff"/>
+    <line x1="100" y1="184" x2="100" y2="258"/>
+    <line x1="100" y1="205" x2="70" y2="250"/><line x1="100" y1="205" x2="130" y2="250"/>
+    <circle cx="100" cy="170" r="14" fill="#f6dcbf"/>
+    <path d="M84 168 A 16 16 0 0 1 116 168" stroke-width="4"/>
+    <rect x="79" y="164" width="7" height="12" rx="2" fill="#0f1b33"/><rect x="114" y="164" width="7" height="12" rx="2" fill="#0f1b33"/>
+  </g>
+  <text x="102" y="121" text-anchor="middle" font-size="13" font-style="italic" fill="#0f1b33">"warmer, slower"</text>
+  <g stroke="#0f1b33" stroke-width="3">
+    <rect x="30" y="255" width="150" height="40" rx="5" fill="#d6e2ff"/>
+    <line x1="45" y1="295" x2="45" y2="332"/><line x1="165" y1="295" x2="165" y2="332"/>
+    <g stroke-width="2"><line x1="52" y1="262" x2="52" y2="288"/><line x1="70" y1="262" x2="70" y2="288"/><line x1="88" y1="262" x2="88" y2="288"/><line x1="106" y1="262" x2="106" y2="288"/></g>
+    <g fill="#1d4ed8" stroke-width="1.5"><rect x="47" y="276" width="10" height="6"/><rect x="65" y="266" width="10" height="6"/><rect x="83" y="280" width="10" height="6"/><rect x="101" y="270" width="10" height="6"/></g>
+    <!-- playback monitor (evals) -->
+    <rect x="140" y="206" width="36" height="50" rx="4" fill="#0f1b33"/>
+    <circle cx="158" cy="238" r="11" fill="#4a5672"/><circle cx="158" cy="216" r="4" fill="#4a5672"/>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="2.5" fill="none"><path d="M186 222 Q 194 231 186 240"/><path d="M194 214 Q 206 231 194 248"/></g>
+
+  <!-- music stand with the binder (skills) -->
+  <g stroke="#0f1b33" stroke-width="3">
+    <line x1="300" y1="332" x2="300" y2="240"/><line x1="300" y1="332" x2="284" y2="332"/><line x1="300" y1="332" x2="316" y2="332"/>
+    <rect x="268" y="202" width="64" height="42" rx="3" fill="#ffffff" transform="rotate(-6 300 223)"/>
+    <g stroke-width="1.2" transform="rotate(-6 300 223)"><line x1="274" y1="212" x2="326" y2="212"/><line x1="274" y1="218" x2="326" y2="218"/><line x1="274" y1="224" x2="326" y2="224"/><line x1="274" y1="230" x2="326" y2="230"/></g>
+    <g fill="#0f1b33" stroke="none" transform="rotate(-6 300 223)"><circle cx="284" cy="224" r="3"/><circle cx="298" cy="218" r="3"/><circle cx="312" cy="212" r="3"/></g>
+  </g>
+
+  <!-- session musician (agent) with guitar (tool), cable + jack (MCP) into amp with limiter (guardrails) -->
+  <g stroke="#0f1b33" stroke-width="3" fill="none">
+    <line x1="388" y1="179" x2="388" y2="262"/>
+    <line x1="388" y1="262" x2="372" y2="332"/><line x1="388" y1="262" x2="404" y2="332"/>
+    <circle cx="388" cy="165" r="14" fill="#f6dcbf"/>
+    <line x1="420" y1="228" x2="470" y2="186" stroke-width="6"/>
+    <ellipse cx="405" cy="240" rx="27" ry="20" fill="#1d4ed8" transform="rotate(-20 405 240)"/>
+    <circle cx="408" cy="238" r="6" fill="#0f1b33"/>
+    <line x1="388" y1="200" x2="410" y2="236"/><line x1="388" y1="200" x2="455" y2="198"/>
+    <path d="M414 257 C 420 300, 446 312, 466 302" stroke-width="2.5"/>
+  </g>
+  <rect x="464" y="296" width="14" height="10" rx="2" fill="#1d4ed8" stroke="#0f1b33" stroke-width="2"/>
+  <g stroke="#0f1b33" stroke-width="3">
+    <rect x="476" y="252" width="80" height="80" rx="5" fill="#0f1b33"/>
+    <circle cx="516" cy="298" r="24" fill="#4a5672"/>
+    <rect x="490" y="232" width="52" height="18" rx="3" fill="#fff0c2"/>
+  </g>
+  <text x="516" y="245" text-anchor="middle" font-size="10" font-weight="800" fill="#0f1b33">LIMIT</text>
+
+  <!-- band mate with drum; cue arcs between them (A2A) -->
+  <g stroke="#0f1b33" stroke-width="3" fill="none">
+    <line x1="650" y1="179" x2="650" y2="262"/>
+    <line x1="650" y1="200" x2="628" y2="258"/><line x1="650" y1="200" x2="676" y2="258"/>
+    <circle cx="650" cy="165" r="14" fill="#f6dcbf"/>
+    <rect x="610" y="270" width="80" height="58" fill="#d6e2ff"/>
+    <ellipse cx="650" cy="270" rx="40" ry="10" fill="#ffffff"/>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="2.5" fill="none" stroke-dasharray="6 5">
+    <path d="M410 150 Q 520 92 630 150"/>
+    <path d="M630 178 Q 520 128 410 178"/>
+  </g>
+  <path d="M622 141 L 632 152 L 618 154 Z" fill="#1d4ed8"/>
+  <path d="M418 169 L 408 180 L 422 183 Z" fill="#1d4ed8"/>
+  <text x="520" y="160" text-anchor="middle" font-size="18" fill="#1d4ed8">♪</text>
+
+  <!-- session notes on the wall (memory) -->
+  <g stroke="#0f1b33" stroke-width="3">
+    <rect x="700" y="106" width="70" height="86" rx="3" fill="#fff0c2"/>
+    <rect x="720" y="100" width="30" height="12" rx="2" fill="#4a5672"/>
+    <g stroke-width="1.5"><line x1="710" y1="128" x2="760" y2="128"/><line x1="710" y1="142" x2="755" y2="142"/><line x1="710" y1="156" x2="760" y2="156"/><line x1="710" y1="170" x2="745" y2="170"/></g>
+  </g>
