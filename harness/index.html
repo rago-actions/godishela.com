@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/harness/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness Engineering: build the system around the model · Ramesh Godishela</title>
+  <meta name="description" content="Learn harness engineering in five chapters: the agent loop, context as a map, tools and sandboxes, feedback loops and guardrails, and harnesses for long-running coding agents.">
+  <meta property="og:title" content="Harness Engineering">
+  <meta property="og:description" content="The agent loop, context as a map, tools and sandboxes, feedback loops and guardrails, and long-running agents.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://godishela.com/harness/">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="harness.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html" aria-current="page">Harness Engineering</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Free · hands-on · best after Vibe Coding Workshop</p>
+        <h1>Harness Engineering</h1>
+        <p class="lede">An agent is a model plus a harness: the loop, prompt, tools, sandbox, checks and memory wrapped around it. Swap the harness and the same model scores very differently. This course is about building that harness on purpose, so that when an agent fails, you fix the system instead of asking it to try harder. Every chapter opens with a real problem and ends with what to read next.</p>
+
+        <div class="kitchen">
+          <p>Think of a <strong>horse and cart</strong>. The <strong>model</strong> is the horse: all the power, no sense of where the road goes. The <strong>harness</strong> is everything you strap on. <strong>Context</strong> is the blinkers and the map: what it sees and where it's heading. <strong>Tools</strong> are the cart and the implements it pulls. The <strong>sandbox</strong> is the fenced paddock. <strong>Feedback loops</strong> are the reins, telling it right away when it drifts. For a long journey, <strong>progress notes</strong> are the relay station logbook, so a fresh horse knows exactly where the last one stopped.</p>
+        </div>
+
+        <h2>The path</h2>
+        <ul class="path">
+          <li><a href="intro.html"><span class="num">00</span><h3>What a harness is</h3><p>Agent = model + harness, the loop in 15 lines, and why "what's missing?" beats "try harder".</p></a></li>
+          <li><a href="context.html"><span class="num">01</span><h3>Context: a map, not a manual</h3><p>A short AGENTS.md, docs as the system of record, progressive disclosure, compaction and sub-agents.</p></a></li>
+          <li><a href="tools.html"><span class="num">02</span><h3>Tools &amp; sandboxes</h3><p>Designing tools for agents, error messages that teach, permissions, isolation and the lethal trifecta.</p></a></li>
+          <li><a href="feedback.html"><span class="num">03</span><h3>Feedback loops &amp; guardrails</h3><p>Tests, custom lints, hooks, a bootable app per change, and agents that can see the UI and logs.</p></a></li>
+          <li><a href="long-running.html"><span class="num">04</span><h3>Long-running agents</h3><p>Initializer and coding agents, feature lists, progress files, commits as checkpoints, and garbage collection.</p></a></li>
+          <li><a href="capstone.html"><span class="num">05</span><h3>Capstone project</h3><p>Harden the harness for one real repo and prove it with an eval.</p></a></li>
+        </ul>
+        <p>Examples use Claude Code and Codex, but the ideas apply to any agent. New to coding agents? Start with <a href="/vibe/">Vibe Coding Workshop</a>. To measure whether a harness change helped, see <a href="/evals/">AI Evals</a>.</p>
+
+        <h2>Jargon decoder</h2>
+        <p>Twelve words you'll hear wherever people build agent harnesses.</p>
+        <dl class="jargon">
+          <dt>Harness</dt><dd>Everything around the model that turns it into an agent: loop, prompt, tools, sandbox, checks, memory.</dd>
+          <dt>Agent loop</dt><dd>Call the model, run the tool calls it asks for, append the results, repeat until it stops.</dd>
+          <dt>Context window</dt><dd>Everything the model can see on this turn. Finite, and quality drops as it fills.</dd>
+          <dt>Context rot</dt><dd>Models getting worse at using information as the context grows longer.</dd>
+          <dt>AGENTS.md</dt><dd>A file in the repo the harness loads for every session: how to build, test and find things.</dd>
+          <dt>Progressive disclosure</dt><dd>Loading a short pointer up front and the full detail only when the task needs it. Skills work this way.</dd>
+          <dt>Compaction</dt><dd>Summarising old turns so a long session fits in the window without losing the thread.</dd>
+          <dt>Sub-agent</dt><dd>A child agent with its own fresh context, sent off to do one job and return a short answer.</dd>
+          <dt>Sandbox</dt><dd>Filesystem and network isolation, so the agent can act freely without reaching what it shouldn't.</dd>
+          <dt>Hook</dt><dd>Code the harness runs at fixed points, like after every file edit or before every shell command.</dd>
+          <dt>Back-pressure</dt><dd>Fast, automatic signals (types, tests, lints) that push the agent back when it goes wrong.</dd>
+          <dt>Garbage collection</dt><dd>Recurring agent runs that clean up drift: stale docs, dead code, broken patterns.</dd>
+        </dl>
+
+        <h2 id="reading">Reading list</h2>
+        <h3>Essays and papers</h3>
+        <dl class="jargon">
+          <dt><a href="https://openai.com/index/harness-engineering/">Harness engineering: leveraging Codex in an agent-first world</a></dt><dd>OpenAI, the post that named the practice. Pairs with <a href="feedback.html">chapter 3</a>.</dd>
+          <dt><a href="https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html">Harness Engineering</a></dt><dd>Birgitta Böckeler on martinfowler.com. Pairs with <a href="intro.html">chapter 0</a>.</dd>
+          <dt><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a></dt><dd>Anthropic. <a href="long-running.html">Chapter 4</a>.</dd>
+          <dt><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a></dt><dd>Anthropic. <a href="context.html">Chapter 1</a>.</dd>
+          <dt><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents</a></dt><dd>Anthropic. <a href="tools.html">Chapter 2</a>.</dd>
+          <dt><a href="https://arxiv.org/abs/2405.15793">SWE-agent: agent-computer interfaces</a></dt><dd>The paper showing interface design changes scores. <a href="tools.html">Chapter 2</a>.</dd>
+          <dt><a href="https://research.trychroma.com/context-rot">Context Rot</a></dt><dd>Chroma research on long-context degradation. <a href="context.html">Chapter 1</a>.</dd>
+        </dl>
+        <h3>Code and docs</h3>
+        <dl class="jargon">
+          <dt><a href="https://github.com/SWE-agent/mini-swe-agent">mini-swe-agent</a></dt><dd>A coding agent in about 100 lines. Read the whole harness in one sitting.</dd>
+          <dt><a href="https://docs.claude.com/en/api/agent-sdk/overview">Claude Agent SDK</a></dt><dd>The Claude Code harness as a library.</dd>
+          <dt><a href="https://github.com/openai/codex">Codex CLI</a></dt><dd>OpenAI's open-source coding agent harness.</dd>
+          <dt><a href="https://docs.claude.com/en/docs/claude-code/hooks">Claude Code hooks</a></dt><dd>Deterministic checks at fixed points. <a href="feedback.html">Chapter 3</a>.</dd>
+          <dt><a href="https://agents.md/">AGENTS.md</a></dt><dd>The open format for agent instructions.</dd>
+          <dt><a href="https://github.com/humanlayer/12-factor-agents">12-Factor Agents</a></dt><dd>Principles for owning your prompts, context and control flow.</dd>
+        </dl>
+        <h3>Practitioners</h3>
+        <dl class="jargon">
+          <dt><a href="https://mitchellh.com/writing/my-ai-adoption-journey">My AI adoption journey</a></dt><dd>Mitchell Hashimoto, including "engineer the harness".</dd>
+          <dt><a href="https://www.anthropic.com/engineering/claude-code-best-practices">Claude Code best practices</a></dt><dd>Anthropic's own tips for CLAUDE.md, tools and workflows.</dd>
+          <dt><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Beyond permission prompts</a></dt><dd>Anthropic on sandboxing Claude Code. <a href="tools.html">Chapter 2</a>.</dd>
+          <dt><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta</a></dt><dd>Simon Willison on private data, untrusted content and exfiltration.</dd>
+          <dt><a href="https://www.tbench.ai/leaderboard">Terminal-Bench leaderboard</a></dt><dd>Same models, different harnesses, different scores.</dd>
+        </dl>
+      </article>
+    </main>
+    <footer>
+      <span>Last reviewed 2026-12-24. Harnesses change monthly; check current docs.</span>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="harness.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/harness/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long-running agents · Harness Engineering · Ramesh Godishela</title>
+  <meta name="description" content="Keep agents on track across many context windows with an initializer agent, a feature list, a progress file, commits as checkpoints, and recurring garbage-collection runs.">
+  <meta property="og:title" content="Long-running agents · Harness Engineering">
+  <meta property="og:description" content="Initializer and coding agents, feature lists, progress files, commits as checkpoints, and garbage collection.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://godishela.com/harness/long-running.html">
+  <meta property="og:image" content="https://godishela.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="harness.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/" aria-label="Home">RG</a>
+      <nav><a href="index.html">Harness Engineering</a><a href="index.html#reading">Reading list</a></nav>
+    </header>
+    <main>
+      <article>
+        <p class="meta">Chapter 4 · Long-running agents</p>
+        <h1>Relay stations</h1>
+        <p class="lede">Big jobs don't fit in one context window. Every new session starts with amnesia, like a fresh horse at a relay station that has never seen the road. If nothing tells it where the last one stopped, it redoes work, half-finishes three things, or declares victory early. This chapter builds the logbook.</p>
+
+        <div class="alert"><b>TASK</b> "Build the admin dashboard" ran overnight across eight sessions. The morning result is a mess.
+          <p>Session 1 built half of everything. Session 4 rewrote what session 2 did. Session 7 saw lots of code, assumed it was finished, and stopped. Nothing works end to end and there's no record of what was tried.</p>
+        </div>
+
+        <h2>Two agents, two jobs</h2>
+        <p>Anthropic's harness for long-running coding agents splits the work:</p>
+        <ul>
+          <li><strong>Initializer agent</strong> (first session only): turns the spec into a feature list, writes an <code>init.sh</code> that starts the app, creates a progress file, and makes the first git commit.</li>
+          <li><strong>Coding agent</strong> (every session after): reads the logbook, does one thing well, leaves the repo clean, and writes the logbook for the next session.</li>
+        </ul>
+
+        <h2>The logbook</h2>
+        <ul>
+          <li><strong>Feature list</strong>: a JSON file of end-to-end features, each starting as <code>"passes": false</code>. The agent may only flip the flag after testing; it may not delete or rewrite features. JSON is less tempting to "tidy up" than Markdown.</li>
+          <li><strong>Progress file</strong>: a plain-text log of what each session did, what broke, and what's next.</li>
+          <li><strong>Git history</strong>: one commit per feature with a descriptive message. It's both memory and an undo button.</li>
+          <li><strong><code>init.sh</code></strong>: one command to get a running app, so no session wastes turns rediscovering how.</li>
+        </ul>
+
+        <h2>Every session, the same start</h2>
+        <pre><code>1. pwd; read progress file; git log --oneline -20
+2. ./init.sh and run a basic end-to-end check
+   (fix anything broken before starting new work)
+3. pick the highest-priority feature with "passes": false
+4. build it, test it like a user would (browser automation)
+5. flip the flag, commit, append to the progress file</code></pre>
+        <p>One feature per session is the point. Agents that try to do everything at once run out of context mid-change and leave the next session a half-built mess with no notes.</p>
+
+        <h2>Garbage collection</h2>
+        <p>Agents copy whatever patterns they find, including bad ones, so drift compounds. OpenAI's team stopped doing weekly manual cleanup and moved to recurring agent runs instead:</p>
+        <ul>
+          <li><strong>Doc gardening</strong>: find docs that no longer match the code and open PRs to fix them.</li>
+          <li><strong>Pattern sweeps</strong>: find code that breaks a "golden principle" and refactor it, small PRs at a time.</li>
+          <li><strong>Quality scores</strong>: grade each area of the codebase so you know where the harness is weakest.</li>
+        </ul>
+
+        <h2>Measure the harness</h2>
+        <p>A harness change is a code change; test it. Keep a set of real tasks, run them before and after you change a prompt, tool or hook, and compare pass rate, turns and cost. <a href="/evals/">AI Evals</a> covers how.</p>
+        <p>The dashboard fix: an initializer session produced 48 features and an <code>init.sh</code>; each later session did one feature, tested it in the browser, and committed. Eight sessions, eight working features, and a progress file anyone can read in the morning.</p>
+
+        <h2>Read</h2>
+        <ul>
+          <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a> (Anthropic)</li>
+          <li><a href="https://openai.com/index/harness-engineering/">Harness engineering</a> (OpenAI): entropy and garbage collection</li>
+          <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering</a> (Anthropic): structured note-taking</li>
+          <li><a href="https://docs.claude.com/en/api/agent-sdk/overview">Claude Agent SDK</a> to script multi-session runs</li>
+        </ul>
+
+        <div class="takeaways">
+          <h2>What to remember</h2>
+          <ul>
+            <li>Every session starts with amnesia; the repo is its only memory.</li>
+            <li>Initializer sets up the feature list, progress file and <code>init.sh</code>; coding sessions follow a fixed start.</li>
+            <li>One feature per session, tested end to end, committed.</li>
+            <li>Schedule cleanup agents, and eval every harness change.</li>
+          </ul>
+        </div>
+        <p>Next: put it all together on a real repo.</p>
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Chapters"></nav>
+      </article>
+    </main>
+    <footer>
+      <a href="index.html">← Harness Engineering</a>
+      <a href="/">godishela.com</a>
+    </footer>
+  </div>
+  <script src="harness.js"></script>
+</body>
+</html>
