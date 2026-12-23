@@ -59,6 +59,7 @@ spec:
       stabilizationWindowSeconds: 300    <span class="note"># the default for scale-down</span></pre>
         <div class="kitchen">
           <p>The HPA is the floor supervisor with a clicker. Every 15 seconds they look at one gauge and open or close counters to bring it back to the target. If the gauge is the wrong one, say how hot the stoves are when the real problem is the queue at the till, they'll stand there watching a long line with the clicker in their pocket.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/hpa-m.svg"><img class="sketch" src="img/hpa.svg" width="800" height="460" alt="Sketch of the HPA: a floor supervisor with a clicker and a 15-second timer (HPA), a gauge reading 40% with a target mark at 60% (metric and target), two open counters and one closed (replicas, scale in), and a long queue at the till that the CPU gauge doesn&#x27;t see (wrong metric, better metric)."></picture>
         </div>
 
         <h2>Where the numbers come from</h2>

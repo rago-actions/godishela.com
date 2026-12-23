@@ -383,6 +383,62 @@ SKETCHES = {
             ('Restart', 'cook replaced', 'the kubelet kills the container', (700, 425), [(720, 290)], 'stack'),
             ('Endpoints', 'customers go next door', 'only ready pods get traffic', (200, 425), [(196, 300)], 'stack'),
         ]),
+    "eks-resources": dict(
+        out="eks/img/resources", title='Requests book counter space; limits are the counter edge',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(110, 345), size=13,
+        labels=[
+            ('Request', 'booked counter', 'what the scheduler reserves', (160, 52), [(72, 243)], 'stack'),
+            ('Limit', 'counter edge', 'the most it may use', (300, 52), [(300, 196)], 'stack'),
+            ('CPU throttled', 'made to wait', 'slower, not killed', (530, 52), [(590, 144)], 'stack'),
+            ('Pod', 'a cooking station', 'sized by its requests', (110, 425), [(110, 300)], 'stack'),
+            ('Unbooked space', 'room for new pods', 'allocatable minus requests', (380, 425), [(380, 290)], 'stack'),
+            ('OOMKilled', 'removed by security', 'memory over the limit', (690, 425), [(690, 300)], 'stack'),
+        ]),
+    "eks-hpa": dict(
+        out="eks/img/hpa", title='The HPA watches one gauge and opens or closes counters',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(104, 345), size=13,
+        labels=[
+            ('Metric', 'the gauge', 'CPU, memory or custom', (150, 52), [(120, 142)], 'stack'),
+            ('Replicas', 'open counters', 'minReplicas to maxReplicas', (380, 52), [(410, 151)], 'stack'),
+            ('Wrong metric', 'CPU looks fine', 'while the queue grows', (696, 52), [(696, 196)], 'stack'),
+            ('HPA', 'floor supervisor', 'adds or removes pods', (70, 425), [(70, 290)], 'stack'),
+            ('Target', 'the mark on the gauge', 'e.g. 60% CPU', (220, 425), [(174, 116)], 'stack'),
+            ('Scale in', 'counter closed', 'a replica removed', (485, 425), [(485, 300)], 'stack'),
+            ('Better metric', 'queue length', 'requests or queue depth', (650, 425), [(582, 300)], 'stack'),
+        ]),
+    "eks-nodes": dict(
+        out="eks/img/nodes", title='Node groups, Cluster Autoscaler, Karpenter and Spot',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(104, 345), size=13,
+        labels=[
+            ('Managed node group', 'identical stalls', 'one instance type, leased ahead', (150, 52), [(150, 150)], 'stack'),
+            ('Cluster Autoscaler', 'asks for one more', 'resizes the group', (340, 52), [(390, 134)], 'stack'),
+            ('Spot', 'cheap, can be taken', 'two minutes of warning', (712, 52), [(758, 129)], 'stack'),
+            ('Node', 'one stall', 'an EC2 instance', (70, 425), [(68, 300)], 'stack'),
+            ('Karpenter', 'rents the right size', 'and hands back empty stalls', (430, 425), [(420, 300)], 'stack'),
+            ('Instance type', 'stall size', 'picked to fit the waiting pods', (600, 425), [(565, 300)], 'stack'),
+        ]),
+    "eks-vpc-cni": dict(
+        out="eks/img/vpc-cni", title='Every pod needs a parking spot (IP) from the subnet',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(96, 345), size=13,
+        labels=[
+            ('Pending pod', 'station with no spot', 'the node has CPU but no IP', (300, 52), [(364, 122)], 'stack'),
+            ('Pod IP', 'a parking spot', 'one per pod', (470, 52), [(464, 192)], 'stack'),
+            ('Subnet', 'the parking lot', 'a fixed range of IPs', (650, 52), [(720, 150)], 'stack'),
+            ('Node', 'the stall', 'free counters, no free spots', (120, 425), [(120, 300)], 'stack'),
+            ('ENI', 'a parking row', 'each holds a fixed number', (420, 425), [(430, 268)], 'stack'),
+            ('Max pods', 'rows × spots', 'set by the instance type', (640, 425), [(640, 316)], 'stack'),
+        ]),
+    "eks-dns": dict(
+        out="eks/img/dns", title='CoreDNS directory board, a Service counter, and ndots:5 lookups',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('CoreDNS', 'the directory board', 'answers name lookups', (105, 52), [(170, 150)], 'stack'),
+            ('Service', 'counter 17', 'stable name and IP', (270, 52), [(285, 300)], 'stack'),
+            ('ndots:5', 'search list first', 'four wasted lookups', (690, 52), [(600, 200)], 'stack'),
+            ('Pods', 'stations that move', 'IPs change, the name stays', (400, 425), [(400, 300)], 'stack'),
+            ('Lookup', 'a runner errand', 'every request pays it', (560, 425), [(560, 300)], 'stack'),
+            ('Trailing dot', 'skip the list', 'stripe.com. is looked up as-is', (720, 425), [(720, 210)], 'stack'),
+        ]),
 }
 
 

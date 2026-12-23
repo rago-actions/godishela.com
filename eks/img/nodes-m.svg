@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 823" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>Node groups, Cluster Autoscaler, Karpenter and Spot</title>
+  <svg y="0" width="800" height="241" viewBox="0 104 800 241" overflow="hidden">
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="30.0" y="150" width="25.333333333333332" height="18" fill="#ffffff"/><rect x="55.33333333333333" y="150" width="25.333333333333332" height="18" fill="#e0d4ff"/><rect x="80.66666666666666" y="150" width="25.333333333333332" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="34" y1="168" x2="34" y2="332"/><line x1="102" y1="168" x2="102" y2="332"/></g><g stroke="#1c1433" stroke-width="3"><rect x="38" y="262" width="60" height="70" fill="#d3f1ec"/><rect x="32" y="254" width="72" height="9" rx="2" fill="#5a5275"/></g><g stroke="#1c1433" stroke-width="2.5"><rect x="112.0" y="150" width="25.333333333333332" height="18" fill="#ffffff"/><rect x="137.33333333333334" y="150" width="25.333333333333332" height="18" fill="#e0d4ff"/><rect x="162.66666666666666" y="150" width="25.333333333333332" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="116" y1="168" x2="116" y2="332"/><line x1="184" y1="168" x2="184" y2="332"/></g><g stroke="#1c1433" stroke-width="3"><rect x="120" y="262" width="60" height="70" fill="#d3f1ec"/><rect x="114" y="254" width="72" height="9" rx="2" fill="#5a5275"/></g><g stroke="#1c1433" stroke-width="2.5"><rect x="194.0" y="150" width="25.333333333333332" height="18" fill="#ffffff"/><rect x="219.33333333333334" y="150" width="25.333333333333332" height="18" fill="#e0d4ff"/><rect x="244.66666666666666" y="150" width="25.333333333333332" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="198" y1="168" x2="198" y2="332"/><line x1="266" y1="168" x2="266" y2="332"/></g><g stroke="#1c1433" stroke-width="3"><rect x="202" y="262" width="60" height="70" fill="#d3f1ec"/><rect x="196" y="254" width="72" height="9" rx="2" fill="#5a5275"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="320" y1="224" x2="320" y2="282"/>
+  <line x1="320" y1="282" x2="306" y2="332"/><line x1="320" y1="282" x2="334" y2="332"/>
+  <line x1="320" y1="240" x2="296" y2="236"/>
+  <line x1="320" y1="240" x2="306" y2="268"/>
+  <circle cx="320" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M305 204 A 15 13 0 0 1 335 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#1c1433" stroke-width="2.5"><path d="M286 148 L 320 178 L 304 148" fill="#ffffff"/><rect x="270" y="120" width="120" height="28" rx="14" fill="#ffffff"/></g><line x1="287" y1="148" x2="303" y2="148" stroke="#ffffff" stroke-width="3"/><text x="330.0" y="138.5" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">+1 same stall</text>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="420" y1="224" x2="420" y2="282"/>
+  <line x1="420" y1="282" x2="406" y2="332"/><line x1="420" y1="282" x2="434" y2="332"/>
+  <line x1="420" y1="240" x2="400" y2="250"/>
+  <line x1="420" y1="240" x2="406" y2="262"/>
+  <circle cx="420" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M405 204 A 15 13 0 0 1 435 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="386" y="238" width="24" height="30" rx="2" fill="#ffffff"/><g stroke-width="1.5"><line x1="391" y1="248" x2="405" y2="248"/><line x1="391" y1="255" x2="405" y2="255"/><line x1="391" y1="262" x2="400" y2="262"/></g></g>
+  <path d="M436 230 L 462 230 M454 222 L 462 230 L 454 238" stroke="#5b21b6" stroke-width="2.5" fill="none"/>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="476.0" y="150" width="20.5" height="18" fill="#ffffff"/><rect x="496.5" y="150" width="20.5" height="18" fill="#e0d4ff"/><rect x="517.0" y="150" width="20.5" height="18" fill="#ffffff"/><rect x="537.5" y="150" width="20.5" height="18" fill="#e0d4ff"/><rect x="558.0" y="150" width="20.5" height="18" fill="#ffffff"/><rect x="578.5" y="150" width="20.5" height="18" fill="#e0d4ff"/><rect x="599.0" y="150" width="20.5" height="18" fill="#ffffff"/><rect x="619.5" y="150" width="20.5" height="18" fill="#e0d4ff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="480" y1="168" x2="480" y2="332"/><line x1="636" y1="168" x2="636" y2="332"/></g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="484" y="262" width="148" height="70" fill="#d3f1ec"/><rect x="478" y="254" width="160" height="9" rx="2" fill="#5a5275"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="530" y1="224" x2="530" y2="282"/>
+  <line x1="530" y1="282" x2="516" y2="332"/><line x1="530" y1="282" x2="544" y2="332"/>
+  <line x1="530" y1="240" x2="514" y2="250"/>
+  <line x1="530" y1="240" x2="546" y2="250"/>
+  <circle cx="530" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="523" cy="184" r="7"/><circle cx="537" cy="184" r="7"/><circle cx="530" cy="180" r="8"/><rect x="520" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="600" y1="224" x2="600" y2="282"/>
+  <line x1="600" y1="282" x2="586" y2="332"/><line x1="600" y1="282" x2="614" y2="332"/>
+  <line x1="600" y1="240" x2="584" y2="250"/>
+  <line x1="600" y1="240" x2="616" y2="250"/>
+  <circle cx="600" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="593" cy="184" r="7"/><circle cx="607" cy="184" r="7"/><circle cx="600" cy="180" r="8"/><rect x="590" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="668.0" y="150" width="22.4" height="18" fill="#ffffff"/><rect x="690.4" y="150" width="22.4" height="18" fill="#e0d4ff"/><rect x="712.8" y="150" width="22.4" height="18" fill="#ffffff"/><rect x="735.2" y="150" width="22.4" height="18" fill="#e0d4ff"/><rect x="757.6" y="150" width="22.4" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="672" y1="168" x2="672" y2="332"/><line x1="776" y1="168" x2="776" y2="332"/></g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="676" y="262" width="96" height="70" fill="#e0d4ff"/><rect x="670" y="254" width="108" height="9" rx="2" fill="#5a5275"/></g>
+  <line x1="723.0" y1="108" x2="723.0" y2="118" stroke="#1c1433" stroke-width="2"/><rect x="688" y="118" width="70" height="22" rx="3" fill="#5b21b6" stroke="#1c1433" stroke-width="2.5"/><text x="723.0" y="133" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">SPOT</text>
+  <g stroke="#1c1433" stroke-width="2.5"><circle cx="724" cy="212" r="16" fill="#ffffff"/><line x1="724" y1="196" x2="724" y2="190"/><path d="M724 200.8 L 724 212 L 732.8 216.8" fill="none"/></g>
+  <text x="724" y="246" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6">2 min</text>
+  </svg>
+  <g transform="translate(150 46)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">1</text></g>
+  <g transform="translate(390 30)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">2</text></g>
+  <g transform="translate(758 25)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text></g>
+  <g transform="translate(68 196)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">4</text></g>
+  <g transform="translate(420 196)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">5</text></g>
+  <g transform="translate(565 196)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">6</text></g>
+  <circle cx="40" cy="295" r="22" fill="#5b21b6"/><text x="40" y="304" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="80" y="305" font-size="31" fill="#1c1433"><tspan font-weight="800">Managed node group</tspan> = identical stalls</text>
+  <text x="80" y="339" font-size="25" fill="#5a5275">one instance type, leased ahead</text>
+  <circle cx="40" cy="387" r="22" fill="#5b21b6"/><text x="40" y="396" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="80" y="397" font-size="31" fill="#1c1433"><tspan font-weight="800">Cluster Autoscaler</tspan> = asks for one more</text>
+  <text x="80" y="431" font-size="25" fill="#5a5275">resizes the group</text>
+  <circle cx="40" cy="479" r="22" fill="#5b21b6"/><text x="40" y="488" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">3</text>
+  <text x="80" y="489" font-size="31" fill="#1c1433"><tspan font-weight="800">Spot</tspan> = cheap, can be taken</text>
+  <text x="80" y="523" font-size="25" fill="#5a5275">two minutes of warning</text>
+  <circle cx="40" cy="571" r="22" fill="#5b21b6"/><text x="40" y="580" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">4</text>
+  <text x="80" y="581" font-size="31" fill="#1c1433"><tspan font-weight="800">Node</tspan> = one stall</text>
+  <text x="80" y="615" font-size="25" fill="#5a5275">an EC2 instance</text>
+  <circle cx="40" cy="663" r="22" fill="#5b21b6"/><text x="40" y="672" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">5</text>
+  <text x="80" y="673" font-size="31" fill="#1c1433"><tspan font-weight="800">Karpenter</tspan> = rents the right size</text>
+  <text x="80" y="707" font-size="25" fill="#5a5275">and hands back empty stalls</text>
+  <circle cx="40" cy="755" r="22" fill="#5b21b6"/><text x="40" y="764" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">6</text>
+  <text x="80" y="765" font-size="31" fill="#1c1433"><tspan font-weight="800">Instance type</tspan> = stall size</text>
+  <text x="80" y="799" font-size="25" fill="#5a5275">picked to fit the waiting pods</text>
+</svg>

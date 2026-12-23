@@ -49,6 +49,7 @@ m5.xlarge   4 × (15 − 1) + 2 = <span class="hl">58</span></pre>
         </ol>
         <div class="kitchen">
           <p>Every cooking station needs its own numbered parking spot for deliveries, and the spots come from the mall's lot, the subnet. Each stall can only rent a few parking rows (ENIs), and each row has a fixed number of spots. A big stall with empty counters still can't open a new station if it has no spot left, and the whole food court is stuck when the lot itself is full.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/vpc-cni-m.svg"><img class="sketch" src="img/vpc-cni.svg" width="800" height="460" alt="Sketch of VPC CNI: a stall with empty counter space and two cooks (node), a cook outside saying &#x27;no spot left&#x27; (pending pod), and a full parking lot (subnet) with rows (ENIs) of spots (pod IPs), two rows rented by this stall and one by another; rows times spots set max pods."></picture>
         </div>
 
         <h2>The warm pool</h2>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>CoreDNS directory board, a Service counter, and ndots:5 lookups</title>
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <rect x="40" y="120" width="130" height="66" rx="3" fill="#ffffff" stroke="#1c1433" stroke-width="2.5"/><text x="105.0" y="136" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6">DIRECTORY</text><text x="105.0" y="151" text-anchor="middle" font-size="10" font-weight="800" fill="#1c1433">Payments → 17</text><text x="105.0" y="166" text-anchor="middle" font-size="10" font-weight="800" fill="#5a5275">Orders → 18</text>
+  <line x1="105" y1="186" x2="105" y2="332" stroke="#1c1433" stroke-width="3"/>
+  <g stroke="#1c1433" stroke-width="3"><rect x="200" y="262" width="100" height="70" fill="#d3f1ec"/><rect x="194" y="254" width="112" height="9" rx="2" fill="#5a5275"/></g>
+  <line x1="250.0" y1="118" x2="250.0" y2="128" stroke="#1c1433" stroke-width="2"/><rect x="205" y="128" width="90" height="22" rx="3" fill="#5b21b6" stroke="#1c1433" stroke-width="2.5"/><text x="250.0" y="143" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">COUNTER 17</text>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="250" y1="224" x2="250" y2="282"/>
+  <line x1="250" y1="282" x2="236" y2="332"/><line x1="250" y1="282" x2="264" y2="332"/>
+  <line x1="250" y1="240" x2="290" y2="232"/>
+  <line x1="250" y1="240" x2="236" y2="250"/>
+  <circle cx="250" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M235 204 A 15 13 0 0 1 265 204 Z" fill="#d9ecf7"/>
+  </g>
+  <path d="M300 300 L 334 300 M326 292 L 334 300 L 326 308" stroke="#5b21b6" stroke-width="2.5" fill="none"/>
+  <g stroke="#1c1433" stroke-width="3"><rect x="344" y="262" width="110" height="70" fill="#d3f1ec"/><rect x="338" y="254" width="122" height="9" rx="2" fill="#5a5275"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="372" y1="224" x2="372" y2="282"/>
+  <line x1="372" y1="282" x2="358" y2="332"/><line x1="372" y1="282" x2="386" y2="332"/>
+  <line x1="372" y1="240" x2="356" y2="250"/>
+  <line x1="372" y1="240" x2="388" y2="250"/>
+  <circle cx="372" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="365" cy="184" r="7"/><circle cx="379" cy="184" r="7"/><circle cx="372" cy="180" r="8"/><rect x="362" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="428" y1="224" x2="428" y2="282"/>
+  <line x1="428" y1="282" x2="414" y2="332"/><line x1="428" y1="282" x2="442" y2="332"/>
+  <line x1="428" y1="240" x2="412" y2="250"/>
+  <line x1="428" y1="240" x2="444" y2="250"/>
+  <circle cx="428" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="421" cy="184" r="7"/><circle cx="435" cy="184" r="7"/><circle cx="428" cy="180" r="8"/><rect x="418" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="560" y1="224" x2="560" y2="282"/>
+  <line x1="560" y1="282" x2="546" y2="332"/><line x1="560" y1="282" x2="574" y2="332"/>
+  <line x1="560" y1="240" x2="584" y2="226"/>
+  <line x1="560" y1="240" x2="546" y2="268"/>
+  <circle cx="560" cy="210" r="14" fill="#f6dcbf"/>
+  </g>
+  <rect x="600" y="110" width="180" height="100" rx="3" fill="#ffffff" stroke="#1c1433" stroke-width="2.5"/><text x="690.0" y="126" text-anchor="middle" font-size="9" font-weight="800" fill="#5a5275">stripe.com.ns.svc… ✗</text><text x="690.0" y="140" text-anchor="middle" font-size="9" font-weight="800" fill="#5a5275">stripe.com.svc… ✗</text><text x="690.0" y="154" text-anchor="middle" font-size="9" font-weight="800" fill="#5a5275">stripe.com.cluster.local ✗</text><text x="690.0" y="168" text-anchor="middle" font-size="9" font-weight="800" fill="#5a5275">stripe.com.ec2.internal ✗</text><text x="690.0" y="182" text-anchor="middle" font-size="9" font-weight="800" fill="#5b21b6">stripe.com ✓</text>
+  <g fill="#1c1433">
+    <text x="105" y="52" text-anchor="middle" font-weight="800">CoreDNS</text>
+    <text x="105" y="70" text-anchor="middle">= the directory board</text>
+    <line x1="105" y1="76" x2="170" y2="150" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="270" y="52" text-anchor="middle" font-weight="800">Service</text>
+    <text x="270" y="70" text-anchor="middle">= counter 17</text>
+    <line x1="270" y1="76" x2="285" y2="300" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="690" y="52" text-anchor="middle" font-weight="800">ndots:5</text>
+    <text x="690" y="70" text-anchor="middle">= search list first</text>
+    <line x1="690" y1="76" x2="600" y2="200" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="400" y="425" text-anchor="middle" font-weight="800">Pods</text>
+    <text x="400" y="443" text-anchor="middle">= stations that move</text>
+    <line x1="400" y1="410" x2="400" y2="300" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="560" y="425" text-anchor="middle" font-weight="800">Lookup</text>
+    <text x="560" y="443" text-anchor="middle">= a runner errand</text>
+    <line x1="560" y1="410" x2="560" y2="300" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="720" y="425" text-anchor="middle" font-weight="800">Trailing dot</text>
+    <text x="720" y="443" text-anchor="middle">= skip the list</text>
+    <line x1="720" y1="410" x2="720" y2="210" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+  </g>
+</svg>

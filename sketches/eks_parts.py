@@ -9,6 +9,7 @@ T1 = J.T1 = "#e0d4ff"; T2 = J.T2 = "#d3f1ec"
 W, SK, BL, BOX = J.W, J.SK, J.BL, J.BOX
 cook, table, note, door, truck, clipboard, binder, bubble, watch = (
     J.cook, J.table, J.note, J.door, J.truck, J.clipboard, J.binder, J.bubble, J.watch)
+boxes = J.boxes
 
 floor = J.floor
 
@@ -114,6 +115,85 @@ frags["eks-probes"] = [floor(),
   door(720, 44),
   cook(690, arms=((-20,256),(20,256))),
   f'<path d="M710 210 L 724 210 M718 204 L 724 210 L 718 216" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+]
+
+frags["eks-resources"] = [floor(),
+  awning(40, 400), table(56, 368, fill=T2),
+  f'<rect x="70" y="232" width="180" height="22" fill="{T1}" stroke="{AC}" stroke-width="2" stroke-dasharray="5 4"/>',
+  f'<text x="200" y="247" text-anchor="middle" font-size="9" font-weight="800" fill="{AC}">REQUEST</text>',
+  f'<line x1="300" y1="196" x2="300" y2="262" stroke="{AC}" stroke-width="3" stroke-dasharray="6 4"/>',
+  boxes([(258,234,22,20),(312,236,20,18)]),
+  f'<text x="380" y="248" text-anchor="middle" font-size="10" font-weight="800" fill="{MU}">unbooked</text>',
+  cook(110, arms=((20,250),(40,250))),
+  cook(530, arms=((-14,268),(14,268))), watch(586, 222, r=14),
+  bubble(470, 130, 120, "wait your turn", 520, 182, size=11),
+  cook(650, arms=((30,244),(26,236)), hat="cap"),
+  cook(700, arms=((-14,268),(14,268))),
+  f'<path d="M716 200 L 734 200 M728 194 L 734 200 L 728 206" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  door(740, 40),
+]
+
+frags["eks-hpa"] = [floor(),
+  cook(70, arms=((22,236),(-14,268)), hat="cap"),
+  f'<rect x="88" y="226" width="12" height="16" rx="2" fill="{MU}" stroke="{FG}" stroke-width="2"/>',
+  watch(70, 150, r=16), f'<text x="70" y="120" text-anchor="middle" font-size="9" font-weight="800" fill="{MU}">every 15 s</text>',
+  f'<circle cx="150" cy="142" r="30" fill="{W}" stroke="{FG}" stroke-width="3"/>',
+  f'<line x1="150" y1="142" x2="130" y2="126" stroke="{FG}" stroke-width="3"/><line x1="170" y1="120" x2="176" y2="114" stroke="{AC}" stroke-width="4"/>',
+  f'<text x="150" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="{MU}">40%</text>',
+  f'<text x="150" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="{AC}">target 60%</text>',
+  table(220, 90, fill=T2), table(330, 90, fill=T2), table(440, 90, fill=T2),
+  sign(230, 140, 70, "OPEN"), sign(340, 140, 70, "OPEN"), sign(450, 140, 70, "CLOSED", on=False),
+  cook(265, arms=((-16,250),(16,250))), cook(375, arms=((-16,250),(16,250))),
+  f'<g stroke="{FG}" stroke-width="3"><rect x="560" y="254" width="44" height="78" fill="{T1}"/></g>',
+  f'<text x="582" y="276" text-anchor="middle" font-size="9" font-weight="800" fill="{AC}">TILL</text>',
+  "".join(cook(x, arms=((-10,270),(10,270)), hat=None) for x in (636, 676, 716, 756)),
+]
+
+frags["eks-nodes"] = [floor(),
+  "".join(awning(30+i*82, 76) + table(38+i*82, 60, fill=T2) for i in range(3)),
+  cook(320, arms=((-24,236),(-14,268)), hat="cap"),
+  bubble(270, 120, 120, "+1 same stall", 320, 178, size=11),
+  cook(420, arms=((-20,250),(-14,262)), hat="cap"), clipboard(386, 238),
+  f'<path d="M436 230 L 462 230 M454 222 L 462 230 L 454 238" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  awning(476, 164), table(484, 148, fill=T2),
+  cook(530, arms=((-16,250),(16,250))), cook(600, arms=((-16,250),(16,250))),
+  awning(668, 112), table(676, 96, fill=T1), sign(688, 118, 70, "SPOT"),
+  watch(724, 212, r=16), f'<text x="724" y="246" text-anchor="middle" font-size="10" font-weight="800" fill="{AC}">2 min</text>',
+]
+
+def lot():
+    s = [f'<rect x="380" y="150" width="400" height="182" fill="#ece9f2" stroke="{FG}" stroke-width="3"/>',
+         f'<text x="580" y="172" text-anchor="middle" font-size="10" font-weight="800" fill="{MU}">SUBNET 10.0.3.0/24 · FULL</text>']
+    for i, (lab, col) in enumerate((("ENI 1", AC), ("ENI 2", AC), ("other", MU))):
+        y = 184 + i*48
+        s.append(f'<text x="405" y="{y+22}" text-anchor="middle" font-size="9" font-weight="800" fill="{col}">{lab}</text>')
+        s.append(f'<rect x="430" y="{y}" width="340" height="36" fill="{W}" stroke="{col}" stroke-width="2.5"/>')
+        for j in range(5):
+            x = 430 + j*68
+            if j: s.append(f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y+36}" stroke="{MU}" stroke-width="1.5"/>')
+            s.append(f'<rect x="{x+14}" y="{y+8}" width="40" height="20" rx="4" fill="{col}" stroke="{FG}" stroke-width="2"/>')
+    return "".join(s)
+
+frags["eks-vpc-cni"] = [floor(),
+  awning(30, 220), table(40, 200, fill=T2),
+  cook(80, arms=((-16,250),(16,250))), cook(140, arms=((-16,250),(16,250))),
+  f'<text x="200" y="248" text-anchor="middle" font-size="11" font-weight="800" fill="{MU}">empty</text>',
+  cook(300, arms=((-14,268),(14,268))),
+  f'<rect x="280" y="262" width="40" height="30" rx="2" fill="{BOX}" stroke="{FG}" stroke-width="2"/>',
+  bubble(244, 108, 120, "no spot left", 300, 180, size=11),
+  lot(),
+]
+
+frags["eks-dns"] = [floor(),
+  note(40, 120, 130, 66, [("DIRECTORY",AC),("Payments → 17",FG),("Orders → 18",MU)], size=10, fill=W),
+  f'<line x1="105" y1="186" x2="105" y2="332" stroke="{FG}" stroke-width="3"/>',
+  table(200, 100, fill=T2), sign(205, 128, 90, "COUNTER 17"),
+  cook(250, arms=((40,232),(-14,250)), hat="cap"),
+  f'<path d="M300 300 L 334 300 M326 292 L 334 300 L 326 308" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  table(344, 110, fill=T2),
+  cook(372, arms=((-16,250),(16,250))), cook(428, arms=((-16,250),(16,250))),
+  cook(560, arms=((24,226),(-14,268)), hat=None),
+  note(600, 110, 180, 100, [("stripe.com.ns.svc… ✗",MU),("stripe.com.svc… ✗",MU),("stripe.com.cluster.local ✗",MU),("stripe.com.ec2.internal ✗",MU),("stripe.com ✓",AC)], size=9, fill=W),
 ]
 
 if __name__ == "__main__":

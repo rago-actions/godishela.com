@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>Every pod needs a parking spot (IP) from the subnet</title>
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="30.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="50.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="70.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="90.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="110.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="130.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="150.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="170.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="190.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="210.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="230.0" y="150" width="20.0" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="34" y1="168" x2="34" y2="332"/><line x1="246" y1="168" x2="246" y2="332"/></g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="40" y="262" width="200" height="70" fill="#d3f1ec"/><rect x="34" y="254" width="212" height="9" rx="2" fill="#5a5275"/></g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="80" y1="224" x2="80" y2="282"/>
+  <line x1="80" y1="282" x2="66" y2="332"/><line x1="80" y1="282" x2="94" y2="332"/>
+  <line x1="80" y1="240" x2="64" y2="250"/>
+  <line x1="80" y1="240" x2="96" y2="250"/>
+  <circle cx="80" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="73" cy="184" r="7"/><circle cx="87" cy="184" r="7"/><circle cx="80" cy="180" r="8"/><rect x="70" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="140" y1="224" x2="140" y2="282"/>
+  <line x1="140" y1="282" x2="126" y2="332"/><line x1="140" y1="282" x2="154" y2="332"/>
+  <line x1="140" y1="240" x2="124" y2="250"/>
+  <line x1="140" y1="240" x2="156" y2="250"/>
+  <circle cx="140" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="133" cy="184" r="7"/><circle cx="147" cy="184" r="7"/><circle cx="140" cy="180" r="8"/><rect x="130" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <text x="200" y="248" text-anchor="middle" font-size="11" font-weight="800" fill="#5a5275">empty</text>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="300" y1="224" x2="300" y2="282"/>
+  <line x1="300" y1="282" x2="286" y2="332"/><line x1="300" y1="282" x2="314" y2="332"/>
+  <line x1="300" y1="240" x2="286" y2="268"/>
+  <line x1="300" y1="240" x2="314" y2="268"/>
+  <circle cx="300" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="293" cy="184" r="7"/><circle cx="307" cy="184" r="7"/><circle cx="300" cy="180" r="8"/><rect x="290" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <rect x="280" y="262" width="40" height="30" rx="2" fill="#e8c9a0" stroke="#1c1433" stroke-width="2"/>
+  <g stroke="#1c1433" stroke-width="2.5"><path d="M260 136 L 300 180 L 278 136" fill="#ffffff"/><rect x="244" y="108" width="120" height="28" rx="14" fill="#ffffff"/></g><line x1="261" y1="136" x2="277" y2="136" stroke="#ffffff" stroke-width="3"/><text x="304.0" y="126.5" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">no spot left</text>
+  <rect x="380" y="150" width="400" height="182" fill="#ece9f2" stroke="#1c1433" stroke-width="3"/><text x="580" y="172" text-anchor="middle" font-size="10" font-weight="800" fill="#5a5275">SUBNET 10.0.3.0/24 · FULL</text><text x="405" y="206" text-anchor="middle" font-size="9" font-weight="800" fill="#5b21b6">ENI 1</text><rect x="430" y="184" width="340" height="36" fill="#ffffff" stroke="#5b21b6" stroke-width="2.5"/><rect x="444" y="192" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="498" y1="184" x2="498" y2="220" stroke="#5a5275" stroke-width="1.5"/><rect x="512" y="192" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="566" y1="184" x2="566" y2="220" stroke="#5a5275" stroke-width="1.5"/><rect x="580" y="192" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="634" y1="184" x2="634" y2="220" stroke="#5a5275" stroke-width="1.5"/><rect x="648" y="192" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="702" y1="184" x2="702" y2="220" stroke="#5a5275" stroke-width="1.5"/><rect x="716" y="192" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><text x="405" y="254" text-anchor="middle" font-size="9" font-weight="800" fill="#5b21b6">ENI 2</text><rect x="430" y="232" width="340" height="36" fill="#ffffff" stroke="#5b21b6" stroke-width="2.5"/><rect x="444" y="240" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="498" y1="232" x2="498" y2="268" stroke="#5a5275" stroke-width="1.5"/><rect x="512" y="240" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="566" y1="232" x2="566" y2="268" stroke="#5a5275" stroke-width="1.5"/><rect x="580" y="240" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="634" y1="232" x2="634" y2="268" stroke="#5a5275" stroke-width="1.5"/><rect x="648" y="240" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><line x1="702" y1="232" x2="702" y2="268" stroke="#5a5275" stroke-width="1.5"/><rect x="716" y="240" width="40" height="20" rx="4" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/><text x="405" y="302" text-anchor="middle" font-size="9" font-weight="800" fill="#5a5275">other</text><rect x="430" y="280" width="340" height="36" fill="#ffffff" stroke="#5a5275" stroke-width="2.5"/><rect x="444" y="288" width="40" height="20" rx="4" fill="#5a5275" stroke="#1c1433" stroke-width="2"/><line x1="498" y1="280" x2="498" y2="316" stroke="#5a5275" stroke-width="1.5"/><rect x="512" y="288" width="40" height="20" rx="4" fill="#5a5275" stroke="#1c1433" stroke-width="2"/><line x1="566" y1="280" x2="566" y2="316" stroke="#5a5275" stroke-width="1.5"/><rect x="580" y="288" width="40" height="20" rx="4" fill="#5a5275" stroke="#1c1433" stroke-width="2"/><line x1="634" y1="280" x2="634" y2="316" stroke="#5a5275" stroke-width="1.5"/><rect x="648" y="288" width="40" height="20" rx="4" fill="#5a5275" stroke="#1c1433" stroke-width="2"/><line x1="702" y1="280" x2="702" y2="316" stroke="#5a5275" stroke-width="1.5"/><rect x="716" y="288" width="40" height="20" rx="4" fill="#5a5275" stroke="#1c1433" stroke-width="2"/>
+  <g fill="#1c1433">
+    <text x="300" y="52" text-anchor="middle" font-weight="800">Pending pod</text>
+    <text x="300" y="70" text-anchor="middle">= station with no spot</text>
+    <line x1="300" y1="76" x2="364" y2="122" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="470" y="52" text-anchor="middle" font-weight="800">Pod IP</text>
+    <text x="470" y="70" text-anchor="middle">= a parking spot</text>
+    <line x1="470" y1="76" x2="464" y2="192" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="650" y="52" text-anchor="middle" font-weight="800">Subnet</text>
+    <text x="650" y="70" text-anchor="middle">= the parking lot</text>
+    <line x1="650" y1="76" x2="720" y2="150" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="120" y="425" text-anchor="middle" font-weight="800">Node</text>
+    <text x="120" y="443" text-anchor="middle">= the stall</text>
+    <line x1="120" y1="410" x2="120" y2="300" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="420" y="425" text-anchor="middle" font-weight="800">ENI</text>
+    <text x="420" y="443" text-anchor="middle">= a parking row</text>
+    <line x1="420" y1="410" x2="430" y2="268" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="640" y="425" text-anchor="middle" font-weight="800">Max pods</text>
+    <text x="640" y="443" text-anchor="middle">= rows × spots</text>
+    <line x1="640" y1="410" x2="640" y2="316" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+  </g>
+</svg>

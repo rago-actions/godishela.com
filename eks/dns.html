@@ -70,6 +70,7 @@ options <span class="hl">ndots:5</span></pre>
         </ol>
         <div class="kitchen">
           <p>Services and CoreDNS are the food court's directory board. Stations move between stalls all day, but the board always says "Payments: counter 17," and staff at counter 17 forward you to whichever station is open. With <code>ndots:5</code>, a runner asked to find "Stripe, downtown" first checks the board for "Stripe, downtown" in this wing, then this floor, then this mall, then the landlord's building list, and only then thinks to look outside. Every runner, every errand.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/dns-m.svg"><img class="sketch" src="img/dns.svg" width="800" height="460" alt="Sketch of DNS: a directory board listing Payments at counter 17 (CoreDNS), counter 17 forwarding to two cooks (Service and pods), and a runner holding a list where stripe.com fails four search-domain lookups before the fifth succeeds (ndots:5, trailing dot)."></picture>
         </div>
 
         <h2>When CoreDNS is the bottleneck</h2>

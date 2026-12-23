@@ -66,6 +66,7 @@ spec:
         </ol>
         <div class="kitchen">
           <p>A managed node group is a block of identical stalls leased in advance, and Cluster Autoscaler asks the landlord to open or close stalls in that block. Karpenter is a manager who looks at the queue of stations waiting for space and rents exactly the stall that fits them, any size the landlord has, then hands back stalls that are mostly empty. Spot stalls are cheap because the landlord can reclaim them with two minutes' warning.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/nodes-m.svg"><img class="sketch" src="img/nodes.svg" width="800" height="460" alt="Sketch of node scaling: three identical stalls (managed node group, each one a node), a manager asking for one more of the same (Cluster Autoscaler), a manager with a clipboard pointing to a stall sized to fit two cooks (Karpenter, instance type), and a stall marked SPOT with a two-minute timer."></picture>
         </div>
 
         <h2>Consolidation and disruption</h2>
