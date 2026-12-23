@@ -38,6 +38,7 @@
         <p>A file descriptor (FD) is a small integer the kernel gives your process as a handle to something open. It is not only for files. Regular files, JARs, sockets, pipes, and epoll instances (Jetty's selectors use them) each take one. Each process has a limit on how many it can hold. Hit it and the next <code>open()</code> or <code>accept()</code> fails with <code>EMFILE</code>, which Java reports as "Too many open files".</p>
         <div class="kitchen">
           <p>FDs are <strong>order tickets on the rail</strong>. Every customer connection, every open file, and every pipe puts a ticket on a hook. The rail has a fixed number of hooks. A ticket that never gets taken down still holds its hook, even though nobody is waiting on it.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/file-descriptors-m.svg"><img class="sketch" src="img/file-descriptors.svg" width="800" height="460" alt="Labelled sketch: an order-ticket rail with a sign saying 12 hooks max (ulimit -n). Each ticket on a hook is a file descriptor: S for a customer connection (socket), F for the file cabinet (open file), P for the tube between two stations (pipe). Two grey tickets with cobwebs were never taken down (leaked FDs). A cook holding a new ticket says &quot;Too many open files&quot; (EMFILE)."></picture>
         </div>
 
         <h2>Count them and read the limit</h2>

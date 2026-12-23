@@ -38,6 +38,7 @@
         <p>Opening a database connection means a TCP handshake, usually a TLS handshake, and authentication. That costs milliseconds to tens of milliseconds, and the database spends memory on each session. A pool opens connections once and lends them out. A request borrows one, runs its query, and returns it.</p>
         <div class="kitchen">
           <p>The connection pool is a set of <strong>phone lines to the supplier</strong>. A cook picks up a free line, places the order, and hangs up. With 10 lines and 37 cooks who want to call, 27 of them stand there holding the phone. Standing there for 30 seconds is the timeout.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/connection-pool-m.svg"><img class="sketch" src="img/connection-pool.svg" width="800" height="460" alt="Labelled sketch: a board of four wall phones (the connection pool) wired to a supplier building with a database (the database). Three cooks are on the phone (connections in use) and one hangs up (return). Four more cooks, plus 23 others, stand waiting for a free line (waiting threads) while a stopwatch shows 30 seconds (connectionTimeout)."></picture>
         </div>
 
         <h2>HikariCP defaults</h2>

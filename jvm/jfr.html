@@ -44,6 +44,7 @@
         <p>JFR is an event recorder built into the JVM. It is part of OpenJDK from version 11, so you need nothing extra on JDK 17 or 21. It records events from inside the JVM: sampled stack traces, lock waits, GC pauses, socket reads, allocations, and more. With the default settings the overhead is low, around 1%. That is why you can leave it on in production.</p>
         <div class="kitchen">
           <p>A thread dump is you walking into the kitchen and taking one photo. JFR is the <strong>CCTV</strong>. It keeps the last stretch of tape. When someone says "it was slow at 2:14", you rewind and watch.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/jfr-m.svg"><img class="sketch" src="img/jfr.svg" width="800" height="460" alt="Labelled sketch: a CCTV camera marked REC (JFR) watches two cooks at stoves (events). A screen shows the last stretch of tape as frames on a timeline from 2:10 to 2:14 (ring buffer) with a rewind button (JMC or jfr print). You point at the 2:14 frame, the minute it was slow. A single pinned polaroid is a thread dump: one photo of one instant."></picture>
         </div>
 
         <h2>Starting a recording</h2>

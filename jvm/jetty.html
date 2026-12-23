@@ -44,6 +44,7 @@
         </ol>
         <div class="kitchen">
           <p>The <strong>host</strong> (acceptor) seats customers. <strong>Waiters</strong> (selectors) watch every table and shout when someone is ready to order. Only the <strong>cooks</strong> (qtp threads) do the real work. If all the cooks are stuck, the host and waiters keep working, tickets stack up, and customers eventually walk out.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/jetty-m.svg"><img class="sketch" src="img/jetty.svg" width="800" height="460" alt="Labelled sketch: a restaurant. A customer walks out of the door (timeout). The host at the podium seats people (acceptor), customers sit at tables (connections), and a waiter shouts &quot;table 2 ready!&quot; (selector). Behind the pass, tickets hang on a rail (request queue), two cooks at stoves do the real work (qtp threads), and a pile of tickets builds up when they are stuck (backlog)."></picture>
         </div>
 
         <h2>The thread pool</h2>

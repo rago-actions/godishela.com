@@ -147,6 +147,64 @@ SKETCHES = {
             ("Metaspace", "recipe binder", "class metadata", (600, 425), [(618, 282)], "stack"),
             ("Direct buffers", "loading dock", "I/O memory", (725, 425), [(712, 300)], "stack"),
         ]),
+    "jvm-gc": dict(
+        out="jvm/img/gc", title="Garbage collection as a dishwasher crew clearing the eden counter",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('Eden', 'eden counter', 'where new objects land', (90, 52), [(114, 198)], 'stack'),
+            ('Promotion', 'moved to the old shelf', 'it survived a few rinses', (300, 52), [(407, 139)], 'stack'),
+            ('Old generation', 'old shelf', 'long-lived objects', (520, 52), [(560, 140)], 'stack'),
+            ('Full GC', 'stop the kitchen', 'sort the full old shelf', (705, 52), [(700, 150)], 'stack'),
+            ('Young GC', 'quick rinse', 'clears eden often and fast', (180, 425), [(262, 290)], 'stack'),
+            ('Garbage', 'thrown out', 'most plates, most objects', (360, 425), [(350, 300)], 'stack'),
+            ('Stop-the-world', 'everyone freezes', 'app threads paused', (720, 425), [(752, 250)], 'stack'),
+        ]),
+    "jvm-jfr": dict(
+        out="jvm/img/jfr", title="Java Flight Recorder as kitchen CCTV you can rewind",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(95, 345), size=13,
+        labels=[
+            ('JFR', 'CCTV', 'always recording, low overhead', (90, 52), [(70, 114)], 'stack'),
+            ('Events', 'what the camera sees', 'locks, GC, I/O, allocations', (270, 52), [(277, 174)], 'stack'),
+            ('Ring buffer', 'last stretch of tape', 'old footage drops off', (480, 52), [(495, 120)], 'stack'),
+            ('Thread dump', 'one photo', 'a single instant', (700, 52), [(737, 118)], 'stack'),
+            ('JMC / jfr print', 'rewind and watch', 'replay the slow moment', (450, 425), [(600, 252)], 'stack'),
+            ('You', 'it was slow at 2:14', 'go to that minute', (660, 425), [(660, 300)], 'stack'),
+        ]),
+    "jvm-file-descriptors": dict(
+        out="jvm/img/file-descriptors", title="File descriptors as order tickets on a rail with fixed hooks",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(82, 345), size=13,
+        labels=[
+            ('ulimit -n', 'hooks on the rail', 'a fixed number', (96, 52), [(166, 108)], 'stack'),
+            ('File descriptor', 'ticket on a hook', 'one per open thing', (290, 52), [(250, 128)], 'stack'),
+            ('Leaked FD', 'ticket nobody took down', 'still holds its hook', (490, 52), [(490, 128)], 'stack'),
+            ('EMFILE', 'Too many open files', 'no free hook left', (690, 52), [(712, 174)], 'stack'),
+            ('Socket', 'customer connection', 'S tickets', (100, 425), [(80, 290)], 'stack'),
+            ('Open file', 'file cabinet', 'F tickets', (263, 425), [(263, 300)], 'stack'),
+            ('Pipe', 'tube between stations', 'P tickets', (430, 425), [(430, 250)], 'stack'),
+        ]),
+    "jvm-jetty": dict(
+        out="jvm/img/jetty", title="Jetty as a restaurant: host, waiters and cooks",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('Acceptor', 'host', 'seats new connections', (100, 52), [(148, 196)], 'stack'),
+            ('Selector', 'waiter', 'shouts when a table is ready', (300, 52), [(436, 197)], 'stack'),
+            ('Request queue', 'tickets stack up', 'waiting for a free cook', (520, 52), [(570, 118)], 'stack'),
+            ('qtp threads', 'cooks', 'the only ones doing real work', (720, 52), [(632, 172)], 'stack'),
+            ('Timeout', 'customer walks out', 'after waiting too long', (80, 425), [(84, 300)], 'stack'),
+            ('Connections', 'tables', 'many more than cooks', (300, 425), [(250, 300)], 'stack'),
+            ('Backlog', 'pile of tickets', 'all cooks stuck', (700, 425), [(727, 300)], 'stack'),
+        ]),
+    "jvm-connection-pool": dict(
+        out="jvm/img/connection-pool", title="A connection pool as phone lines to the supplier",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(76, 345), size=13,
+        labels=[
+            ('Connection pool', 'phone lines', 'a fixed number, say 10', (130, 52), [(200, 98)], 'stack'),
+            ('connectionTimeout', '30 s of holding on', 'then give up with an error', (440, 52), [(452, 122)], 'stack'),
+            ('Database', 'the supplier', 'at the other end', (700, 52), [(705, 130)], 'stack'),
+            ('Connection', 'a line in use', 'pick up, order, hang up', (130, 425), [(158, 250)], 'stack'),
+            ('Return', 'hang up', 'the line is free again', (318, 425), [(318, 250)], 'stack'),
+            ('Waiting threads', 'cooks waiting for a line', '27 of 37 with no line', (500, 425), [(470, 290)], 'stack'),
+        ]),
 }
 
 
