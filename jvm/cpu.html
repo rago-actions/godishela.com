@@ -85,6 +85,7 @@ $ jcmd 1 Thread.print | grep -A14 'nid=0x4d '
         </ul>
         <div class="kitchen">
           <p>CPU cores are the stoves. A hot thread is a cook who never leaves the burner, and the regex is a recipe that says "keep stirring until it looks right" on a dish that never will. The dishwasher crew (GC) and the recipe-prep crew (the JIT) also use stoves. You must check <em>who</em> is at the burner before blaming the cook.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/cpu-m.svg"><img class="sketch" src="img/cpu.svg" width="800" height="460" alt="Labelled sketch: four stoves (CPU cores). One cook never leaves the burner (hot thread), following a recipe that says &quot;stir until it looks right&quot; (runaway regex). Dishwashers (GC threads) and recipe prep (JIT threads) also use stoves. You stand with a clipboard by a screen showing top -H, checking who is at the burner before blaming the cook."></picture>
         </div>
 
         <h2>The other cause: throttling</h2>

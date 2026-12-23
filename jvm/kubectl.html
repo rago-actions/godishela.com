@@ -91,6 +91,7 @@ Containers:
         </ul>
         <div class="kitchen">
           <p>The pantry (heap) has its own shelf size, <code>-Xmx</code>. If the shelf is full, the head cook shouts "no more room!" That is an OutOfMemoryError. But the building has a fire marshal (the kernel) who counts <em>everything</em> in the kitchen: the pantry, the cooks' stools (thread stacks), the recipe binder (metaspace), the loading dock (direct buffers). If the total goes over the building limit, the marshal clears the building. No warning, no shouting.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/kubectl-m.svg"><img class="sketch" src="img/kubectl.svg" width="800" height="460" alt="Labelled sketch: a kitchen inside a building with a 2 GiB limit sign. The pantry shelf (heap, sized by -Xmx) is full and the head cook shouts &quot;no more room!&quot; (OutOfMemoryError). Cooks&#x27; stools (thread stacks), a recipe binder (metaspace) and loading-dock boxes (direct buffers) also take space. Outside, a fire marshal (the kernel OOM killer) counts everything against the building limit."></picture>
         </div>
         <p>What counts toward the container limit besides heap:</p>
         <ul>

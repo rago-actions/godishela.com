@@ -38,6 +38,7 @@
         <p>A thread is one line of execution: a stack of method calls and a program counter. In Java 21, a <code>new Thread()</code> is a <strong>platform thread</strong>, a thin wrapper around one operating-system thread. The OS schedules it on a CPU core. Each one reserves its own stack (default 1&nbsp;MB on 64-bit Linux, set with <code>-Xss</code>), so ten thousand of them is expensive.</p>
         <div class="kitchen">
           <p>The kitchen is the JVM. Each <strong>cook</strong> is a thread, and the <strong>stoves</strong> are CPU cores. If you have 8 stoves and 200 cooks, only 8 are cooking at any instant. The rest are either waiting for a stove or waiting on something else, like an ingredient delivery, the one shared tandoor, or a new order ticket.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/threads-m.svg"><img class="sketch" src="img/threads.svg" width="800" height="460" alt="Labelled sketch: four stoves (CPU cores) each with a cook (thread) cooking (RUNNABLE). A queue of cooks waits for a free stove (run queue, plus 190 more). One cook waits for the single shared tandoor (BLOCKED on a lock), another waits at the door for a delivery (WAITING on I/O), and an order-ticket rail holds work for the thread pool."></picture>
         </div>
 
         <h2>The six states</h2>

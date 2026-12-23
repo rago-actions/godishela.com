@@ -85,6 +85,68 @@ SKETCHES = {
             ("Code checks", "sensors", "same answer every run", (555, 425), [(430, 300)], "stack"),
             ("Calibration", "senior engineer", "keeps the inspector honest", (710, 425), [(640, 186)], "stack"),
         ]),
+    "jvm-kubectl": dict(
+        out="jvm/img/kubectl", title="JVM memory in a container as a kitchen in a building with a fire marshal",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(88, 345), size=13,
+        labels=[
+            ("Heap", "pantry", "-Xmx sets the shelf size", (95, 52), [(190, 150)]),
+            ("OutOfMemoryError", "no more room!", "the JVM itself complains", (310, 52), [(458, 146)], "stack"),
+            ("Container limit", "building limit", "counts everything inside", (520, 52), [(680, 150)], "stack"),
+            ("OOM killer", "fire marshal", "clears the building, no warning", (710, 52), [(730, 186)], "stack"),
+            ("Thread stacks", "cooks' stools", "one per thread", (330, 425), [(440, 300)], "stack"),
+            ("Metaspace", "recipe binder", "class metadata", (510, 425), [(548, 282)], "stack"),
+            ("Direct buffers", "loading dock", "off-heap I/O memory", (690, 425), [(600, 300)], "stack"),
+        ]),
+    "jvm-threads": dict(
+        out="jvm/img/threads", title="Java threads as cooks sharing a few stoves",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(110, 345), size=13,
+        labels=[
+            ("Thread", "cook", "one unit of work", (80, 52), [(72, 172)]),
+            ("RUNNABLE", "cooking", "has a stove right now", (260, 52), [(268, 228)], "stack"),
+            ("Run queue", "waiting for a stove", "ready, no free core", (470, 52), [(482, 172)], "stack"),
+            ("Thread pool", "order tickets", "work waiting to be picked up", (660, 52), [(620, 124)], "stack"),
+            ("CPU core", "stove", "8 stoves, 200 cooks", (150, 425), [(170, 300)], "stack"),
+            ("BLOCKED", "waiting for the tandoor", "one shared lock", (450, 425), [(580, 300)], "stack"),
+            ("WAITING", "waiting on a delivery", "I/O or another service", (685, 425), [(750, 300)], "stack"),
+        ]),
+    "jvm-thread-dumps": dict(
+        out="jvm/img/thread-dumps", title="A thread dump as a photo of the whole kitchen",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(90, 350), size=13,
+        labels=[
+            ("Thread dump", "kitchen photo", "every cook, one instant", (85, 52), [(56, 123)], "stack"),
+            ("Root cause", "holder is stuck", "waiting on something else", (250, 52), [(215, 172)], "stack"),
+            ("waiting to lock", "queued for the key", "BLOCKED behind the holder", (440, 52), [(410, 172)], "stack"),
+            ("parking to wait for", "idle, waiting for a ticket", "usually harmless", (660, 52), [(640, 172)], "stack"),
+            ("Slow dependency", "late delivery", "the real culprit", (90, 425), [(80, 316)], "stack"),
+            ("locked", "key in hand", "the monitor it holds", (250, 425), [(254, 260)], "stack"),
+            ("Monitor", "tandoor", "one cook at a time", (400, 425), [(320, 300)], "stack"),
+            ("Stack trace", "cook's card", "what each one is doing", (570, 425), [(445, 258)], "stack"),
+        ]),
+    "jvm-cpu": dict(
+        out="jvm/img/cpu", title="CPU cores as stoves and the threads at each burner",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(110, 345), size=13,
+        labels=[
+            ("Runaway regex", "stir until it looks right", "on a dish that never will", (130, 52), [(112, 132)], "stack"),
+            ("GC threads", "dishwashers", "also use stoves", (330, 52), [(195, 196)], "stack"),
+            ("JIT threads", "recipe prep", "compiling hot code", (500, 52), [(305, 222)], "stack"),
+            ("top -H", "who's at the burner?", "CPU per thread", (690, 52), [(700, 140)], "stack"),
+            ("Hot thread", "never leaves the burner", "100% of one core", (110, 425), [(85, 240)], "stack"),
+            ("CPU core", "stove", "a fixed number", (330, 425), [(415, 300)], "stack"),
+            ("You", "check first", "before blaming the cook", (560, 425), [(560, 300)], "stack"),
+        ]),
+    "jvm-heap-dumps": dict(
+        out="jvm/img/heap-dumps", title="The heap as a pantry, one room in the building",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(92, 345), size=13,
+        labels=[
+            ("Heap", "pantry", "just one room", (90, 52), [(60, 120)]),
+            ("Objects", "orders on shelves", "everything you allocate", (250, 52), [(150, 164)], "stack"),
+            ("Live reference", "a cook holding it", "kept, not collected", (430, 52), [(295, 236)], "stack"),
+            ("Off-heap", "rest of the building", "also counts toward memory", (650, 52), [(660, 180)], "stack"),
+            ("GC", "dishwasher crew", "clears what nobody holds", (330, 425), [(403, 300)], "stack"),
+            ("Thread stacks", "cooks' stations", "one per thread", (470, 425), [(518, 300)], "stack"),
+            ("Metaspace", "recipe binder", "class metadata", (600, 425), [(618, 282)], "stack"),
+            ("Direct buffers", "loading dock", "I/O memory", (725, 425), [(712, 300)], "stack"),
+        ]),
 }
 
 

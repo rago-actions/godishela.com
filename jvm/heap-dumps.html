@@ -47,6 +47,7 @@
         <p>Size the heap with <code>-Xmx</code> (fixed value) or <code>-XX:MaxRAMPercentage</code> (percent of the container limit; the default is 25). Leave room for the non-heap parts. Setting the heap to 100% of the pod limit gets you OOMKilled.</p>
         <div class="kitchen">
           <p>The heap is the <strong>pantry</strong>. Orders (objects) come in and get stored on shelves. The <strong>dishwasher crew</strong> (GC) clears out anything no cook is holding. The pantry is only one room. The cooks' stations (thread stacks), the recipe binders (metaspace), and the loading dock (direct buffers) take space in the building too.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/heap-dumps-m.svg"><img class="sketch" src="img/heap-dumps.svg" width="800" height="460" alt="Labelled sketch: a building with a pantry room (the heap) full of orders on shelves (objects). One cook holds an order (live reference), and the dishwasher crew (GC) bins what nobody holds. Outside the pantry, the rest of the building (off-heap) has a cook&#x27;s station (thread stacks), a recipe binder (metaspace) and a loading dock (direct buffers)."></picture>
         </div>
 
         <h2>What a leak looks like</h2>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>CPU cores as stoves and the threads at each burner</title>
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#2a1610" stroke-width="2.5"><path d="M121 156 L 92 176 L 139 156" fill="#ffffff"/><rect x="105" y="128" width="160" height="28" rx="14" fill="#ffffff"/></g><line x1="122" y1="156" x2="138" y2="156" stroke="#ffffff" stroke-width="3"/><text x="185.0" y="146.5" text-anchor="middle" font-size="11" font-weight="700" fill="#b52b0c">stir until it looks right…</text>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="85" y1="224" x2="85" y2="282"/>
+  <line x1="85" y1="282" x2="71" y2="332"/><line x1="85" y1="282" x2="99" y2="332"/>
+  <line x1="85" y1="240" x2="71" y2="244"/>
+  <line x1="85" y1="240" x2="105" y2="236"/>
+  <circle cx="85" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="78" cy="184" r="7"/><circle cx="92" cy="184" r="7"/><circle cx="85" cy="180" r="8"/><rect x="75" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="40" y="268" width="90" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="36" y="260" width="98" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="52" y="282" width="66" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="58" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="112" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  <rect x="61.0" y="228" width="48" height="24" rx="3" fill="#ffe7a8"/><line x1="55.0" y1="232" x2="61.0" y2="232"/>
+  </g>
+  <path d="M69.0 260 q 3 -9 6 0 M82.0 260 q 3 -9 6 0 M95.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="195" y1="224" x2="195" y2="282"/>
+  <line x1="195" y1="282" x2="181" y2="332"/><line x1="195" y1="282" x2="209" y2="332"/>
+  <line x1="195" y1="240" x2="179" y2="244"/>
+  <line x1="195" y1="240" x2="213" y2="244"/>
+  <circle cx="195" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M180 204 A 15 13 0 0 1 210 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="150" y="268" width="90" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="146" y="260" width="98" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="162" y="282" width="66" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="168" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="222" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  </g>
+  <path d="M179.0 260 q 3 -9 6 0 M192.0 260 q 3 -9 6 0 M205.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="305" y1="224" x2="305" y2="282"/>
+  <line x1="305" y1="282" x2="291" y2="332"/><line x1="305" y1="282" x2="319" y2="332"/>
+  <line x1="305" y1="240" x2="289" y2="244"/>
+  <line x1="305" y1="240" x2="323" y2="244"/>
+  <circle cx="305" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M290 204 A 15 13 0 0 1 320 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="260" y="268" width="90" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="256" y="260" width="98" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="272" y="282" width="66" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="278" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="332" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  </g>
+  <path d="M289.0 260 q 3 -9 6 0 M302.0 260 q 3 -9 6 0 M315.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="415" y1="224" x2="415" y2="282"/>
+  <line x1="415" y1="282" x2="401" y2="332"/><line x1="415" y1="282" x2="429" y2="332"/>
+  <line x1="415" y1="240" x2="399" y2="244"/>
+  <line x1="415" y1="240" x2="433" y2="244"/>
+  <circle cx="415" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="408" cy="184" r="7"/><circle cx="422" cy="184" r="7"/><circle cx="415" cy="180" r="8"/><rect x="405" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="370" y="268" width="90" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="366" y="260" width="98" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="382" y="282" width="66" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="388" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="442" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  <rect x="391.0" y="228" width="48" height="24" rx="3" fill="#ffe7a8"/><line x1="385.0" y1="232" x2="391.0" y2="232"/>
+  </g>
+  <path d="M399.0 260 q 3 -9 6 0 M412.0 260 q 3 -9 6 0 M425.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <g stroke="#2a1610" stroke-width="2.5" fill="#ffffff"><ellipse cx="195" cy="250" rx="26" ry="5"/><ellipse cx="195" cy="242" rx="26" ry="5"/><ellipse cx="195" cy="234" rx="26" ry="5"/></g>
+  <path d="M168 222 q 4 -8 8 0 M214 220 q 4 -8 8 0" stroke="#d9ecf7" stroke-width="3" fill="none"/>
+  <g stroke="#2a1610" stroke-width="2.5"><rect x="285" y="222" width="40" height="32" rx="2" fill="#ffe7a8"/><line x1="293" y1="222" x2="293" y2="254"/></g><g fill="#2a1610"><circle cx="293" cy="230" r="2"/><circle cx="293" cy="246" r="2"/></g><text x="309" y="242" text-anchor="middle" font-size="9" font-weight="800" fill="#b52b0c">R</text>
+  <path d="M48 218 q -6 6 0 10" stroke="#d9ecf7" stroke-width="2.5" fill="none"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="560" y1="224" x2="560" y2="282"/>
+  <line x1="560" y1="282" x2="546" y2="332"/><line x1="560" y1="282" x2="574" y2="332"/>
+  <line x1="560" y1="240" x2="542" y2="268"/>
+  <line x1="560" y1="240" x2="582" y2="250"/>
+  <circle cx="560" cy="210" r="14" fill="#f6dcbf"/>
+  </g>
+  <g stroke="#2a1610" stroke-width="2.5"><rect x="574" y="232" width="24" height="30" rx="2" fill="#ffffff"/><g stroke-width="1.5"><line x1="579" y1="242" x2="593" y2="242"/><line x1="579" y1="249" x2="593" y2="249"/><line x1="579" y1="256" x2="588" y2="256"/></g></g>
+  <g stroke="#2a1610" stroke-width="3"><rect x="630" y="140" width="140" height="96" rx="6" fill="#1b1410"/><line x1="700" y1="236" x2="700" y2="332"/><line x1="676" y1="332" x2="724" y2="332"/></g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#f6eee2"><text x="642" y="160" fill="#ffd9c9">top -H</text><text x="642" y="180">cook-7   99%</text><text x="642" y="198">GC        40%</text><text x="642" y="216">C2 JIT   30%</text></g>
+  <g fill="#2a1610">
+    <text x="130" y="52" text-anchor="middle" font-weight="800">Runaway regex</text>
+    <text x="130" y="70" text-anchor="middle">= stir until it looks right</text>
+    <line x1="130" y1="76" x2="112" y2="132" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="330" y="52" text-anchor="middle" font-weight="800">GC threads</text>
+    <text x="330" y="70" text-anchor="middle">= dishwashers</text>
+    <line x1="330" y1="76" x2="195" y2="196" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="500" y="52" text-anchor="middle" font-weight="800">JIT threads</text>
+    <text x="500" y="70" text-anchor="middle">= recipe prep</text>
+    <line x1="500" y1="76" x2="305" y2="222" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="690" y="52" text-anchor="middle" font-weight="800">top -H</text>
+    <text x="690" y="70" text-anchor="middle">= who&#x27;s at the burner?</text>
+    <line x1="690" y1="76" x2="700" y2="140" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="110" y="425" text-anchor="middle" font-weight="800">Hot thread</text>
+    <text x="110" y="443" text-anchor="middle">= never leaves the burner</text>
+    <line x1="110" y1="410" x2="85" y2="240" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="330" y="425" text-anchor="middle" font-weight="800">CPU core</text>
+    <text x="330" y="443" text-anchor="middle">= stove</text>
+    <line x1="330" y1="410" x2="415" y2="300" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="560" y="425" text-anchor="middle" font-weight="800">You</text>
+    <text x="560" y="443" text-anchor="middle">= check first</text>
+    <line x1="560" y1="410" x2="560" y2="300" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+  </g>
+</svg>

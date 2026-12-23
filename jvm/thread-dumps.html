@@ -101,6 +101,7 @@ $ kill -3 1                                 <span class="note"># SIGQUIT: dump g
 	- &lt;0x00000000f2b4c1d0&gt; (a java.util.concurrent.locks.ReentrantLock$NonfairSync)</pre>
         <div class="kitchen">
           <p>A dump is a photo of the whole kitchen. Each cook's card says what they hold in their hands (<code>locked</code>) and what they are queued for (<code>waiting to lock</code>, <code>parking to wait for</code>). You find the stuck line by finding the cook who is holding the one tandoor key and has stopped, usually because they are waiting on something else, like a delivery.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/thread-dumps-m.svg"><img class="sketch" src="img/thread-dumps.svg" width="800" height="460" alt="Labelled sketch: a photo of the whole kitchen (thread dump). One cook holds the tandoor key (locked monitor) but is stuck asking &quot;where&#x27;s my delivery?&quot; while a late truck (slow dependency) is the real culprit. Three cooks queue for the key (waiting to lock), each wearing a card (stack trace), and one idle cook waits under the ticket rail (parking to wait for)."></picture>
         </div>
 
         <div class="sim" id="sim">
