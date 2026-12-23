@@ -421,3 +421,128 @@ frags3["jvm-perf"] = [floor(),
 
 for k,v in frags3.items():
     open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")
+
+def note(x, y, w, h, lines, size=10, fill="#fff3c4"):
+    s=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{fill}" stroke="{FG}" stroke-width="2.5"/>'
+    for i,(txt,col) in enumerate(lines):
+        s+=f'<text x="{x+w/2}" y="{y+16+i*(size+5)}" text-anchor="middle" font-size="{size}" font-weight="800" fill="{col}">{txt}</text>'
+    return s
+
+def table(x, w=110, fill=T1):
+    return f'<g stroke="{FG}" stroke-width="3"><rect x="{x}" y="262" width="{w}" height="70" fill="{fill}"/><rect x="{x-6}" y="254" width="{w+12}" height="9" rx="2" fill="{MU}"/></g>'
+
+def watch(cx, cy, r=16):
+    return f'<g stroke="{FG}" stroke-width="2.5"><circle cx="{cx}" cy="{cy}" r="{r}" fill="{W}"/><line x1="{cx}" y1="{cy-r}" x2="{cx}" y2="{cy-r-6}"/><path d="M{cx} {cy-r*0.7} L {cx} {cy} L {cx+r*0.55} {cy+r*0.3}" fill="none"/></g>'
+
+def diner(x, seated=False):
+    if seated:
+        return (stool(x) + f'<g stroke="{FG}" stroke-width="3" fill="none"><line x1="{x}" y1="236" x2="{x}" y2="288"/><line x1="{x}" y1="288" x2="{x+18}" y2="290"/><line x1="{x+18}" y1="290" x2="{x+18}" y2="332"/><line x1="{x}" y1="250" x2="{x+22}" y2="262"/><circle cx="{x}" cy="222" r="13" fill="{SK}"/></g>')
+    return cook(x, arms=((-12,270),(12,270)), hat=None)
+
+frags4 = {}
+
+frags4["jvm-ebpf"] = [floor(),
+  f'<g stroke="{FG}" stroke-width="2">' + "".join(f'<rect x="{40+(j%3)*3}" y="{318-j*12}" width="78" height="12" fill="{W}"/>' for j in range(12)) + '</g>',
+  f'<text x="82" y="160" text-anchor="middle" font-size="11" font-weight="800" fill="{MU}">1000 pages</text>',
+  cook(150, arms=((-20,262),(-14,270)), hat=None),
+  f'<path d="M160 196 q 4 6 0 10" stroke="{BL}" stroke-width="3" fill="none"/>',
+  f'<rect x="210" y="110" width="236" height="222" fill="#fffaf3" stroke="{FG}" stroke-width="3"/>',
+  note(224, 128, 110, 70, [("TALLY",AC),("SpiceCo  12",FG),("Dairy  4",FG)], size=11, fill=W),
+  door(402, 40),
+  note(370, 160, 104, 46, [("count by supplier",AC),("every 10 s",FG)], size=9),
+  f'<line x1="422" y1="206" x2="422" y2="236" stroke="{FG}" stroke-width="2"/>',
+  cook(360, arms=((14,250),(-12,270)), hat="cap"),
+  f'<rect x="370" y="242" width="16" height="20" rx="3" fill="{MU}" stroke="{FG}" stroke-width="2"/>',
+  truck(470),
+  f'<path d="M462 300 L 446 300 M452 294 L 446 300 L 452 306" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  table(650, 116),
+  f'<g stroke="{FG}" stroke-width="3"><rect x="650" y="192" width="116" height="48" rx="4" fill="{FG}"/><line x1="708" y1="240" x2="708" y2="254"/></g>',
+  f'<text x="708" y="221" text-anchor="middle" font-size="10" font-weight="800" fill="#9be59b">spice 12  dairy 4</text>',
+  cook(610, arms=((24,236),(14,262)), hat=None, legs=True),
+  f'<path d="M334 160 Q 520 90 660 192" stroke="{MU}" stroke-width="2" fill="none" stroke-dasharray="4 5"/>',
+]
+
+frags4["jvm-jit"] = [floor(),
+  table(40, 110), binder(52, 222),
+  f'<g stroke="{FG}" stroke-width="1.5"><line x1="58" y1="232" x2="86" y2="232"/><line x1="58" y1="240" x2="86" y2="240"/></g>',
+  cook(124, arms=((-30,236),(-20,250)), hat=None),
+  f'<text x="100" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="{MU}">dish #1</text>',
+  table(210, 100),
+  cook(260, arms=((22,232),(-14,256))),
+  f'<rect x="280" y="218" width="26" height="18" rx="2" fill="{T2}" stroke="{FG}" stroke-width="2"/>',
+  f'<text x="260" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="{MU}">dish #200</text>',
+  table(370, 110),
+  cook(420, arms=((24,240),(-16,256)), hat="fire"),
+  f'<rect x="442" y="226" width="30" height="22" rx="2" fill="{T1}" stroke="{FG}" stroke-width="2"/><path d="M448 234 l 18 0 M448 241 l 10 0" stroke="{AC}" stroke-width="2"/>',
+  f'<text x="420" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="{MU}">dish #5000</text>',
+  f'<rect x="530" y="110" width="236" height="150" rx="3" fill="{BOX}" stroke="{FG}" stroke-width="3"/>',
+  "".join(f'<rect x="{542+c*38}" y="{122+r*32}" width="30" height="24" rx="2" fill="{T2 if (r+c)%2 else T1}" stroke="{FG}" stroke-width="1.5"/><circle cx="{557+c*38}" cy="{126+r*32}" r="2.5" fill="{AC}"/>' for r in range(4) for c in range(6)),
+  f'<text x="648" y="284" text-anchor="middle" font-size="11" font-weight="800" fill="{AC}">WALL FULL</text>',
+  f'<rect x="680" y="296" width="30" height="22" rx="2" fill="{W}" stroke="{FG}" stroke-width="2" transform="rotate(18 695 307)"/><text x="695" y="312" text-anchor="middle" font-size="12" font-weight="800" fill="{AC}">?</text>',
+]
+
+frags4["jvm-benchmarking"] = [floor(),
+  table(40, 120), binder(60, 222), cook(130, arms=((-28,236),(-18,250))),
+  watch(70, 150), f'<text x="70" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="{AC}">first dish</text>',
+  f'<line x1="200" y1="110" x2="200" y2="332" stroke="{MU}" stroke-width="2" stroke-dasharray="5 6"/>',
+  table(230, 110),
+  cook(260, arms=((-12,270),(14,270))),
+  f'<path d="M298 248 l 30 0" stroke="{FG}" stroke-width="2.5" stroke-dasharray="3 4"/>', plates(312, 250, 1, rx=18),
+  f'<text x="312" y="254" text-anchor="middle" font-size="18" font-weight="800" fill="{AC}">✕</text>',
+  bubble(214, 118, 140, "nobody eats it?", 262, 192, size=11),
+  f'<line x1="380" y1="110" x2="380" y2="332" stroke="{MU}" stroke-width="2" stroke-dasharray="5 6"/>',
+  stove(410, w=90), cook(470, arms=((-16,244),(18,244))),
+  f'<text x="455" y="136" text-anchor="middle" font-size="11" font-weight="800" fill="{MU}">practice ×5</text>',
+  "".join(f'<rect x="{416+i*16}" y="146" width="12" height="12" rx="2" fill="{T2}" stroke="{FG}" stroke-width="1.5"/>' for i in range(5)),
+  f'<path d="M492 252 L 556 252" stroke="{FG}" stroke-width="3"/>', plates(536, 248, 2, rx=18, fill=T2),
+  diner(590, seated=True),
+  f'<g stroke="{FG}" stroke-width="2.5"><rect x="640" y="120" width="130" height="80" rx="3" fill="{W}"/><rect x="640" y="120" width="130" height="18" fill="{AC}"/></g>',
+  "".join(f'<text x="{662+i*42}" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="{FG}">{d}</text><text x="{662+i*42}" y="188" text-anchor="middle" font-size="11" fill="{AC}">✓</text>' for i,d in enumerate(("Mon","Tue","Wed"))),
+  f'<g stroke="{FG}" stroke-width="3"><rect x="660" y="236" width="90" height="96" fill="#fffaf3"/><path d="M652 236 L 705 206 L 758 236" fill="{T1}"/></g>',
+  f'<text x="705" y="290" text-anchor="middle" font-size="10" font-weight="800" fill="{MU}">fresh</text><text x="705" y="304" text-anchor="middle" font-size="10" font-weight="800" fill="{MU}">kitchen</text>',
+]
+
+frags4["jvm-load-testing"] = [floor(),
+  f'<rect x="24" y="110" width="250" height="222" fill="#fffaf3" stroke="{FG}" stroke-width="3"/>',
+  stove(46, w=90, on=False), cook(156, arms=((-14,270),(14,270))),
+  f'<text x="120" y="196" text-anchor="middle" font-size="22" font-weight="800" fill="{MU}">zzz</text>',
+  watch(80, 150), f'<text x="120" y="156" font-size="11" font-weight="800" fill="{AC}">stall 2 s</text>',
+  f'<path d="M210 258 l 40 0" stroke="{FG}" stroke-width="3"/>', plates(236, 254, 1, rx=16),
+  diner(330, seated=True), f'<rect x="348" y="254" width="50" height="8" rx="2" fill="{MU}" stroke="{FG}" stroke-width="2"/><line x1="374" y1="262" x2="374" y2="332" stroke="{FG}" stroke-width="3"/>',
+  f'<path d="M318 206 l -6 -8 m 6 8 l 8 -6" stroke="{FG}" stroke-width="2" fill="none"/>',
+  note(300, 130, 120, 46, [("one dish, wait,",FG),("then the next",FG)], size=10, fill=W),
+  f'<text x="360" y="196" text-anchor="middle" font-size="10" font-weight="800" fill="{AC}">1 slow plate</text>',
+  f'<line x1="430" y1="110" x2="430" y2="332" stroke="{MU}" stroke-width="2" stroke-dasharray="5 6"/>',
+  "".join(cook(x, arms=((-12,268),(12,268)), hat=None) for x in (480,530,580,630,680,730)),
+  "".join(f'<path d="M{x-10} 188 q 10 -10 20 0" stroke="{AC}" stroke-width="2" fill="none"/>' for x in (480,530,580,630,680,730)),
+  f'<path d="M760 150 L 460 150 M472 142 L 460 150 L 472 158" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  f'<text x="610" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="{AC}">50 arrive / s, no matter what</text>',
+]
+
+frags4["jvm-code-costs"] = [floor(),
+  f'<rect x="20" y="210" width="10" height="0"/>',
+  table(40, 120), cook(110, arms=((-24,252),(22,250))),
+  f'<g stroke="{FG}" stroke-width="2"><circle cx="70" cy="246" r="9" fill="#f2e6f5"/></g>',
+  f'<g stroke="{FG}" stroke-width="2"><rect x="128" y="246" width="26" height="5" fill="#c0c6cc"/><rect x="118" y="245" width="12" height="7" rx="2" fill="{MU}"/></g>',
+  f'<g stroke="{FG}" stroke-width="3"><path d="M180 270 L 186 332 L 226 332 L 232 270 Z" fill="{BL}"/></g>',
+  "".join(f'<g stroke="{FG}" stroke-width="1.5" transform="rotate({a} {200+i*7} 262)"><rect x="{190+i*7}" y="258" width="22" height="4" fill="#c0c6cc"/><rect x="{184+i*7}" y="257" width="8" height="6" fill="{MU}"/></g>' for i,a in enumerate((-30,10,-60,40,-10))),
+  f'<text x="206" y="240" text-anchor="middle" font-size="10" font-weight="800" fill="{MU}">used once</text>',
+  bubble(40, 140, 150, "new knife, please", 100, 196, size=11),
+  f'<line x1="270" y1="110" x2="270" y2="332" stroke="{MU}" stroke-width="2" stroke-dasharray="5 6"/>',
+  table(300, 120), cook(360, arms=((-18,216),(18,254))),
+  f'<rect x="334" y="198" width="10" height="24" rx="4" fill="{FG}"/>',
+  "".join(f'<circle cx="{318+i*18}" cy="246" r="8" fill="#e0533a" stroke="{FG}" stroke-width="2"/>' for i in (0,1,4,5)),
+  note(366, 280, 46, 36, [("1 list",AC),("fix",MU)], size=10, fill=W),
+  bubble(300, 140, 160, "one more tomato…", 344, 190, size=11),
+  f'<path d="M430 210 Q 470 160 520 170" stroke="{MU}" stroke-width="2" fill="none" stroke-dasharray="4 5"/>',
+  f'<g stroke="{FG}" stroke-width="3"><path d="M520 170 L 560 140 L 600 170 Z" fill="{T1}"/><rect x="526" y="170" width="68" height="162" fill="#fffaf3"/></g>',
+  f'<text x="560" y="196" text-anchor="middle" font-size="9" font-weight="800" fill="{AC}">SUPPLIER</text>',
+  phone(540, 220),
+  f'<g stroke="{FG}" stroke-width="3"><rect x="630" y="130" width="140" height="100" rx="4" fill="{W}"/></g>',
+  f'<text x="700" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="{FG}">harmless once</text>',
+  f'<text x="700" y="196" text-anchor="middle" font-size="20" font-weight="800" fill="{AC}">× 3000 / s</text>',
+  f'<text x="700" y="218" text-anchor="middle" font-size="10" font-weight="700" fill="{MU}">= most of the day</text>',
+]
+
+for k,v in frags4.items():
+    open(f"sketches/{k}.svg","w").write("  " + "\n  ".join(v) + "\n")

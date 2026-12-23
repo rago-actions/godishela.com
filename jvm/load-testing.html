@@ -51,6 +51,7 @@
         <p>The load generator has "coordinated" with the service by slowing down when the service did, and omitted exactly the samples that matter. Gil Tene named this <strong>coordinated omission</strong>. Real users don't wait for each other. They keep arriving, so production behaves like an <strong>open</strong> model: requests arrive at a fixed rate no matter how slow the service is.</p>
         <div class="kitchen">
           <p>A mystery diner who orders one dish, waits for it, then orders the next sees one slow plate when the kitchen stalls. Meanwhile the dining room filled with customers who all waited. The open model counts those customers too.</p>
+      <picture><source media="(max-width: 600px)" srcset="img/load-testing-m.svg"><img class="sketch" src="img/load-testing.svg" width="800" height="460" alt="Load testing models: a single mystery diner waits for each dish and sees one slow plate during a kitchen stall (closed model, coordinated omission), while 50 customers a second keep arriving and queue (open model)."></picture>
         </div>
         <p>Use a generator that supports an open model: k6's <code>constant-arrival-rate</code> executor, Gatling's open injection (<code>constantUsersPerSec</code>), or <a href="https://github.com/giltene/wrk2">wrk2</a>, which corrects for the omission. JMeter's default thread groups are closed.</p>
 

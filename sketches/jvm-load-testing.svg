@@ -1,0 +1,68 @@
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <rect x="24" y="110" width="250" height="222" fill="#fffaf3" stroke="#2a1610" stroke-width="3"/>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="46" y="268" width="90" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="42" y="260" width="98" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="58" y="282" width="66" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="64" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="118" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  <rect x="67.0" y="228" width="48" height="24" rx="3" fill="#ffe7a8"/><line x1="61.0" y1="232" x2="67.0" y2="232"/>
+  </g>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="156" y1="224" x2="156" y2="282"/>
+  <line x1="156" y1="282" x2="142" y2="332"/><line x1="156" y1="282" x2="170" y2="332"/>
+  <line x1="156" y1="240" x2="142" y2="270"/>
+  <line x1="156" y1="240" x2="170" y2="270"/>
+  <circle cx="156" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="149" cy="184" r="7"/><circle cx="163" cy="184" r="7"/><circle cx="156" cy="180" r="8"/><rect x="146" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <text x="120" y="196" text-anchor="middle" font-size="22" font-weight="800" fill="#6b4f43">zzz</text>
+  <g stroke="#2a1610" stroke-width="2.5"><circle cx="80" cy="150" r="16" fill="#ffffff"/><line x1="80" y1="134" x2="80" y2="128"/><path d="M80 138.8 L 80 150 L 88.8 154.8" fill="none"/></g>
+  <text x="120" y="156" font-size="11" font-weight="800" fill="#b52b0c">stall 2 s</text>
+  <path d="M210 258 l 40 0" stroke="#2a1610" stroke-width="3"/>
+  <ellipse cx="236" cy="254" rx="16" ry="4.5" fill="#ffffff" stroke="#2a1610" stroke-width="2"/>
+  <g stroke="#2a1610" stroke-width="3"><rect x="316" y="290" width="28" height="7" rx="3" fill="#ffd9c9"/><line x1="321" y1="297" x2="318" y2="332"/><line x1="339" y1="297" x2="342" y2="332"/></g><g stroke="#2a1610" stroke-width="3" fill="none"><line x1="330" y1="236" x2="330" y2="288"/><line x1="330" y1="288" x2="348" y2="290"/><line x1="348" y1="290" x2="348" y2="332"/><line x1="330" y1="250" x2="352" y2="262"/><circle cx="330" cy="222" r="13" fill="#f6dcbf"/></g>
+  <rect x="348" y="254" width="50" height="8" rx="2" fill="#6b4f43" stroke="#2a1610" stroke-width="2"/><line x1="374" y1="262" x2="374" y2="332" stroke="#2a1610" stroke-width="3"/>
+  <path d="M318 206 l -6 -8 m 6 8 l 8 -6" stroke="#2a1610" stroke-width="2" fill="none"/>
+  <rect x="300" y="130" width="120" height="46" rx="3" fill="#ffffff" stroke="#2a1610" stroke-width="2.5"/><text x="360.0" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="#2a1610">one dish, wait,</text><text x="360.0" y="161" text-anchor="middle" font-size="10" font-weight="800" fill="#2a1610">then the next</text>
+  <text x="360" y="196" text-anchor="middle" font-size="10" font-weight="800" fill="#b52b0c">1 slow plate</text>
+  <line x1="430" y1="110" x2="430" y2="332" stroke="#6b4f43" stroke-width="2" stroke-dasharray="5 6"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="480" y1="224" x2="480" y2="282"/>
+  <line x1="480" y1="282" x2="466" y2="332"/><line x1="480" y1="282" x2="494" y2="332"/>
+  <line x1="480" y1="240" x2="468" y2="268"/>
+  <line x1="480" y1="240" x2="492" y2="268"/>
+  <circle cx="480" cy="210" r="14" fill="#f6dcbf"/>
+  </g><g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="530" y1="224" x2="530" y2="282"/>
+  <line x1="530" y1="282" x2="516" y2="332"/><line x1="530" y1="282" x2="544" y2="332"/>
+  <line x1="530" y1="240" x2="518" y2="268"/>
+  <line x1="530" y1="240" x2="542" y2="268"/>
+  <circle cx="530" cy="210" r="14" fill="#f6dcbf"/>
+  </g><g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="580" y1="224" x2="580" y2="282"/>
+  <line x1="580" y1="282" x2="566" y2="332"/><line x1="580" y1="282" x2="594" y2="332"/>
+  <line x1="580" y1="240" x2="568" y2="268"/>
+  <line x1="580" y1="240" x2="592" y2="268"/>
+  <circle cx="580" cy="210" r="14" fill="#f6dcbf"/>
+  </g><g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="630" y1="224" x2="630" y2="282"/>
+  <line x1="630" y1="282" x2="616" y2="332"/><line x1="630" y1="282" x2="644" y2="332"/>
+  <line x1="630" y1="240" x2="618" y2="268"/>
+  <line x1="630" y1="240" x2="642" y2="268"/>
+  <circle cx="630" cy="210" r="14" fill="#f6dcbf"/>
+  </g><g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="680" y1="224" x2="680" y2="282"/>
+  <line x1="680" y1="282" x2="666" y2="332"/><line x1="680" y1="282" x2="694" y2="332"/>
+  <line x1="680" y1="240" x2="668" y2="268"/>
+  <line x1="680" y1="240" x2="692" y2="268"/>
+  <circle cx="680" cy="210" r="14" fill="#f6dcbf"/>
+  </g><g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="730" y1="224" x2="730" y2="282"/>
+  <line x1="730" y1="282" x2="716" y2="332"/><line x1="730" y1="282" x2="744" y2="332"/>
+  <line x1="730" y1="240" x2="718" y2="268"/>
+  <line x1="730" y1="240" x2="742" y2="268"/>
+  <circle cx="730" cy="210" r="14" fill="#f6dcbf"/>
+  </g>
+  <path d="M470 188 q 10 -10 20 0" stroke="#b52b0c" stroke-width="2" fill="none"/><path d="M520 188 q 10 -10 20 0" stroke="#b52b0c" stroke-width="2" fill="none"/><path d="M570 188 q 10 -10 20 0" stroke="#b52b0c" stroke-width="2" fill="none"/><path d="M620 188 q 10 -10 20 0" stroke="#b52b0c" stroke-width="2" fill="none"/><path d="M670 188 q 10 -10 20 0" stroke="#b52b0c" stroke-width="2" fill="none"/><path d="M720 188 q 10 -10 20 0" stroke="#b52b0c" stroke-width="2" fill="none"/>
+  <path d="M760 150 L 460 150 M472 142 L 460 150 L 472 158" stroke="#b52b0c" stroke-width="2.5" fill="none"/>
+  <text x="610" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#b52b0c">50 arrive / s, no matter what</text>

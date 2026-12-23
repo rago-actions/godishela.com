@@ -272,6 +272,59 @@ SKETCHES = {
             ('Missing symbols', 'cooks shown as ?', 'JIT code needs a perf map', (450, 425), [(470, 250)], 'stack'),
             ('Syscalls', 'hallway trips', 'calls into the kernel', (310, 425), [(325, 196)], 'stack'),
         ]),
+    "jvm-ebpf": dict(
+        out="jvm/img/ebpf", title='eBPF as an instruction left with the doorman',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(96, 345), size=13,
+        labels=[
+            ('Tracing by hand', 'reading every logbook', 'strace, log parsing: slow and huge', (110, 52), [(80, 180)], 'stack'),
+            ('eBPF program', 'note at the door', 'a small program you load', (420, 52), [(472, 178)], 'stack'),
+            ('BPF map', 'the tally', 'counts kept inside the kernel', (250, 425), [(226, 192)], 'stack'),
+            ('In-kernel', 'the doorman counts', 'no copy of every event', (400, 425), [(360, 250)], 'stack'),
+            ('Probe / hook', 'the door', 'syscall, function, network event', (530, 425), [(422, 300)], 'stack'),
+            ('Output', 'one line every 10 s', 'bpftrace prints the summary', (690, 52), [(708, 192)], 'stack'),
+        ]),
+    "jvm-jit": dict(
+        out="jvm/img/jit", title='JIT tiers: recipe binder, cheat card, head chef routine, cards wall',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('Interpreter', 'reading the binder', 'line by line, slow', (100, 52), [(72, 222)], 'stack'),
+            ('C1', 'quick cheat card', 'after a few hundred runs', (260, 52), [(293, 218)], 'stack'),
+            ('C2', "head chef's routine", 'after thousands, fully optimised', (420, 52), [(457, 226)], 'stack'),
+            ('Code cache', 'the wall of cards', 'where compiled code lives', (648, 52), [(648, 110)], 'stack'),
+            ('Code cache full', 'no room for a new card', 'compilation stops, app slows', (650, 425), [(695, 306)], 'stack'),
+        ]),
+    "jvm-benchmarking": dict(
+        out="jvm/img/benchmarking", title='Fair benchmark: warm up, consume the result, repeat in fresh JVMs',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('Cold start', 'timing dish #1', 'measures reading, not cooking', (100, 52), [(90, 140)], 'stack'),
+            ('Dead-code elimination', 'dish nobody eats', 'the JIT skips the work', (300, 52), [(312, 250)], 'stack'),
+            ('Warmup iterations', 'practice first', 'let the JIT finish', (470, 52), [(502, 152)], 'stack'),
+            ('Forks', 'fresh kitchen', 'a new JVM per run', (705, 52), [(705, 206)], 'stack'),
+            ('Blackhole', 'every plate eaten', 'JMH consumes the result', (560, 425), [(590, 250)], 'stack'),
+            ('JMH', 'the fair test', 'practice, eat every plate, repeat', (430, 425), [(470, 290)], 'stack'),
+        ]),
+    "jvm-load-testing": dict(
+        out="jvm/img/load-testing", title='Closed model diner misses the crowd that open model counts',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('Pause / stall', 'kitchen asleep 2 s', 'GC pause, lock, slow call', (100, 52), [(98, 140)], 'stack'),
+            ('Closed model', 'one mystery diner', 'waits, then sends the next', (330, 52), [(420, 142)], 'stack'),
+            ('Coordinated omission', 'only 1 slow plate', 'the test hides the wait', (300, 425), [(330, 236)], 'stack'),
+            ('Open model', 'arrivals keep coming', 'fixed rate, no matter what', (620, 52), [(700, 150)], 'stack'),
+            ('Queue', 'customers waiting', 'real users who felt the stall', (605, 425), [(605, 250)], 'stack'),
+        ]),
+    "jvm-code-costs": dict(
+        out="jvm/img/code-costs", title='Small habits repeated thousands of times a second',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('Allocation per call', 'new knife per onion', 'new objects every time', (110, 52), [(44, 154)], 'stack'),
+            ('Garbage', 'bin of used knives', 'work for the GC', (206, 425), [(206, 290)], 'stack'),
+            ('N+1 calls', 'a call per tomato', 'one round trip per item', (380, 52), [(304, 154)], 'stack'),
+            ('Batching', 'one order list', 'what you should do instead', (400, 425), [(432, 300)], 'stack'),
+            ('Remote call', 'the supplier', 'database or HTTP', (560, 425), [(560, 220)], 'stack'),
+            ('Hot path', '× 3000 / s', 'code that runs all the time', (700, 52), [(700, 130)], 'stack'),
+        ]),
 }
 
 

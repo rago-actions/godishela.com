@@ -44,6 +44,7 @@
         <p>Compiling runs on its own threads (<code>C1 CompilerThread0</code>, <code>C2 CompilerThread0</code>, which you've seen in thread dumps and flame graphs). Compiled code lives in the <strong>code cache</strong>, the native memory area from the <a href="native-memory.html">native memory chapter</a>.</p>
         <div class="kitchen">
           <p>A new cook reads every recipe from the binder, line by line (interpreter). After making a dish a few hundred times they write a quick cheat card (C1). After a few thousand, the head chef rewrites it into a streamlined routine that skips steps this kitchen never needs (C2). The cards are pinned to one wall, the code cache. If the wall is full, nobody can pin a new card.</p>
+      <picture><source media="(max-width: 600px)" srcset="img/jit-m.svg"><img class="sketch" src="img/jit.svg" width="800" height="460" alt="JIT tiers: a new cook reads the recipe binder (interpreter), after a few hundred dishes writes a cheat card (C1), after thousands the head chef writes a streamlined routine (C2); cards are pinned to a wall (code cache) that can fill up."></picture>
         </div>
 
         <h2>Watching it happen</h2>

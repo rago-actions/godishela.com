@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 827" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>Fair benchmark: warm up, consume the result, repeat in fresh JVMs</title>
+  <svg y="0" width="800" height="245" viewBox="0 100 800 245" overflow="hidden">
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#2a1610" stroke-width="3"><rect x="40" y="262" width="120" height="70" fill="#ffd9c9"/><rect x="34" y="254" width="132" height="9" rx="2" fill="#6b4f43"/></g>
+  <g stroke="#2a1610" stroke-width="2.5"><rect x="60" y="222" width="40" height="32" rx="2" fill="#ffe7a8"/><line x1="68" y1="222" x2="68" y2="254"/></g><g fill="#2a1610"><circle cx="68" cy="230" r="2"/><circle cx="68" cy="246" r="2"/></g><text x="84" y="242" text-anchor="middle" font-size="9" font-weight="800" fill="#b52b0c">R</text>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="130" y1="224" x2="130" y2="282"/>
+  <line x1="130" y1="282" x2="116" y2="332"/><line x1="130" y1="282" x2="144" y2="332"/>
+  <line x1="130" y1="240" x2="102" y2="236"/>
+  <line x1="130" y1="240" x2="112" y2="250"/>
+  <circle cx="130" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="123" cy="184" r="7"/><circle cx="137" cy="184" r="7"/><circle cx="130" cy="180" r="8"/><rect x="120" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#2a1610" stroke-width="2.5"><circle cx="70" cy="150" r="16" fill="#ffffff"/><line x1="70" y1="134" x2="70" y2="128"/><path d="M70 138.8 L 70 150 L 78.8 154.8" fill="none"/></g>
+  <text x="70" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="#b52b0c">first dish</text>
+  <line x1="200" y1="110" x2="200" y2="332" stroke="#6b4f43" stroke-width="2" stroke-dasharray="5 6"/>
+  <g stroke="#2a1610" stroke-width="3"><rect x="230" y="262" width="110" height="70" fill="#ffd9c9"/><rect x="224" y="254" width="122" height="9" rx="2" fill="#6b4f43"/></g>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="260" y1="224" x2="260" y2="282"/>
+  <line x1="260" y1="282" x2="246" y2="332"/><line x1="260" y1="282" x2="274" y2="332"/>
+  <line x1="260" y1="240" x2="248" y2="270"/>
+  <line x1="260" y1="240" x2="274" y2="270"/>
+  <circle cx="260" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="253" cy="184" r="7"/><circle cx="267" cy="184" r="7"/><circle cx="260" cy="180" r="8"/><rect x="250" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <path d="M298 248 l 30 0" stroke="#2a1610" stroke-width="2.5" stroke-dasharray="3 4"/>
+  <ellipse cx="312" cy="250" rx="18" ry="4.5" fill="#ffffff" stroke="#2a1610" stroke-width="2"/>
+  <text x="312" y="254" text-anchor="middle" font-size="18" font-weight="800" fill="#b52b0c">✕</text>
+  <g stroke="#2a1610" stroke-width="2.5"><path d="M230 146 L 262 192 L 248 146" fill="#ffffff"/><rect x="214" y="118" width="140" height="28" rx="14" fill="#ffffff"/></g><line x1="231" y1="146" x2="247" y2="146" stroke="#ffffff" stroke-width="3"/><text x="284.0" y="136.5" text-anchor="middle" font-size="11" font-weight="700" fill="#b52b0c">nobody eats it?</text>
+  <line x1="380" y1="110" x2="380" y2="332" stroke="#6b4f43" stroke-width="2" stroke-dasharray="5 6"/>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="410" y="268" width="90" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="406" y="260" width="98" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="422" y="282" width="66" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="428" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="482" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  <rect x="431.0" y="228" width="48" height="24" rx="3" fill="#ffe7a8"/><line x1="425.0" y1="232" x2="431.0" y2="232"/>
+  </g>
+  <path d="M439.0 260 q 3 -9 6 0 M452.0 260 q 3 -9 6 0 M465.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="470" y1="224" x2="470" y2="282"/>
+  <line x1="470" y1="282" x2="456" y2="332"/><line x1="470" y1="282" x2="484" y2="332"/>
+  <line x1="470" y1="240" x2="454" y2="244"/>
+  <line x1="470" y1="240" x2="488" y2="244"/>
+  <circle cx="470" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="463" cy="184" r="7"/><circle cx="477" cy="184" r="7"/><circle cx="470" cy="180" r="8"/><rect x="460" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <text x="455" y="136" text-anchor="middle" font-size="11" font-weight="800" fill="#6b4f43">practice ×5</text>
+  <rect x="416" y="146" width="12" height="12" rx="2" fill="#ffe7a8" stroke="#2a1610" stroke-width="1.5"/><rect x="432" y="146" width="12" height="12" rx="2" fill="#ffe7a8" stroke="#2a1610" stroke-width="1.5"/><rect x="448" y="146" width="12" height="12" rx="2" fill="#ffe7a8" stroke="#2a1610" stroke-width="1.5"/><rect x="464" y="146" width="12" height="12" rx="2" fill="#ffe7a8" stroke="#2a1610" stroke-width="1.5"/><rect x="480" y="146" width="12" height="12" rx="2" fill="#ffe7a8" stroke="#2a1610" stroke-width="1.5"/>
+  <path d="M492 252 L 556 252" stroke="#2a1610" stroke-width="3"/>
+  <ellipse cx="536" cy="248" rx="18" ry="4.5" fill="#ffe7a8" stroke="#2a1610" stroke-width="2"/><ellipse cx="536" cy="241" rx="18" ry="4.5" fill="#ffe7a8" stroke="#2a1610" stroke-width="2"/>
+  <g stroke="#2a1610" stroke-width="3"><rect x="576" y="290" width="28" height="7" rx="3" fill="#ffd9c9"/><line x1="581" y1="297" x2="578" y2="332"/><line x1="599" y1="297" x2="602" y2="332"/></g><g stroke="#2a1610" stroke-width="3" fill="none"><line x1="590" y1="236" x2="590" y2="288"/><line x1="590" y1="288" x2="608" y2="290"/><line x1="608" y1="290" x2="608" y2="332"/><line x1="590" y1="250" x2="612" y2="262"/><circle cx="590" cy="222" r="13" fill="#f6dcbf"/></g>
+  <g stroke="#2a1610" stroke-width="2.5"><rect x="640" y="120" width="130" height="80" rx="3" fill="#ffffff"/><rect x="640" y="120" width="130" height="18" fill="#b52b0c"/></g>
+  <text x="662" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#2a1610">Mon</text><text x="662" y="188" text-anchor="middle" font-size="11" fill="#b52b0c">✓</text><text x="704" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#2a1610">Tue</text><text x="704" y="188" text-anchor="middle" font-size="11" fill="#b52b0c">✓</text><text x="746" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#2a1610">Wed</text><text x="746" y="188" text-anchor="middle" font-size="11" fill="#b52b0c">✓</text>
+  <g stroke="#2a1610" stroke-width="3"><rect x="660" y="236" width="90" height="96" fill="#fffaf3"/><path d="M652 236 L 705 206 L 758 236" fill="#ffd9c9"/></g>
+  <text x="705" y="290" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">fresh</text><text x="705" y="304" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">kitchen</text>
+  </svg>
+  <g transform="translate(90 40)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">1</text></g>
+  <g transform="translate(312 150)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">2</text></g>
+  <g transform="translate(502 52)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text></g>
+  <g transform="translate(705 106)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">4</text></g>
+  <g transform="translate(590 150)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">5</text></g>
+  <g transform="translate(470 190)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">6</text></g>
+  <circle cx="40" cy="299" r="22" fill="#b52b0c"/><text x="40" y="308" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="80" y="309" font-size="31" fill="#2a1610"><tspan font-weight="800">Cold start</tspan> = timing dish #1</text>
+  <text x="80" y="343" font-size="25" fill="#6b4f43">measures reading, not cooking</text>
+  <circle cx="40" cy="391" r="22" fill="#b52b0c"/><text x="40" y="400" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="80" y="401" font-size="31" fill="#2a1610"><tspan font-weight="800">Dead-code elimination</tspan> = dish nobody eats</text>
+  <text x="80" y="435" font-size="25" fill="#6b4f43">the JIT skips the work</text>
+  <circle cx="40" cy="483" r="22" fill="#b52b0c"/><text x="40" y="492" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">3</text>
+  <text x="80" y="493" font-size="31" fill="#2a1610"><tspan font-weight="800">Warmup iterations</tspan> = practice first</text>
+  <text x="80" y="527" font-size="25" fill="#6b4f43">let the JIT finish</text>
+  <circle cx="40" cy="575" r="22" fill="#b52b0c"/><text x="40" y="584" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">4</text>
+  <text x="80" y="585" font-size="31" fill="#2a1610"><tspan font-weight="800">Forks</tspan> = fresh kitchen</text>
+  <text x="80" y="619" font-size="25" fill="#6b4f43">a new JVM per run</text>
+  <circle cx="40" cy="667" r="22" fill="#b52b0c"/><text x="40" y="676" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">5</text>
+  <text x="80" y="677" font-size="31" fill="#2a1610"><tspan font-weight="800">Blackhole</tspan> = every plate eaten</text>
+  <text x="80" y="711" font-size="25" fill="#6b4f43">JMH consumes the result</text>
+  <circle cx="40" cy="759" r="22" fill="#b52b0c"/><text x="40" y="768" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">6</text>
+  <text x="80" y="769" font-size="31" fill="#2a1610"><tspan font-weight="800">JMH</tspan> = the fair test</text>
+  <text x="80" y="803" font-size="25" fill="#6b4f43">practice, eat every plate, repeat</text>
+</svg>

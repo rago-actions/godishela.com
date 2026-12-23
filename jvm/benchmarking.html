@@ -49,6 +49,7 @@ System.out.println((System.nanoTime() - start) / 1_000_000.0 + " ns/op");</pre>
         </ul>
         <div class="kitchen">
           <p>Timing a new cook on their very first dish tells you how fast they read the recipe, not how fast they cook. Timing a dish nobody eats lets a clever cook skip it entirely. A fair test lets them practice first, makes sure every plate goes out, and repeats the test in a fresh kitchen on different days.</p>
+      <picture><source media="(max-width: 600px)" srcset="img/benchmarking-m.svg"><img class="sketch" src="img/benchmarking.svg" width="800" height="460" alt="Fair benchmarking: timing the first dish measures reading the recipe, a dish nobody eats gets skipped (dead-code elimination), so practise first, make sure every plate is eaten (Blackhole), and repeat in a fresh kitchen on different days (forks)."></picture>
         </div>
 
         <h2>The same benchmark in JMH</h2>
