@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 829" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>USE method: inspector checks utilization, saturation, errors in every room</title>
+  <svg y="0" width="800" height="247" viewBox="0 98 800 247" overflow="hidden">
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <rect x="24" y="112" width="416" height="220" fill="#fffaf3" stroke="#2a1610" stroke-width="3"/>
+  <line x1="220" y1="112" x2="220" y2="332" stroke="#2a1610" stroke-width="3"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="110" y1="224" x2="110" y2="282"/>
+  <line x1="110" y1="282" x2="96" y2="332"/><line x1="110" y1="282" x2="124" y2="332"/>
+  <line x1="110" y1="240" x2="94" y2="244"/>
+  <line x1="110" y1="240" x2="128" y2="240"/>
+  <circle cx="110" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="103" cy="184" r="7"/><circle cx="117" cy="184" r="7"/><circle cx="110" cy="180" r="8"/><rect x="100" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="68" y="268" width="84" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="64" y="260" width="92" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="80" y="282" width="60" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="86" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="134" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  <rect x="86.0" y="228" width="48" height="24" rx="3" fill="#ffe7a8"/><line x1="80.0" y1="232" x2="86.0" y2="232"/>
+  </g>
+  <path d="M94.0 260 q 3 -9 6 0 M107.0 260 q 3 -9 6 0 M120.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <path d="M170 170 l 0 12 M164 176 l 12 0 M60 160 l 0 10 M55 165 l 10 0" stroke="#f5c518" stroke-width="2.5"/>
+  <g stroke="#2a1610" stroke-width="2.5"><path d="M150 146 A 22 22 0 0 1 194 146 Z" fill="#ffffff"/><line x1="172" y1="146" x2="160" y2="134" stroke="#b52b0c" stroke-width="3"/></g>
+  <text x="172" y="160" text-anchor="middle" font-size="9" font-weight="800" fill="#6b4f43">30%</text>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="260" y1="224" x2="260" y2="282"/>
+  <line x1="260" y1="282" x2="246" y2="332"/><line x1="260" y1="282" x2="274" y2="332"/>
+  <line x1="260" y1="240" x2="282" y2="250"/>
+  <line x1="260" y1="240" x2="248" y2="270"/>
+  <circle cx="260" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M245 204 A 15 13 0 0 1 275 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#2a1610" stroke-width="2.5"><rect x="276" y="236" width="24" height="30" rx="2" fill="#ffffff"/><g stroke-width="1.5"><line x1="281" y1="246" x2="295" y2="246"/><line x1="281" y1="253" x2="295" y2="253"/><line x1="281" y1="260" x2="290" y2="260"/></g></g>
+  <g stroke="#2a1610" stroke-width="3"><rect x="290" y="122" width="126" height="96" rx="4" fill="#ffffff"/><line x1="353" y1="218" x2="353" y2="236"/></g>
+  <g font-size="10" font-weight="700" fill="#2a1610"><text x="300" y="146"><tspan fill="#b52b0c">U</tspan> how busy?</text><text x="300" y="172"><tspan fill="#b52b0c">S</tspan> anything waiting?</text><text x="300" y="198"><tspan fill="#b52b0c">E</tspan> anything broken?</text></g>
+  <rect x="420" y="236" width="20" height="96" fill="#6b4f43" stroke="#2a1610" stroke-width="3"/>
+  <g stroke="#2a1610" stroke-width="3"><rect x="448" y="276" width="56" height="40" rx="3" fill="#ffffff"/><path d="M504 290 L 522 290 L 532 304 L 532 316 L 504 316 Z" fill="#d9ecf7"/><circle cx="464" cy="320" r="8" fill="#2a1610"/><circle cx="516" cy="320" r="8" fill="#2a1610"/></g><text x="476" y="301" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">LATE</text>
+  <g stroke="#2a1610" stroke-width="3"><rect x="560" y="276" width="56" height="40" rx="3" fill="#ffffff"/><path d="M616 290 L 634 290 L 644 304 L 644 316 L 616 316 Z" fill="#d9ecf7"/><circle cx="576" cy="320" r="8" fill="#2a1610"/><circle cx="628" cy="320" r="8" fill="#2a1610"/></g><text x="588" y="301" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">LATE</text>
+  <g stroke="#2a1610" stroke-width="3"><rect x="672" y="276" width="56" height="40" rx="3" fill="#ffffff"/><path d="M728 290 L 746 290 L 756 304 L 756 316 L 728 316 Z" fill="#d9ecf7"/><circle cx="688" cy="320" r="8" fill="#2a1610"/><circle cx="740" cy="320" r="8" fill="#2a1610"/></g><text x="700" y="301" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">LATE</text>
+  <g stroke="#2a1610" stroke-width="2.5"><path d="M490 230 L 508 262 L 472 262 Z" fill="#f5c518"/></g><text x="490" y="258" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1610">!</text>
+  </svg>
+  <g transform="translate(416 34)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">1</text></g>
+  <g transform="translate(148 42)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">2</text></g>
+  <g transform="translate(616 152)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text></g>
+  <g transform="translate(430 182)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">4</text></g>
+  <g transform="translate(490 152)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">5</text></g>
+  <g transform="translate(110 152)"><circle r="17" fill="#b52b0c" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">6</text></g>
+  <circle cx="40" cy="301" r="22" fill="#b52b0c"/><text x="40" y="310" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="80" y="311" font-size="31" fill="#2a1610"><tspan font-weight="800">USE checklist</tspan> = three questions</text>
+  <text x="80" y="345" font-size="25" fill="#6b4f43">asked of every resource</text>
+  <circle cx="40" cy="393" r="22" fill="#b52b0c"/><text x="40" y="402" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="80" y="403" font-size="31" fill="#2a1610"><tspan font-weight="800">Utilization</tspan> = how busy?</text>
+  <text x="80" y="437" font-size="25" fill="#6b4f43">the kitchen is only 30% busy</text>
+  <circle cx="40" cy="485" r="22" fill="#b52b0c"/><text x="40" y="494" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">3</text>
+  <text x="80" y="495" font-size="31" fill="#2a1610"><tspan font-weight="800">Saturation</tspan> = trucks queuing</text>
+  <text x="80" y="529" font-size="25" fill="#6b4f43">work waiting for the resource</text>
+  <circle cx="40" cy="577" r="22" fill="#b52b0c"/><text x="40" y="586" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">4</text>
+  <text x="80" y="587" font-size="31" fill="#2a1610"><tspan font-weight="800">Bottleneck</tspan> = the only dock bay</text>
+  <text x="80" y="621" font-size="25" fill="#6b4f43">a resource you weren&#x27;t watching</text>
+  <circle cx="40" cy="669" r="22" fill="#b52b0c"/><text x="40" y="678" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">5</text>
+  <text x="80" y="679" font-size="31" fill="#2a1610"><tspan font-weight="800">Errors</tspan> = stuck truck</text>
+  <text x="80" y="713" font-size="25" fill="#6b4f43">something broken</text>
+  <circle cx="40" cy="761" r="22" fill="#b52b0c"/><text x="40" y="770" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">6</text>
+  <text x="80" y="771" font-size="31" fill="#2a1610"><tspan font-weight="800">Resource</tspan> = each room</text>
+  <text x="80" y="805" font-size="25" fill="#6b4f43">CPU, memory, disk, network</text>
+</svg>

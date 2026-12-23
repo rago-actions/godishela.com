@@ -51,6 +51,7 @@
         </ol>
         <div class="kitchen">
           <p>A cook phones the spice supplier. Without a timeout, the cook stands holding the phone while the supplier plays hold music. Orders pile up behind them, and the head chef sends more cooks to make the same call. Soon every cook is on hold, and nobody is cooking the dishes that never needed spices.</p>
+      <picture><source media="(max-width: 600px)" srcset="img/timeouts-m.svg"><img class="sketch" src="img/timeouts.svg" width="800" height="460" alt="No timeout: four cooks stuck on hold with a spice supplier playing hold music, orders piling up, a head chef sending more cooks, and a cold stove for dishes that never needed spices."></picture>
         </div>
 
         <h2>Little's Law: why latency eats threads</h2>
@@ -91,6 +92,7 @@ Jetty maxThreads                      = <span class="hl">200</span>   <span clas
         <p>A <strong>bulkhead</strong> caps how many concurrent calls one dependency may use, for example 30 threads or a semaphore with 30 permits for payments. When payments is slow, at most 30 threads get stuck, and the other 170 keep serving the menu.</p>
         <div class="kitchen">
           <p>The breaker is a sign on the phone: "Spice supplier not answering, use the house blend, try again in a minute." The bulkhead is a rule that only two cooks may be on the phone at once. Either way, the rest of the kitchen keeps cooking.</p>
+      <picture><source media="(max-width: 600px)" srcset="img/timeouts-breaker-m.svg"><img class="sketch" src="img/timeouts-breaker.svg" width="800" height="460" alt="Circuit breaker and bulkhead: only two cooks may be on the phone, a sign says the supplier is not answering so use the house blend and try again in a minute, and the other cooks keep cooking."></picture>
         </div>
 
         <div class="sim" id="sim">

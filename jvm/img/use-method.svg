@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>USE method: inspector checks utilization, saturation, errors in every room</title>
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <rect x="24" y="112" width="416" height="220" fill="#fffaf3" stroke="#2a1610" stroke-width="3"/>
+  <line x1="220" y1="112" x2="220" y2="332" stroke="#2a1610" stroke-width="3"/>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="110" y1="224" x2="110" y2="282"/>
+  <line x1="110" y1="282" x2="96" y2="332"/><line x1="110" y1="282" x2="124" y2="332"/>
+  <line x1="110" y1="240" x2="94" y2="244"/>
+  <line x1="110" y1="240" x2="128" y2="240"/>
+  <circle cx="110" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="103" cy="184" r="7"/><circle cx="117" cy="184" r="7"/><circle cx="110" cy="180" r="8"/><rect x="100" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#2a1610" stroke-width="3">
+  <rect x="68" y="268" width="84" height="64" rx="3" fill="#fffaf3"/>
+  <rect x="64" y="260" width="92" height="9" rx="2" fill="#6b4f43"/>
+  <rect x="80" y="282" width="60" height="36" rx="3" fill="#ffd9c9" stroke-width="2"/>
+  <circle cx="86" cy="275" r="2.5" fill="#2a1610" stroke="none"/><circle cx="134" cy="275" r="2.5" fill="#2a1610" stroke="none"/>
+  <rect x="86.0" y="228" width="48" height="24" rx="3" fill="#ffe7a8"/><line x1="80.0" y1="232" x2="86.0" y2="232"/>
+  </g>
+  <path d="M94.0 260 q 3 -9 6 0 M107.0 260 q 3 -9 6 0 M120.0 260 q 3 -9 6 0" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+  <path d="M170 170 l 0 12 M164 176 l 12 0 M60 160 l 0 10 M55 165 l 10 0" stroke="#f5c518" stroke-width="2.5"/>
+  <g stroke="#2a1610" stroke-width="2.5"><path d="M150 146 A 22 22 0 0 1 194 146 Z" fill="#ffffff"/><line x1="172" y1="146" x2="160" y2="134" stroke="#b52b0c" stroke-width="3"/></g>
+  <text x="172" y="160" text-anchor="middle" font-size="9" font-weight="800" fill="#6b4f43">30%</text>
+  <g stroke="#2a1610" stroke-width="3" fill="none">
+  <line x1="260" y1="224" x2="260" y2="282"/>
+  <line x1="260" y1="282" x2="246" y2="332"/><line x1="260" y1="282" x2="274" y2="332"/>
+  <line x1="260" y1="240" x2="282" y2="250"/>
+  <line x1="260" y1="240" x2="248" y2="270"/>
+  <circle cx="260" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M245 204 A 15 13 0 0 1 275 204 Z" fill="#d9ecf7"/>
+  </g>
+  <g stroke="#2a1610" stroke-width="2.5"><rect x="276" y="236" width="24" height="30" rx="2" fill="#ffffff"/><g stroke-width="1.5"><line x1="281" y1="246" x2="295" y2="246"/><line x1="281" y1="253" x2="295" y2="253"/><line x1="281" y1="260" x2="290" y2="260"/></g></g>
+  <g stroke="#2a1610" stroke-width="3"><rect x="290" y="122" width="126" height="96" rx="4" fill="#ffffff"/><line x1="353" y1="218" x2="353" y2="236"/></g>
+  <g font-size="10" font-weight="700" fill="#2a1610"><text x="300" y="146"><tspan fill="#b52b0c">U</tspan> how busy?</text><text x="300" y="172"><tspan fill="#b52b0c">S</tspan> anything waiting?</text><text x="300" y="198"><tspan fill="#b52b0c">E</tspan> anything broken?</text></g>
+  <rect x="420" y="236" width="20" height="96" fill="#6b4f43" stroke="#2a1610" stroke-width="3"/>
+  <g stroke="#2a1610" stroke-width="3"><rect x="448" y="276" width="56" height="40" rx="3" fill="#ffffff"/><path d="M504 290 L 522 290 L 532 304 L 532 316 L 504 316 Z" fill="#d9ecf7"/><circle cx="464" cy="320" r="8" fill="#2a1610"/><circle cx="516" cy="320" r="8" fill="#2a1610"/></g><text x="476" y="301" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">LATE</text>
+  <g stroke="#2a1610" stroke-width="3"><rect x="560" y="276" width="56" height="40" rx="3" fill="#ffffff"/><path d="M616 290 L 634 290 L 644 304 L 644 316 L 616 316 Z" fill="#d9ecf7"/><circle cx="576" cy="320" r="8" fill="#2a1610"/><circle cx="628" cy="320" r="8" fill="#2a1610"/></g><text x="588" y="301" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">LATE</text>
+  <g stroke="#2a1610" stroke-width="3"><rect x="672" y="276" width="56" height="40" rx="3" fill="#ffffff"/><path d="M728 290 L 746 290 L 756 304 L 756 316 L 728 316 Z" fill="#d9ecf7"/><circle cx="688" cy="320" r="8" fill="#2a1610"/><circle cx="740" cy="320" r="8" fill="#2a1610"/></g><text x="700" y="301" text-anchor="middle" font-size="10" font-weight="800" fill="#6b4f43">LATE</text>
+  <g stroke="#2a1610" stroke-width="2.5"><path d="M490 230 L 508 262 L 472 262 Z" fill="#f5c518"/></g><text x="490" y="258" text-anchor="middle" font-size="14" font-weight="800" fill="#2a1610">!</text>
+  <g fill="#2a1610">
+    <text x="360" y="52" text-anchor="middle" font-weight="800">USE checklist</text>
+    <text x="360" y="70" text-anchor="middle">= three questions</text>
+    <line x1="360" y1="76" x2="416" y2="132" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="130" y="52" text-anchor="middle" font-weight="800">Utilization</text>
+    <text x="130" y="70" text-anchor="middle">= how busy?</text>
+    <line x1="130" y1="76" x2="148" y2="140" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="640" y="52" text-anchor="middle" font-weight="800">Saturation</text>
+    <text x="640" y="70" text-anchor="middle">= trucks queuing</text>
+    <line x1="640" y1="76" x2="616" y2="250" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="430" y="425" text-anchor="middle" font-weight="800">Bottleneck</text>
+    <text x="430" y="443" text-anchor="middle">= the only dock bay</text>
+    <line x1="430" y1="410" x2="430" y2="280" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="640" y="425" text-anchor="middle" font-weight="800">Errors</text>
+    <text x="640" y="443" text-anchor="middle">= stuck truck</text>
+    <line x1="640" y1="410" x2="490" y2="250" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="130" y="425" text-anchor="middle" font-weight="800">Resource</text>
+    <text x="130" y="443" text-anchor="middle">= each room</text>
+    <line x1="130" y1="410" x2="110" y2="250" stroke="#b52b0c" stroke-width="1.5" stroke-dasharray="4 4"/>
+  </g>
+</svg>

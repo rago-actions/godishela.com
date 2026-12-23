@@ -205,6 +205,73 @@ SKETCHES = {
             ('Return', 'hang up', 'the line is free again', (318, 425), [(318, 250)], 'stack'),
             ('Waiting threads', 'cooks waiting for a line', '27 of 37 with no line', (500, 425), [(470, 290)], 'stack'),
         ]),
+    "jvm-timeouts": dict(
+        out="jvm/img/timeouts", title='No timeout: every cook stuck on hold with the supplier',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(80, 345), size=13,
+        labels=[
+            ('No timeout', 'hold forever', 'the call never gives up', (110, 52), [(270, 130)], 'stack'),
+            ('Hung dependency', 'supplier on hold music', 'answers, but never replies', (705, 52), [(712, 250)], 'stack'),
+            ('Thread pool exhausted', 'every cook on hold', 'no one left for other work', (410, 52), [(450, 190)], 'stack'),
+            ('Request queue', 'orders piling up', 'waiting for a free cook', (110, 425), [(66, 220)], 'stack'),
+            ('Retries', 'more cooks sent', 'same call, more load', (300, 425), [(210, 232)], 'stack'),
+            ('Healthy work blocked', 'cold stove', 'dishes that never needed spices', (560, 425), [(624, 250)], 'stack'),
+        ]),
+    "jvm-timeouts-breaker": dict(
+        out="jvm/img/timeouts-breaker", title='Circuit breaker sign and a bulkhead limit on phone lines',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(80, 345), size=13,
+        labels=[
+            ('Bulkhead', 'only 2 on the phone', "one slow call can't take every cook", (130, 52), [(118, 140)], 'stack'),
+            ('Circuit breaker (open)', 'the sign', 'stop calling for a while', (420, 52), [(384, 130)], 'stack'),
+            ('Fallback', 'house blend', 'a good-enough answer now', (560, 425), [(625, 300)], 'stack'),
+            ('Half-open', 'try again in 1 min', 'one test call, then decide', (660, 52), [(560, 150)], 'stack'),
+            ('Other work', 'cooks keep cooking', 'the rest of the kitchen is fine', (390, 425), [(440, 300)], 'stack'),
+            ('Failing service', 'supplier asleep', 'the call that keeps failing', (715, 425), [(725, 250)], 'stack'),
+        ]),
+    "jvm-native-memory": dict(
+        out="jvm/img/native-memory", title='Heap pantry versus native storage room, landlord bills the building',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(96, 345), size=13,
+        labels=[
+            ('Heap (-Xmx)', 'locked pantry', 'has an inventory sheet', (110, 52), [(150, 120)], 'stack'),
+            ('Metaspace', 'recipe binders', 'class metadata', (390, 52), [(476, 164)], 'stack'),
+            ('Thread stacks', 'apron hooks', '~1 MB per thread', (600, 52), [(586, 140)], 'stack'),
+            ('Heap dump', 'inventory sheet', 'only covers the pantry', (110, 425), [(240, 170)], 'stack'),
+            ('Direct buffers', 'delivery crates', 'ByteBuffer.allocateDirect', (330, 425), [(380, 300)], 'stack'),
+            ('Native malloc', "subcontractor's stuff", 'JNI, libraries, glibc arenas', (530, 425), [(578, 316)], 'stack'),
+            ('Container RSS', "landlord's bill", 'the whole building is charged', (715, 425), [(712, 250)], 'stack'),
+        ]),
+    "jvm-profiling": dict(
+        out="jvm/img/profiling", title='Safepoint-biased manager versus a sampling profiler taking photos',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(96, 345), size=13,
+        labels=[
+            ('Safepoint bias', 'looks up only at the bell', 'misses long loops in between', (110, 52), [(96, 118)], 'stack'),
+            ('Hot method', 'chopping onions', 'an hour without a bell', (330, 52), [(320, 226)], 'stack'),
+            ('Sampling', 'photo every 10 ms', "no matter what's happening", (530, 52), [(470, 212)], 'stack'),
+            ('Flame graph', 'photos per task', 'widest bar = most time', (690, 52), [(700, 140)], 'stack'),
+            ('Old profiler', 'the manager', 'only sees what happens at the bell', (110, 425), [(110, 300)], 'stack'),
+            ('async-profiler', 'the inspector', 'samples any time, safepoint or not', (490, 425), [(490, 290)], 'stack'),
+        ]),
+    "jvm-use-method": dict(
+        out="jvm/img/use-method", title='USE method: inspector checks utilization, saturation, errors in every room',
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(98, 345), size=13,
+        labels=[
+            ('USE checklist', 'three questions', 'asked of every resource', (360, 52), [(416, 132)], 'stack'),
+            ('Utilization', 'how busy?', 'the kitchen is only 30% busy', (130, 52), [(148, 140)], 'stack'),
+            ('Saturation', 'trucks queuing', 'work waiting for the resource', (640, 52), [(616, 250)], 'stack'),
+            ('Bottleneck', 'the only dock bay', "a resource you weren't watching", (430, 425), [(430, 280)], 'stack'),
+            ('Errors', 'stuck truck', 'something broken', (640, 425), [(490, 250)], 'stack'),
+            ('Resource', 'each room', 'CPU, memory, disk, network', (130, 425), [(110, 250)], 'stack'),
+        ]),
+    "jvm-perf": dict(
+        out="jvm/img/perf", title="perf as a ceiling camera of the whole building without cooks' names",
+        fg="#2a1610", muted="#6b4f43", accent="#b52b0c", crop=(100, 345), size=13,
+        labels=[
+            ('perf', 'ceiling camera', 'sees every process and the kernel', (400, 52), [(400, 132)], 'stack'),
+            ('async-profiler', 'inspector in one kitchen', 'knows JVM method names', (140, 52), [(225, 200)], 'stack'),
+            ('Kernel', 'hallway and dock', 'and every other process', (660, 52), [(660, 250)], 'stack'),
+            ('Java frames', 'named cooks', 'save(), parse()', (110, 425), [(115, 250)], 'stack'),
+            ('Missing symbols', 'cooks shown as ?', 'JIT code needs a perf map', (450, 425), [(470, 250)], 'stack'),
+            ('Syscalls', 'hallway trips', 'calls into the kernel', (310, 425), [(325, 196)], 'stack'),
+        ]),
 }
 
 

@@ -44,6 +44,7 @@
         <p>Some profilers only see threads when they stop at a <strong>safepoint</strong>. That includes anything built on <code>Thread.getAllStackTraces()</code>, which also covers repeated jstack. A hot loop with no safepoint poll in it may never show up. async-profiler samples with Linux <code>perf_events</code> or timers and walks Java stacks with <code>AsyncGetCallTrace</code>, so it has no safepoint bias and also shows JVM, native, and kernel frames. JFR's execution sampler from the <a href="jfr.html">JFR chapter</a> has no safepoint bias either. Use JFR as the always-on recorder, and async-profiler when you need a sharp flame graph now.</p>
         <div class="kitchen">
           <p>A manager who only looks up when a bell rings (a safepoint) will never notice the cook who's been chopping onions for an hour without pausing. The time-and-motion inspector takes a photo every 10&nbsp;ms whether the bell rang or not, then adds up how many photos show each task.</p>
+      <picture><source media="(max-width: 600px)" srcset="img/profiling-m.svg"><img class="sketch" src="img/profiling.svg" width="800" height="460" alt="A manager who only looks up when the safepoint bell rings misses a cook chopping onions for an hour; an inspector photographs every 10 ms and charts photos per task, like a flame graph."></picture>
         </div>
 
         <h2>Run it in a pod</h2>
