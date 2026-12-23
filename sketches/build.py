@@ -439,6 +439,61 @@ SKETCHES = {
             ('Lookup', 'a runner errand', 'every request pays it', (560, 425), [(560, 300)], 'stack'),
             ('Trailing dot', 'skip the list', 'stripe.com. is looked up as-is', (720, 425), [(720, 210)], 'stack'),
         ]),
+    "eks-load-balancers": dict(
+        out="eks/img/load-balancers", title='The load balancer host hears about closed counters late: a 502',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Target group', "the host's list", 'pods the LB sends to', (140, 52), [(190, 141)], 'stack'),
+            ('Deregistration', 'crossed off late', 'a few seconds of lag', (330, 52), [(325, 128)], 'stack'),
+            ('502', 'angry customer', 'sent to an empty counter', (590, 52), [(570, 126)], 'stack'),
+            ('preStop sleep', 'finish first', 'sleep before shutting down', (730, 52), [(717, 124)], 'stack'),
+            ('Load balancer', 'mall entrance', 'ALB or NLB', (60, 425), [(50, 300)], 'stack'),
+            ('Ready pod', 'open counter', 'in the target list', (290, 425), [(290, 300)], 'stack'),
+            ('Terminating pod', 'packed up', 'already gone', (510, 425), [(510, 300)], 'stack'),
+        ]),
+    "eks-iam": dict(
+        out="eks/img/iam", title='Pod keycards, the node master card, and AccessDenied',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Pod Identity', 'its own keycard', 'one role per service account', (90, 52), [(101, 252)], 'stack'),
+            ('AccessDenied', 'wrong card', 'the node role was used', (320, 52), [(390, 126)], 'stack'),
+            ('IAM', 'the landlord', 'issues every card', (740, 52), [(765, 245)], 'stack'),
+            ('Node role', 'the master card', 'what pods fall back to', (170, 425), [(177, 322)], 'stack'),
+            ('IAM policy', 'what a card opens', 'one pantry, not all', (480, 425), [(480, 312)], 'stack'),
+            ('AWS resource', 'a pantry', 'S3, DynamoDB, SQS', (640, 425), [(640, 312)], 'stack'),
+        ]),
+    "eks-storage": dict(
+        out="eks/img/storage", title='An EBS volume is a fridge bolted to one floor (AZ)',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(88, 345), size=13,
+        labels=[
+            ('EBS volume', 'walk-in fridge', 'bolted to one AZ', (70, 52), [(70, 196)], 'stack'),
+            ('Availability zone', 'one floor', 'a volume never leaves it', (440, 52), [(400, 200)], 'stack'),
+            ('Pending pod', 'station waiting', 'its fridge is on floor 1', (232, 52), [(312, 262)], 'stack'),
+            ('Scheduler', 'mall manager', "follows the volume's zone", (700, 52), [(770, 140)], 'stack'),
+            ('Node', 'closed stall', 'drained or terminated', (215, 425), [(215, 300)], 'stack'),
+            ('Free node', 'wrong floor', 'space, but in another AZ', (520, 425), [(520, 300)], 'stack'),
+        ]),
+    "eks-observability": dict(
+        out="eks/img/observability", title='Events whiteboard, footfall metrics, and the audit camera left off',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Events', 'the office whiteboard', 'what just happened', (140, 52), [(240, 150)], 'stack'),
+            ('Metrics', 'footfall counter', 'numbers over time', (405, 52), [(450, 167)], 'stack'),
+            ('Audit log', 'camera on every door', 'who did what to the API', (630, 52), [(632, 170)], 'stack'),
+            ('Retention', 'wiped hourly', 'export to keep longer', (200, 425), [(224, 248)], 'stack'),
+            ('Control plane logs', 'you switch them on', 'off by default on EKS', (700, 425), [(721, 281)], 'stack'),
+        ]),
+    "eks-upgrades": dict(
+        out="eks/img/upgrades", title='Upgrade order: control plane, add-ons, then nodes one by one',
+        fg="#1c1433", muted="#5a5275", accent="#5b21b6", crop=(100, 345), size=13,
+        labels=[
+            ('Control plane', 'the wiring', 'upgraded first', (85, 52), [(130, 200)], 'stack'),
+            ('Add-ons', 'shared fittings', 'CoreDNS, VPC CNI, kube-proxy', (290, 52), [(300, 175)], 'stack'),
+            ('Drain', 'move the station first', 'then close the old stall', (540, 52), [(545, 220)], 'stack'),
+            ('Removed API', 'old plug type', 'fails on the next apply', (720, 52), [(722, 170)], 'stack'),
+            ('Old node', 'closed after', 'cordoned and drained', (470, 425), [(480, 300)], 'stack'),
+            ('Node upgrade', 'one stall at a time', 'new AMI, new node', (620, 425), [(620, 300)], 'stack'),
+        ]),
 }
 
 

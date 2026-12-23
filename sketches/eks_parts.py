@@ -196,6 +196,89 @@ frags["eks-dns"] = [floor(),
   note(600, 110, 180, 100, [("stripe.com.ns.svc… ✗",MU),("stripe.com.svc… ✗",MU),("stripe.com.cluster.local ✗",MU),("stripe.com.ec2.internal ✗",MU),("stripe.com ✓",AC)], size=9, fill=W),
 ]
 
+GOLD = "#f5c518"
+
+frags["eks-load-balancers"] = [floor(),
+  door(30, 40),
+  cook(130, arms=((-20,250),(-14,262)), hat="cap"), clipboard(96, 238),
+  note(90, 110, 100, 62, [("TARGETS",AC),("A ✓   B ✓",FG),("C ✓",MU)], size=10, fill=W),
+  f'<path d="M160 176 Q 320 100 490 136" stroke="{MU}" stroke-width="2" fill="none" stroke-dasharray="4 5"/>',
+  f'<path d="M480 128 L 490 136 L 479 141" stroke="{MU}" stroke-width="2" fill="none"/>',
+  table(220, 100, fill=T2), cook(270, arms=((-16,250),(16,250))),
+  table(340, 100, fill=T2), cook(390, arms=((-16,250),(16,250))),
+  table(460, 100, fill=T2), boxes([(480,234,24,20),(512,236,22,18)]), sign(475, 140, 70, "CLOSED", on=False),
+  cook(605, arms=((-14,268),(14,268)), hat=None),
+  f'<path d="M590 300 L 572 300 M580 292 L 572 300 L 580 308" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  bubble(560, 124, 90, "502!", 600, 180, size=14),
+  table(664, 106, fill=T2), cook(717, arms=((-16,250),(16,250))), sign(667, 140, 100, "CLOSING IN 15s", on=False),
+]
+
+def pantry(x, title, mark, col):
+    return (f'<rect x="{x}" y="170" width="100" height="162" fill="{W}" stroke="{FG}" stroke-width="3"/>'
+            f'<text x="{x+50}" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="{MU}">{title}</text>'
+            f'<rect x="{x+82}" y="240" width="12" height="18" rx="2" fill="{FG}"/><circle cx="{x+88}" cy="246" r="2.5" fill="{col}"/>'
+            f'<text x="{x+50}" y="286" text-anchor="middle" font-size="26" font-weight="800" fill="{col}">{mark}</text>')
+
+frags["eks-iam"] = [floor(),
+  awning(30, 300), table(40, 280, fill=T2),
+  f'<rect x="160" y="290" width="34" height="20" rx="2" fill="{GOLD}" stroke="{FG}" stroke-width="2"/><text x="177" y="304" text-anchor="middle" font-size="8" font-weight="800" fill="{FG}">NODE</text>',
+  cook(90, arms=((-16,250),(16,250)), card=AC),
+  cook(240, arms=((-40,296),(16,250))),
+  bubble(250, 112, 140, "AccessDenied", 246, 180, size=12),
+  pantry(430, "ORDERS DB", "✓", AC), pantry(590, "S3 BUCKET", "✗", MU),
+  cook(740, arms=((-22,246),(-14,268)), hat="cap", card=GOLD),
+]
+
+frags["eks-storage"] = [floor(),
+  f'<text x="200" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="{MU}">FLOOR 1 · us-east-1a</text>',
+  f'<text x="600" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="{MU}">FLOOR 2 · us-east-1b</text>',
+  f'<line x1="400" y1="92" x2="400" y2="332" stroke="{MU}" stroke-width="2.5" stroke-dasharray="8 6"/>',
+  f'<g stroke="{FG}" stroke-width="3"><rect x="40" y="196" width="60" height="136" rx="3" fill="{BL}"/><line x1="90" y1="240" x2="90" y2="280"/></g>',
+  f'<text x="70" y="222" text-anchor="middle" font-size="16" fill="{AC}">❄</text>',
+  f'<g fill="{FG}"><rect x="34" y="324" width="12" height="8"/><rect x="94" y="324" width="12" height="8"/></g>',
+  awning(140, 150), table(150, 130, fill=T2), sign(170, 118, 90, "CLOSED", on=False),
+  cook(330, arms=((-14,268),(14,268))),
+  f'<rect x="310" y="262" width="40" height="30" rx="2" fill="{BOX}" stroke="{FG}" stroke-width="2"/>',
+  awning(440, 160), table(450, 140, fill=T2), sign(475, 118, 90, "OPEN"),
+  cook(690, arms=((-20,250),(-14,262)), hat="cap"), clipboard(656, 238),
+  bubble(630, 126, 140, "not this floor", 680, 180, size=11),
+]
+
+frags["eks-observability"] = [floor(),
+  note(40, 120, 200, 110, [("EVENTS",AC),("Pulled image",MU),("BackOff",MU),("FailedScheduling",MU)], size=10, fill=W),
+  f'<text x="140" y="250" text-anchor="middle" font-size="10" font-weight="800" fill="{AC}">wiped after 1 h</text>',
+  cook(280, arms=((-36,196),(-14,268)), hat="cap"),
+  f'<rect x="232" y="188" width="18" height="12" rx="2" fill="{BOX}" stroke="{FG}" stroke-width="2"/>',
+  f'<g stroke="{FG}" stroke-width="4"><line x1="405" y1="184" x2="405" y2="332"/><line x1="405" y1="262" x2="444" y2="252"/><line x1="405" y1="262" x2="372" y2="276"/></g>',
+  f'<rect x="360" y="150" width="90" height="34" rx="4" fill="{FG}" stroke="{FG}" stroke-width="2"/><text x="405" y="173" text-anchor="middle" font-size="14" font-weight="800" fill="#9be59b">1,284</text>',
+  cook(476, arms=((-14,268),(14,268)), hat=None),
+  f'<rect x="560" y="140" width="140" height="192" fill="#fbfaff" stroke="{FG}" stroke-width="3"/>',
+  door(610, 40),
+  f'<g stroke="{FG}" stroke-width="2.5"><rect x="590" y="160" width="40" height="20" rx="3" fill="{MU}"/><circle cx="590" cy="170" r="6" fill="{W}"/></g>',
+  f'<text x="612" y="198" text-anchor="middle" font-size="9" font-weight="800" fill="{MU}">REC OFF</text>',
+  f'<rect x="712" y="232" width="18" height="26" rx="2" fill="{W}" stroke="{FG}" stroke-width="2"/><text x="721" y="249" text-anchor="middle" font-size="7" font-weight="800" fill="{MU}">OFF</text>',
+  cook(756, arms=((-26,246),(-14,268)), hat="cap"),
+]
+
+frags["eks-upgrades"] = [floor(),
+  "".join(f'<text x="{x}" y="{y}" text-anchor="middle" font-size="10" font-weight="800" fill="{AC}">STEP {i+1}</text>' for i,(x,y) in enumerate(((85,140),(285,140),(620,112)))),
+  f'<rect x="40" y="150" width="90" height="130" rx="3" fill="{MU}" stroke="{FG}" stroke-width="3"/>',
+  f'<text x="85" y="174" text-anchor="middle" font-size="12" font-weight="800" fill="{W}">v1.31</text>',
+  "".join(f'<line x1="52" y1="{192+i*20}" x2="118" y2="{192+i*20}" stroke="{W}" stroke-width="2.5"/>' for i in range(4)),
+  cook(166, arms=((-30,226),(-14,268)), hat="cap"),
+  f'<g stroke="{FG}" stroke-width="2.5"><rect x="230" y="150" width="70" height="50" rx="3" fill="{W}"/><line x1="265" y1="200" x2="265" y2="332"/></g>',
+  "".join(f'<line x1="240" y1="{164+i*12}" x2="{290-i*8}" y2="{164+i*12}" stroke="{MU}" stroke-width="3"/>' for i in range(3)),
+  f'<g stroke="{FG}" stroke-width="2.5"><rect x="320" y="160" width="30" height="30" rx="3" fill="{AC}"/><line x1="335" y1="190" x2="335" y2="332"/></g>',
+  f'<text x="335" y="181" text-anchor="middle" font-size="16" font-weight="800" fill="{W}">P</text>',
+  awning(420, 120), table(430, 100, fill=T2), sign(445, 118, 70, "OLD", on=False),
+  awning(560, 120), table(570, 100, fill=T2), cook(620, arms=((-16,250),(16,250))),
+  f'<path d="M500 220 L 586 220 M578 212 L 586 220 L 578 228" stroke="{AC}" stroke-width="2.5" fill="none"/>',
+  table(700, 80, fill=T2),
+  f'<g stroke="{FG}" stroke-width="2.5"><rect x="712" y="190" width="28" height="24" rx="3" fill="{W}"/><line x1="721" y1="197" x2="721" y2="207"/><line x1="731" y1="197" x2="731" y2="207"/><rect x="742" y="196" width="16" height="12" rx="2" fill="{MU}"/></g>',
+  f'<text x="770" y="210" text-anchor="middle" font-size="16" fill="{AC}">⚡</text>',
+  f'<text x="740" y="240" text-anchor="middle" font-size="9" font-weight="800" fill="{MU}">old API</text>',
+]
+
 if __name__ == "__main__":
     for k, v in frags.items():
         open(f"sketches/{k}.svg", "w").write("  " + "\n  ".join(v) + "\n")

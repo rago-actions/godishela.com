@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 827" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" stroke-linecap="round" stroke-linejoin="round">
+  <title>Pod keycards, the node master card, and AccessDenied</title>
+  <svg y="0" width="800" height="245" viewBox="0 100 800 245" overflow="hidden">
+  <line x1="20" y1="332" x2="780" y2="332" stroke="#e6d6c3" stroke-width="8"/>
+  <g stroke="#1c1433" stroke-width="2.5"><rect x="30.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="50.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="70.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="90.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="110.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="130.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="150.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="170.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="190.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="210.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="230.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="250.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="270.0" y="150" width="20.0" height="18" fill="#ffffff"/><rect x="290.0" y="150" width="20.0" height="18" fill="#e0d4ff"/><rect x="310.0" y="150" width="20.0" height="18" fill="#ffffff"/></g><g stroke="#1c1433" stroke-width="3"><line x1="34" y1="168" x2="34" y2="332"/><line x1="326" y1="168" x2="326" y2="332"/></g>
+  <g stroke="#1c1433" stroke-width="3"><rect x="40" y="262" width="280" height="70" fill="#d3f1ec"/><rect x="34" y="254" width="292" height="9" rx="2" fill="#5a5275"/></g>
+  <rect x="160" y="290" width="34" height="20" rx="2" fill="#f5c518" stroke="#1c1433" stroke-width="2"/><text x="177" y="304" text-anchor="middle" font-size="8" font-weight="800" fill="#1c1433">NODE</text>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="90" y1="224" x2="90" y2="282"/>
+  <line x1="90" y1="282" x2="76" y2="332"/><line x1="90" y1="282" x2="104" y2="332"/>
+  <line x1="90" y1="240" x2="74" y2="250"/>
+  <line x1="90" y1="240" x2="106" y2="250"/>
+  <circle cx="90" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="83" cy="184" r="7"/><circle cx="97" cy="184" r="7"/><circle cx="90" cy="180" r="8"/><rect x="80" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <rect x="79" y="244" width="22" height="15" rx="2" fill="#5b21b6" stroke="#1c1433" stroke-width="2"/>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="240" y1="224" x2="240" y2="282"/>
+  <line x1="240" y1="282" x2="226" y2="332"/><line x1="240" y1="282" x2="254" y2="332"/>
+  <line x1="240" y1="240" x2="200" y2="296"/>
+  <line x1="240" y1="240" x2="256" y2="250"/>
+  <circle cx="240" cy="210" r="14" fill="#f6dcbf"/>
+  <g fill="#ffffff" stroke-width="2.5"><circle cx="233" cy="184" r="7"/><circle cx="247" cy="184" r="7"/><circle cx="240" cy="180" r="8"/><rect x="230" y="186" width="20" height="10" rx="1"/></g>
+  </g>
+  <g stroke="#1c1433" stroke-width="2.5"><path d="M266 140 L 246 180 L 284 140" fill="#ffffff"/><rect x="250" y="112" width="140" height="28" rx="14" fill="#ffffff"/></g><line x1="267" y1="140" x2="283" y2="140" stroke="#ffffff" stroke-width="3"/><text x="320.0" y="130.5" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">AccessDenied</text>
+  <rect x="430" y="170" width="100" height="162" fill="#ffffff" stroke="#1c1433" stroke-width="3"/><text x="480" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="#5a5275">ORDERS DB</text><rect x="512" y="240" width="12" height="18" rx="2" fill="#1c1433"/><circle cx="518" cy="246" r="2.5" fill="#5b21b6"/><text x="480" y="286" text-anchor="middle" font-size="26" font-weight="800" fill="#5b21b6">✓</text>
+  <rect x="590" y="170" width="100" height="162" fill="#ffffff" stroke="#1c1433" stroke-width="3"/><text x="640" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="#5a5275">S3 BUCKET</text><rect x="672" y="240" width="12" height="18" rx="2" fill="#1c1433"/><circle cx="678" cy="246" r="2.5" fill="#5a5275"/><text x="640" y="286" text-anchor="middle" font-size="26" font-weight="800" fill="#5a5275">✗</text>
+  <g stroke="#1c1433" stroke-width="3" fill="none">
+  <line x1="740" y1="224" x2="740" y2="282"/>
+  <line x1="740" y1="282" x2="726" y2="332"/><line x1="740" y1="282" x2="754" y2="332"/>
+  <line x1="740" y1="240" x2="718" y2="246"/>
+  <line x1="740" y1="240" x2="726" y2="268"/>
+  <circle cx="740" cy="210" r="14" fill="#f6dcbf"/>
+  <path d="M725 204 A 15 13 0 0 1 755 204 Z" fill="#d9ecf7"/>
+  </g>
+  <rect x="729" y="244" width="22" height="15" rx="2" fill="#f5c518" stroke="#1c1433" stroke-width="2"/>
+  </svg>
+  <g transform="translate(101 152)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">1</text></g>
+  <g transform="translate(390 26)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">2</text></g>
+  <g transform="translate(765 145)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">3</text></g>
+  <g transform="translate(177 222)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">4</text></g>
+  <g transform="translate(480 212)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">5</text></g>
+  <g transform="translate(640 212)"><circle r="17" fill="#5b21b6" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">6</text></g>
+  <circle cx="40" cy="299" r="22" fill="#5b21b6"/><text x="40" y="308" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="80" y="309" font-size="31" fill="#1c1433"><tspan font-weight="800">Pod Identity</tspan> = its own keycard</text>
+  <text x="80" y="343" font-size="25" fill="#5a5275">one role per service account</text>
+  <circle cx="40" cy="391" r="22" fill="#5b21b6"/><text x="40" y="400" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="80" y="401" font-size="31" fill="#1c1433"><tspan font-weight="800">AccessDenied</tspan> = wrong card</text>
+  <text x="80" y="435" font-size="25" fill="#5a5275">the node role was used</text>
+  <circle cx="40" cy="483" r="22" fill="#5b21b6"/><text x="40" y="492" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">3</text>
+  <text x="80" y="493" font-size="31" fill="#1c1433"><tspan font-weight="800">IAM</tspan> = the landlord</text>
+  <text x="80" y="527" font-size="25" fill="#5a5275">issues every card</text>
+  <circle cx="40" cy="575" r="22" fill="#5b21b6"/><text x="40" y="584" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">4</text>
+  <text x="80" y="585" font-size="31" fill="#1c1433"><tspan font-weight="800">Node role</tspan> = the master card</text>
+  <text x="80" y="619" font-size="25" fill="#5a5275">what pods fall back to</text>
+  <circle cx="40" cy="667" r="22" fill="#5b21b6"/><text x="40" y="676" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">5</text>
+  <text x="80" y="677" font-size="31" fill="#1c1433"><tspan font-weight="800">IAM policy</tspan> = what a card opens</text>
+  <text x="80" y="711" font-size="25" fill="#5a5275">one pantry, not all</text>
+  <circle cx="40" cy="759" r="22" fill="#5b21b6"/><text x="40" y="768" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">6</text>
+  <text x="80" y="769" font-size="31" fill="#1c1433"><tspan font-weight="800">AWS resource</tspan> = a pantry</text>
+  <text x="80" y="803" font-size="25" fill="#5a5275">S3, DynamoDB, SQS</text>
+</svg>

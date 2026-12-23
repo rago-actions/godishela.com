@@ -62,6 +62,7 @@ parameters:
         </ul>
         <div class="kitchen">
           <p>An EBS volume is a walk-in fridge bolted to one floor of the mall. A cooking station that stores its stock in it can only be set up in a stall on that floor. Close the stall, and the station has to wait for another stall to open on the same floor. The mall manager won't seat it upstairs, because the fridge doesn't move.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/storage-m.svg"><img class="sketch" src="img/storage.svg" width="800" height="460" alt="Sketch of EBS storage: a walk-in fridge bolted to floor 1 (EBS volume in one availability zone), a closed stall on floor 1 (node), a cook holding a box waiting to set up (pending pod), and a free stall on floor 2 where the mall manager says &#x27;not this floor&#x27; (scheduler following the volume&#x27;s zone)."></picture>
         </div>
 
         <h2>StatefulSets and ReadWriteOnce</h2>

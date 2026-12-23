@@ -63,6 +63,7 @@ spec:
         </ol>
         <div class="kitchen">
           <p>The load balancer is the mall entrance, with a host who keeps a list of open counters. When a station closes, the mall office crosses it off the list, but the host at the door hears about it a few seconds late. If the station packs up the moment it's told to close, the host keeps sending customers to an empty counter for those few seconds. Each one walks back angry: a 502.</p>
+          <picture><source media="(max-width: 600px)" srcset="img/load-balancers-m.svg"><img class="sketch" src="img/load-balancers.svg" width="800" height="460" alt="Sketch of load balancing: a mall entrance (load balancer), a host holding a list of open counters (target group), a late arrow crossing a counter off (deregistration), two open counters (ready pods), an empty packed-up counter (terminating pod) with an angry customer shouting 502, and a cook still working under a &#x27;closing in 15s&#x27; sign (preStop sleep)."></picture>
         </div>
 
         <h2>Why deploys cause 502s</h2>
