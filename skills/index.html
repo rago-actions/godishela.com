@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <base href="/skills/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Downloadable Claude Code Skills · Ramesh Godishela</title>
   <meta name="description" content="Agent skills I use every day, ready to download: humanize, grill-me, handoff, write-a-skill and improve-codebase-architecture. Unzip into ~/.claude/skills and go.">
@@ -11,36 +12,66 @@
   <meta property="og:url" content="https://godishela.com/skills/">
   <meta property="og:image" content="https://godishela.com/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23fb923c'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/writing/style.css">
-  <style>
-    .card { background: var(--card); border: 2px solid #000; border-radius: 14px; box-shadow: 4px 4px 0 #000; padding: 1.25rem 1.5rem; margin: 0 0 1.25rem; }
-    .card h3 { margin-top: 0; font-family: var(--mono); }
-    .card .when { color: var(--muted); font-size: 0.95rem; }
-    .card pre { margin: 0 0 1rem; }
-    .dl { display: inline-block; background: var(--sun); color: #000; font-weight: 700; text-decoration: none; padding: 0.55rem 1.1rem; border: 2px solid #000; border-radius: 12px; box-shadow: 4px 4px 0 #000; }
-    .dl:hover, .dl:focus-visible { background: var(--accent); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
-    .dl small { font-weight: 500; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23228b22' stroke='%23000' stroke-width='6'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23000' font-family='Georgia,serif'>RG</text></svg>">
+  <link rel="stylesheet" href="../writing/style.css">
+  <link rel="stylesheet" href="skills.css">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap wide">
     <header>
       <a class="logo" href="/" aria-label="Home">RG</a>
-      <a class="back" href="/">← Home</a>
+      <nav><a href="index.html" aria-current="page">Skills</a><a href="index.html#install">How to install</a><a href="index.html#credit">Credit</a></nav>
     </header>
     <main>
       <article>
-        <p class="meta">Skills · Download · Claude Code</p>
+        <p class="meta">Free · download · Claude Code</p>
         <h1>Skills you can download</h1>
         <p class="lede">A skill is a folder of instructions an AI coding agent loads when the task fits. These are the ones I use every day. Download one, unzip it, and your agent picks it up next session.</p>
 
-        <h2>How to install</h2>
+        <h2>The skills</h2>
+        <div class="table">
+          <table>
+            <thead>
+              <tr><th scope="col">Skill</th><th scope="col">What it does</th><th scope="col">By</th><th scope="col"><span class="visually-hidden">Download</span></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>humanize</td>
+                <td>Rewrites a paper, abstract or thesis section so it reads like a careful human researcher wrote it. Cuts AI vocabulary, em dashes, "-ing" tails and neat three-part lists; keeps every finding, statistic, citation and hedge exact, and checks its draft against the original.<span class="when">"humanize this abstract"</span></td>
+                <td class="by">Ramesh Godishela</td>
+                <td><a class="dl" href="dl/humanize.zip" download>Download</a></td>
+              </tr>
+              <tr>
+                <td>grill-me</td>
+                <td>Interviews you, one question at a time, about a plan or design until every branch of the decision tree is resolved. Each question comes with its recommended answer.<span class="when">"grill me on this plan"</span></td>
+                <td class="by">Matt Pocock</td>
+                <td><a class="dl" href="dl/grill-me.zip" download>Download</a></td>
+              </tr>
+              <tr>
+                <td>handoff</td>
+                <td>Compacts the current conversation into a handoff document, so a fresh session can pick up the work without the full history.<span class="when">"/handoff next we write the tests"</span></td>
+                <td class="by">Matt Pocock</td>
+                <td><a class="dl" href="dl/handoff.zip" download>Download</a></td>
+              </tr>
+              <tr>
+                <td>write-a-skill</td>
+                <td>Walks you through writing a new skill: a description that triggers at the right time, progressive disclosure, and bundled reference files.<span class="when">"write a skill for our release checklist"</span></td>
+                <td class="by">Matt Pocock</td>
+                <td><a class="dl" href="dl/write-a-skill.zip" download>Download</a></td>
+              </tr>
+              <tr>
+                <td>improve-codebase-architecture</td>
+                <td>Finds shallow modules and proposes "deepening" refactors, so the code is easier to test and easier for an agent to navigate. Reads <code>CONTEXT.md</code> and <code>docs/adr/</code> if present.<span class="when">"find refactoring opportunities in this repo"</span></td>
+                <td class="by">Matt Pocock</td>
+                <td><a class="dl" href="dl/improve-codebase-architecture.zip" download>Download</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="install">How to install</h2>
         <ol>
           <li>Download the <code>.zip</code> for the skill you want.</li>
           <li>Unzip it into your skills folder: <code>~/.claude/skills/</code> for every project, or <code>.claude/skills/</code> inside one repo.</li>
@@ -49,45 +80,8 @@
         <pre><code>unzip ~/Downloads/grill-me.zip -d ~/.claude/skills/</code></pre>
         <p>Each zip holds a <code>SKILL.md</code> (plus any reference files it reads). Open it first: a skill is just Markdown, so you can read exactly what it tells the agent to do.</p>
 
-        <h2>The skills</h2>
-
-        <div class="card">
-          <h3>humanize</h3>
-          <p>Rewrites a paper, abstract or thesis section so it reads like a careful human researcher wrote it. It cuts AI vocabulary, em dashes, "-ing" tails and neat three-part lists, and keeps every finding, statistic, citation and hedge exactly as written. It checks its own draft against the original before answering.</p>
-          <p class="when">Use it on a draft that sounds machine-written: "humanize this abstract".</p>
-          <a class="dl" href="/skills/dl/humanize.zip" download>Download humanize.zip <small>· 1 file</small></a>
-        </div>
-
-        <div class="card">
-          <h3>grill-me</h3>
-          <p>Interviews you, one question at a time, about a plan or design until every branch of the decision tree is resolved. Each question comes with its recommended answer, so you can just agree or push back.</p>
-          <p class="when">Use it before you build: "grill me on this plan".</p>
-          <a class="dl" href="/skills/dl/grill-me.zip" download>Download grill-me.zip <small>· 1 file</small></a>
-        </div>
-
-        <div class="card">
-          <h3>handoff</h3>
-          <p>Compacts the current conversation into a handoff document, so a fresh agent session can pick up the work without the full history.</p>
-          <p class="when">Use it when a session gets long, or when you switch machines or agents: "/handoff next we write the tests".</p>
-          <a class="dl" href="/skills/dl/handoff.zip" download>Download handoff.zip <small>· 1 file</small></a>
-        </div>
-
-        <div class="card">
-          <h3>write-a-skill</h3>
-          <p>Walks you through writing a new skill with the right structure: a sharp description that triggers at the right time, progressive disclosure, and bundled reference files.</p>
-          <p class="when">Use it when you catch yourself pasting the same instructions twice: "write a skill for our release checklist".</p>
-          <a class="dl" href="/skills/dl/write-a-skill.zip" download>Download write-a-skill.zip <small>· 1 file</small></a>
-        </div>
-
-        <div class="card">
-          <h3>improve-codebase-architecture</h3>
-          <p>Finds shallow modules and proposes "deepening" refactors: small interfaces over real logic, so the code gets easier to test and easier for an agent to navigate. Reads your <code>CONTEXT.md</code> and <code>docs/adr/</code> if you have them.</p>
-          <p class="when">Use it when a codebase feels tangled: "find refactoring opportunities in this repo".</p>
-          <a class="dl" href="/skills/dl/improve-codebase-architecture.zip" download>Download improve-codebase-architecture.zip <small>· 4 files</small></a>
-        </div>
-
-        <h2>Credit</h2>
-        <p>I wrote humanize. The other four skills were written by Matt Pocock and come from his <a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener">mattpocock/skills</a> repository. They're shared here under the MIT License, and each zip includes a copy of it. Check his repo for newer versions and more skills.</p>
+        <h2 id="credit">Credit</h2>
+        <p>I wrote humanize. The other four skills were written by Matt Pocock and come from his <a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener">mattpocock/skills</a> repository. They're shared here under the MIT License, and each of those zips includes a copy of it. Check his repo for newer versions and more skills.</p>
         <p>New to skills? The <a href="/vibe/skills.html">skills chapter of the Vibe Coding Workshop</a> explains how they work.</p>
       </article>
     </main>

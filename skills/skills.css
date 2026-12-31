@@ -1,0 +1,54 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+/* Skills page: soft (neumorphic) theme layered on ../writing/style.css, same rules as the course pages, home page palette */
+:root { --s-bg: #e9e9ec; --s-hi: #ffffff; --s-lo: #c5c5cc; --s-fg: #1c1c1f; --s-muted: #6b6b73; --s-accent: #c2410c; --s-tint: #f6dcd6; }
+:root {
+  --bg: var(--s-bg); --card: var(--s-bg); --fg: var(--s-fg); --muted: var(--s-muted); --line: var(--s-lo);
+  --accent: var(--s-accent); --sun: var(--s-tint);
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --serif: var(--sans);
+  --raised: 9px 9px 18px var(--s-lo), -9px -9px 18px var(--s-hi);
+  --raised-sm: 5px 5px 10px var(--s-lo), -5px -5px 10px var(--s-hi);
+  --inset: inset 4px 4px 8px var(--s-lo), inset -4px -4px 8px var(--s-hi);
+  --inset-sm: inset 2px 2px 4px var(--s-lo), inset -2px -2px 4px var(--s-hi);
+}
+.wrap.wide { max-width: 1000px; }
+body { background-image: none; line-height: 1.75; }
+::selection { background: var(--s-tint); color: var(--s-fg); }
+:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 3px; }
+header { border-bottom: 0; padding: 1.75rem 0; gap: 1rem; }
+.logo { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--s-bg); color: var(--s-fg); box-shadow: var(--raised-sm); font: 700 0.95rem var(--sans); }
+header nav { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem; border-radius: 999px; box-shadow: var(--inset); }
+header nav a { padding: 0.4rem 0.95rem; border-radius: 999px; color: var(--s-muted); font-weight: 500; font-size: 0.95rem; text-decoration: none; }
+header nav a:hover, header nav a:focus-visible, header nav a[aria-current="page"] { background: var(--s-bg); color: var(--s-accent); box-shadow: var(--raised-sm); }
+.back, footer a { color: var(--s-muted); font-weight: 500; }
+.back:hover, footer a:hover, .back:focus-visible, footer a:focus-visible { background: none; color: var(--s-accent); }
+footer { border-top: 0; color: var(--s-muted); }
+.meta { border: 0; border-radius: 999px; padding: 0.3rem 0.9rem; background: var(--s-bg); box-shadow: var(--inset-sm); color: var(--s-accent); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; }
+h1 { font-weight: 800; letter-spacing: -0.035em; }
+h2 { font-weight: 800; letter-spacing: -0.02em; }
+h2::before { content: ""; display: inline-block; width: 20px; height: 7px; border-radius: 999px; background: var(--s-accent); margin-right: 0.6rem; vertical-align: 0.3em; }
+article a:not([class]) { color: var(--s-accent); text-underline-offset: 3px; }
+code { border: 0; background: var(--s-tint); color: var(--s-fg); }
+pre { border: 0; border-radius: 22px; background: var(--s-bg); box-shadow: var(--inset); }
+pre code { background: none; }
+
+/* Skills table */
+.table { border-radius: 26px; box-shadow: var(--raised); padding: 0.5rem 1rem; margin: 0 0 2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.55; }
+th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--s-muted); padding: 0.9rem 0.75rem 0.6rem; }
+td { padding: 0.9rem 0.75rem; vertical-align: top; border-top: 1px solid var(--s-lo); }
+td:first-child { font: 700 0.9rem var(--mono); white-space: nowrap; }
+td .when { display: block; margin-top: 0.35rem; color: var(--s-muted); font-size: 0.88rem; }
+td.by { color: var(--s-muted); white-space: nowrap; }
+.dl { display: inline-block; white-space: nowrap; padding: 0.45rem 1rem; border-radius: 999px; background: var(--s-bg); color: var(--s-fg); box-shadow: var(--raised-sm); font-weight: 600; text-decoration: none; }
+.dl:hover, .dl:focus-visible { color: var(--s-accent); }
+.dl:active { box-shadow: var(--inset-sm); }
+@media (max-width: 700px) {
+  header { flex-wrap: wrap; } header nav { border-radius: 24px; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { padding: 0.75rem 0; border-top: 1px solid var(--s-lo); }
+  tr:first-child { border-top: 0; }
+  td { border: 0; padding: 0.25rem 0.25rem; }
+  td.by::before { content: "By "; }
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
